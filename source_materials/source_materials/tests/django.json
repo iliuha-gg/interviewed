@@ -1,0 +1,4139 @@
+{
+  "subject_id": "django",
+  "questions": [
+    {
+      "id": "bank-294",
+      "version": 1,
+      "source_question_id": 294,
+      "lesson_id": "django-11-framework-basics",
+      "concept_id": "concept-294",
+      "type": "single_choice",
+      "prompt": "Что такое Django и для чего его используют?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Сервер приложений, который заменяет Gunicorn и Nginx в production",
+          "explanation": "Django — фреймворк, а не production-сервер. Для запуска ему нужен WSGI- или ASGI-сервер."
+        },
+        {
+          "id": "b",
+          "text": "Веб-фреймворк с ORM, админкой, аутентификацией и шаблонами из коробки",
+          "explanation": "Верно. Django следует принципу «батарейки в комплекте» и подходит для полноценных веб-приложений с базой данных."
+        },
+        {
+          "id": "c",
+          "text": "Библиотека только для асинхронных JSON API без работы с базой данных",
+          "explanation": "У Django есть собственный ORM, а основная модель исторически синхронная. Для API часто добавляют DRF."
+        },
+        {
+          "id": "d",
+          "text": "Менеджер пакетов и окружений для Python-проектов на сервере",
+          "explanation": "Это задачи pip, uv или poetry. Django решает задачи веб-разработки."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-295",
+      "version": 1,
+      "source_question_id": 295,
+      "lesson_id": "django-11-framework-basics",
+      "concept_id": "concept-294",
+      "type": "single_choice",
+      "prompt": "Чем Django отличается от FastAPI?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Django не умеет асинхронные представления, а FastAPI не умеет синхронные",
+          "explanation": "Django поддерживает async views с версии 3.1, а FastAPI принимает и обычные def-обработчики, выполняя их в пуле потоков."
+        },
+        {
+          "id": "b",
+          "text": "FastAPI включает собственный ORM, миграции и админку, а Django требует подключать их отдельно",
+          "explanation": "Наоборот: ORM и админка встроены в Django, а к FastAPI их подключают отдельно."
+        },
+        {
+          "id": "c",
+          "text": "Django даёт ORM, миграции и админку, FastAPI — валидацию Pydantic и OpenAPI",
+          "explanation": "Верно. Django — полнофункциональный фреймворк, FastAPI — лёгкий API-фреймворк на Starlette и Pydantic."
+        },
+        {
+          "id": "d",
+          "text": "Разницы нет: FastAPI является облегчённой сборкой Django без шаблонов",
+          "explanation": "Это независимые фреймворки. FastAPI основан на Starlette, а не на Django."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-296",
+      "version": 1,
+      "source_question_id": 296,
+      "lesson_id": "django-11-framework-basics",
+      "concept_id": "concept-296",
+      "type": "single_choice",
+      "prompt": "Что такое архитектура MVT?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Model хранит данные, View обрабатывает запрос, Template отображает результат",
+          "explanation": "Верно. Это разделение ответственности, которое использует Django."
+        },
+        {
+          "id": "b",
+          "text": "Model рендерит HTML, View хранит данные, Template выполняет SQL",
+          "explanation": "Роли перепутаны: модель описывает данные, шаблон отвечает за отображение."
+        },
+        {
+          "id": "c",
+          "text": "Схема из трёх отдельных серверов: модели, представлений и шаблонов",
+          "explanation": "MVT — разделение кода внутри одного приложения, а не отдельные сервисы."
+        },
+        {
+          "id": "d",
+          "text": "Протокол обмена между Django и веб-сервером вместо WSGI",
+          "explanation": "Протоколы взаимодействия с сервером — WSGI и ASGI. MVT описывает архитектуру кода."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-297",
+      "version": 1,
+      "source_question_id": 297,
+      "lesson_id": "django-11-framework-basics",
+      "concept_id": "concept-296",
+      "type": "single_choice",
+      "prompt": "Чем MVT отличается от MVC?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "В MVT нет слоя данных, поэтому модели хранят только формы",
+          "explanation": "Model в MVT — полноценный слой данных, как и в MVC."
+        },
+        {
+          "id": "b",
+          "text": "MVT запрещает бизнес-логику в Python и переносит её в шаблоны",
+          "explanation": "Шаблонный язык Django намеренно ограничен, логика остаётся в Python."
+        },
+        {
+          "id": "c",
+          "text": "Django View соответствует MVC View, а Template выполняет роль контроллера",
+          "explanation": "Соответствие обратное: шаблон отвечает за отображение, как MVC View."
+        },
+        {
+          "id": "d",
+          "text": "Template играет роль MVC View, а контроллер — Django View и фреймворк",
+          "explanation": "Верно. Маршрутизацию по URLconf выполняет сам Django, а view решает, какие данные показать."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-298",
+      "version": 1,
+      "source_question_id": 298,
+      "lesson_id": "django-11-framework-basics",
+      "concept_id": "concept-298",
+      "type": "single_choice",
+      "prompt": "Чем Django project отличается от Django app?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Project — это одна модель, а app — набор всех моделей сайта",
+          "explanation": "Project — конфигурация сайта, модели находятся в приложениях."
+        },
+        {
+          "id": "b",
+          "text": "App нельзя переиспользовать в другом проекте, а project можно подключить в другой сайт",
+          "explanation": "Наоборот: переносимой единицей является приложение."
+        },
+        {
+          "id": "c",
+          "text": "Project — настройки и корневые URL, app — пакет одной предметной области",
+          "explanation": "Верно. Проект объединяет приложения через INSTALLED_APPS."
+        },
+        {
+          "id": "d",
+          "text": "Это синонимы: startapp и startproject создают одинаковую структуру",
+          "explanation": "startproject создаёт settings, urls, wsgi и asgi, а startapp — models, views, admin и migrations."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-299",
+      "version": 1,
+      "source_question_id": 299,
+      "lesson_id": "django-11-framework-basics",
+      "concept_id": "concept-299",
+      "type": "single_choice",
+      "prompt": "Для чего нужен settings.py?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Хранит пользовательские данные сайта вместо базы данных",
+          "explanation": "Данные хранятся в базе. settings.py содержит только конфигурацию."
+        },
+        {
+          "id": "b",
+          "text": "Задаёт приложения, middleware, БД, шаблоны и безопасность",
+          "explanation": "Верно. Django находит модуль по DJANGO_SETTINGS_MODULE и читает значения через django.conf.settings."
+        },
+        {
+          "id": "c",
+          "text": "Описывает маршруты URL и связывает их с представлениями",
+          "explanation": "Это задача urls.py. В settings.py указан только путь к корневому URLconf."
+        },
+        {
+          "id": "d",
+          "text": "Позволяет менять конфигурацию на лету во время обработки каждого запроса",
+          "explanation": "Изменять настройки во время работы нельзя; в тестах для этого есть override_settings."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-300",
+      "version": 1,
+      "source_question_id": 300,
+      "lesson_id": "django-11-framework-basics",
+      "concept_id": "concept-300",
+      "type": "single_choice",
+      "prompt": "Для чего нужен urls.py?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Сопоставляет пути URL с представлениями через список urlpatterns",
+          "explanation": "Верно. Django проверяет шаблоны по порядку и вызывает первое совпавшее представление."
+        },
+        {
+          "id": "b",
+          "text": "Хранит адреса внешних API, к которым обращается проект",
+          "explanation": "Внешние адреса задают в настройках или переменных окружения, а не в URLconf."
+        },
+        {
+          "id": "c",
+          "text": "Настраивает домены, которые принимает сервер, вместо ALLOWED_HOSTS",
+          "explanation": "Разрешённые хосты задаются в settings.py через ALLOWED_HOSTS."
+        },
+        {
+          "id": "d",
+          "text": "Генерирует миграции для таблиц, связанных с адресами страниц",
+          "explanation": "Миграции создаёт makemigrations по моделям, URLconf к этому не относится."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-301",
+      "version": 1,
+      "source_question_id": 301,
+      "lesson_id": "django-11-mvt-components",
+      "concept_id": "concept-301",
+      "type": "single_choice",
+      "prompt": "Что такое View в Django?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "HTML-файл, в который подставляются переменные контекста",
+          "explanation": "Это шаблон (Template). View формирует ответ и может использовать шаблон."
+        },
+        {
+          "id": "b",
+          "text": "SQL-представление в базе, которое Django создаёт для каждой модели",
+          "explanation": "Django не создаёт VIEW в базе для моделей. Термин означает обработчик запроса."
+        },
+        {
+          "id": "c",
+          "text": "Класс модели, который отвечает только за отображение полей в админке",
+          "explanation": "Отображение в админке настраивает ModelAdmin, а не view."
+        },
+        {
+          "id": "d",
+          "text": "Функция или класс, принимающие HttpRequest и возвращающие HttpResponse",
+          "explanation": "Верно. Представление обрабатывает запрос и формирует ответ."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-302",
+      "version": 1,
+      "source_question_id": 302,
+      "lesson_id": "django-11-mvt-components",
+      "concept_id": "concept-302",
+      "type": "single_choice",
+      "prompt": "Какую роль выполняют Templates?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Выполняют запросы к базе и проверяют права доступа",
+          "explanation": "Запросы и проверки прав выполняются в Python-коде представлений и сервисов."
+        },
+        {
+          "id": "b",
+          "text": "Отображают данные контекста в HTML с автоэкранированием",
+          "explanation": "Верно. Шаблон — слой отображения, переменные экранируются по умолчанию."
+        },
+        {
+          "id": "c",
+          "text": "Задают структуру таблиц и генерируют миграции",
+          "explanation": "Структуру таблиц задают модели, миграции создаёт makemigrations."
+        },
+        {
+          "id": "d",
+          "text": "Сопоставляют URL с функциями-обработчиками",
+          "explanation": "Это роль URLconf в urls.py."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-303",
+      "version": 1,
+      "source_question_id": 303,
+      "lesson_id": "django-11-mvt-components",
+      "concept_id": "concept-303",
+      "type": "single_choice",
+      "prompt": "Что такое Model в Django?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Pydantic-схема, проверяющая тело входящего JSON-запроса",
+          "explanation": "Pydantic используют в FastAPI. В Django для проверки ввода есть формы и сериализаторы DRF."
+        },
+        {
+          "id": "b",
+          "text": "Шаблон страницы, который описывает внешний вид записи",
+          "explanation": "Внешний вид описывает Template, а не модель."
+        },
+        {
+          "id": "c",
+          "text": "Класс-наследник models.Model, который описывает таблицу и её поля",
+          "explanation": "Верно. Экземпляр соответствует строке, а менеджер objects строит запросы ORM."
+        },
+        {
+          "id": "d",
+          "text": "Файл миграции, который хранит текущую схему базы данных",
+          "explanation": "Миграции генерируются по моделям, но моделью не являются."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-304",
+      "version": 1,
+      "source_question_id": 304,
+      "lesson_id": "django-11-mvt-components",
+      "concept_id": "concept-304",
+      "type": "single_choice",
+      "prompt": "Для чего используются Django Forms?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Проверяют входные данные, дают cleaned_data и выводят поля с ошибками",
+          "explanation": "Верно. Валидация запускается методом is_valid()."
+        },
+        {
+          "id": "b",
+          "text": "Автоматически сохраняют любой POST-запрос в базу без проверки",
+          "explanation": "Обычная Form вообще не связана с базой, а сохранение без валидации небезопасно."
+        },
+        {
+          "id": "c",
+          "text": "Заменяют CSRF-защиту, поэтому тег csrf_token в формах не нужен",
+          "explanation": "CSRF-защиту даёт CsrfViewMiddleware, и токен в POST-формах по-прежнему нужен."
+        },
+        {
+          "id": "d",
+          "text": "Используются только в админке и недоступны в обычных представлениях",
+          "explanation": "Формы применяют в любых представлениях; админка лишь одна из их пользователей."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-305",
+      "version": 1,
+      "source_question_id": 305,
+      "lesson_id": "django-11-mvt-components",
+      "concept_id": "concept-304",
+      "type": "single_choice",
+      "prompt": "Чем Form отличается от ModelForm?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Form проверяет данные, а ModelForm пропускает валидацию ради скорости",
+          "explanation": "ModelForm валидирует и поля формы, и экземпляр модели."
+        },
+        {
+          "id": "b",
+          "text": "ModelForm работает только в админке, а Form — только в шаблонах",
+          "explanation": "Обе формы можно использовать в любых представлениях."
+        },
+        {
+          "id": "c",
+          "text": "Form сохраняет объект методом save(), а ModelForm только рендерит HTML",
+          "explanation": "Наоборот: save() есть у ModelForm, у обычной Form его нет."
+        },
+        {
+          "id": "d",
+          "text": "ModelForm строит поля по модели и умеет save(), Form описывают вручную",
+          "explanation": "Верно. ModelForm переносит ограничения модели и создаёт или обновляет объект."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-306",
+      "version": 1,
+      "source_question_id": 306,
+      "lesson_id": "django-11-mvt-components",
+      "concept_id": "concept-301",
+      "type": "single_choice",
+      "prompt": "Что такое HttpRequest и HttpResponse?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "HttpRequest создаёт представление, а HttpResponse Django строит сам",
+          "explanation": "Наоборот: запрос формирует Django, а ответ создаёт и возвращает представление."
+        },
+        {
+          "id": "b",
+          "text": "Объект входящего запроса от Django и ответ, который возвращает view",
+          "explanation": "Верно. В запросе метод, GET, POST, заголовки и user, в ответе тело, статус и заголовки."
+        },
+        {
+          "id": "c",
+          "text": "Два middleware, которые включаются в MIDDLEWARE для работы HTTP",
+          "explanation": "Это классы из django.http, а не middleware."
+        },
+        {
+          "id": "d",
+          "text": "Синонимы для JSON-тела запроса и ответа в Django REST Framework",
+          "explanation": "Это базовые классы самого Django; в DRF есть свои Request и Response поверх них."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-307",
+      "version": 1,
+      "source_question_id": 307,
+      "lesson_id": "django-11-views-middleware-auth",
+      "concept_id": "concept-307",
+      "type": "single_choice",
+      "prompt": "Чем Function-Based Views отличаются от Class-Based Views?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "FBV работают только с GET, а CBV поддерживают все HTTP-методы",
+          "explanation": "Функция может обработать любой метод, проверив request.method."
+        },
+        {
+          "id": "b",
+          "text": "CBV быстрее FBV, потому что экземпляр класса создаётся один раз при старте сервера и переиспользуется",
+          "explanation": "Экземпляр CBV создаётся на каждый запрос, и скорость не главный критерий выбора."
+        },
+        {
+          "id": "c",
+          "text": "FBV — функция с ручным ветвлением, CBV — класс с методами get/post и миксинами",
+          "explanation": "Верно. CBV подключают через as_view(), а dispatch() выбирает метод по HTTP-запросу."
+        },
+        {
+          "id": "d",
+          "text": "CBV нельзя подключить в urls.py, их вызывает только админка",
+          "explanation": "CBV подключают в urls.py через as_view()."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-308",
+      "version": 1,
+      "source_question_id": 308,
+      "lesson_id": "django-11-views-middleware-auth",
+      "concept_id": "concept-307",
+      "type": "single_choice",
+      "prompt": "Для чего используются ListView, DetailView, CreateView, UpdateView, DeleteView?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Generic CBV для типового CRUD: список, объект, создание, правка, удаление",
+          "explanation": "Верно. Остаётся задать модель, поля, шаблон и success_url."
+        },
+        {
+          "id": "b",
+          "text": "Это классы ModelAdmin, которые настраивают страницы списка и редактирования в Django Admin",
+          "explanation": "Админку настраивает ModelAdmin; generic views используются в обычных маршрутах."
+        },
+        {
+          "id": "c",
+          "text": "Это миксины проверки прав, которые подключают к любым функциям",
+          "explanation": "Проверку прав дают LoginRequiredMixin и PermissionRequiredMixin, а не эти классы."
+        },
+        {
+          "id": "d",
+          "text": "Это SQL-представления базы, которые создаёт команда migrate",
+          "explanation": "migrate не создаёт такие представления. Это классы Python для обработки запросов."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-309",
+      "version": 1,
+      "source_question_id": 309,
+      "lesson_id": "django-11-views-middleware-auth",
+      "concept_id": "concept-309",
+      "type": "single_choice",
+      "prompt": "Что такое Middleware?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Отдельный сервер между Nginx и Django, который кеширует ответы",
+          "explanation": "Middleware Django работает внутри процесса приложения, а не отдельным сервером."
+        },
+        {
+          "id": "b",
+          "text": "Слой ORM, который переводит запросы QuerySet в SQL",
+          "explanation": "SQL строит компилятор запросов ORM, middleware к этому не относится."
+        },
+        {
+          "id": "c",
+          "text": "Декоратор, который применяется только к одному выбранному view",
+          "explanation": "Middleware из списка MIDDLEWARE работает для всех запросов, а не для одного view."
+        },
+        {
+          "id": "d",
+          "text": "Слой вокруг каждого запроса и ответа, порядок которого задаёт MIDDLEWARE",
+          "explanation": "Верно. Запрос идёт по списку сверху вниз, ответ — снизу вверх."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-310",
+      "version": 1,
+      "source_question_id": 310,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-310",
+      "type": "single_choice",
+      "prompt": "Для чего нужен manage.py?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Это production-сервер, который запускают вместо Gunicorn",
+          "explanation": "manage.py лишь запускает команды; runserver из него не для production."
+        },
+        {
+          "id": "b",
+          "text": "Хранит список зависимостей проекта вместо requirements.txt",
+          "explanation": "Зависимости описывают requirements.txt или pyproject.toml."
+        },
+        {
+          "id": "c",
+          "text": "Содержит модели всех приложений и создаёт таблицы в базе при импорте модуля",
+          "explanation": "Модели лежат в models.py приложений, таблицы создаёт migrate."
+        },
+        {
+          "id": "d",
+          "text": "Запускает команды Django, подставляя DJANGO_SETTINGS_MODULE проекта",
+          "explanation": "Верно. Это обёртка над django-admin: migrate, test, shell, createsuperuser и другие."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-311",
+      "version": 1,
+      "source_question_id": 311,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-311",
+      "type": "single_choice",
+      "prompt": "Чем runserver отличается от production-сервера?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "runserver быстрее, но не поддерживает базы данных кроме SQLite",
+          "explanation": "runserver работает с любой настроенной базой; проблема в безопасности и нагрузке."
+        },
+        {
+          "id": "b",
+          "text": "Разницы нет, если включить DEBUG=False перед запуском",
+          "explanation": "DEBUG=False не делает runserver production-сервером."
+        },
+        {
+          "id": "c",
+          "text": "runserver — для разработки, Gunicorn или Uvicorn — для нагрузки и безопасности",
+          "explanation": "Верно. Документация запрещает runserver в production: он не проходил аудит безопасности и нагрузки."
+        },
+        {
+          "id": "d",
+          "text": "Production-сервер нужен только для раздачи статики, а запросы к Django обрабатывает runserver",
+          "explanation": "В production запросы к Django обрабатывает сервер приложений, а статику обычно Nginx или CDN."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-312",
+      "version": 1,
+      "source_question_id": 312,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-312",
+      "type": "single_choice",
+      "prompt": "Какие команды используются для создания и применения миграций?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "python manage.py makemigrations и python manage.py migrate",
+          "explanation": "Верно. Первая создаёт файлы миграций, вторая применяет их к базе."
+        },
+        {
+          "id": "b",
+          "text": "python manage.py syncdb и python manage.py flush",
+          "explanation": "syncdb удалена ещё в Django 1.9, а flush удаляет данные из таблиц."
+        },
+        {
+          "id": "c",
+          "text": "python manage.py collectstatic и python manage.py check",
+          "explanation": "Эти команды собирают статику и проверяют проект, к миграциям они не относятся."
+        },
+        {
+          "id": "d",
+          "text": "python manage.py startapp и python manage.py runserver",
+          "explanation": "Они создают приложение и запускают сервер разработки."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-313",
+      "version": 1,
+      "source_question_id": 313,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-312",
+      "type": "single_choice",
+      "prompt": "Чем makemigrations отличается от migrate?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "makemigrations применяет SQL к базе, а migrate создаёт файлы",
+          "explanation": "Роли перепутаны."
+        },
+        {
+          "id": "b",
+          "text": "migrate нужен только для SQLite, а makemigrations — для PostgreSQL",
+          "explanation": "Обе команды работают с любой поддерживаемой базой."
+        },
+        {
+          "id": "c",
+          "text": "makemigrations создаёт файлы по моделям, migrate применяет их к базе",
+          "explanation": "Верно. migrate также отмечает миграции в таблице django_migrations."
+        },
+        {
+          "id": "d",
+          "text": "Это синонимы, вторая команда оставлена для совместимости",
+          "explanation": "У команд разные задачи, и обычно их запускают в паре."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-314",
+      "version": 1,
+      "source_question_id": 314,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-314",
+      "type": "single_choice",
+      "prompt": "Что такое Django Admin?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Утилита командной строки, которая заменяет manage.py",
+          "explanation": "Это django-admin. Django Admin — веб-интерфейс из django.contrib.admin."
+        },
+        {
+          "id": "b",
+          "text": "Публичный личный кабинет клиентов, создаваемый автоматически",
+          "explanation": "Админка — внутренний инструмент для персонала с is_staff."
+        },
+        {
+          "id": "c",
+          "text": "Сервис мониторинга, который показывает нагрузку на сервер",
+          "explanation": "Админка управляет данными моделей, а не метриками сервера."
+        },
+        {
+          "id": "d",
+          "text": "Встроенный веб-интерфейс для управления данными моделей",
+          "explanation": "Верно. Он даёт списки, поиск, фильтры и формы с учётом прав."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-315",
+      "version": 1,
+      "source_question_id": 315,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-314",
+      "type": "single_choice",
+      "prompt": "Как зарегистрировать модель в Django Admin?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Добавить модель в INSTALLED_APPS рядом с названием приложения",
+          "explanation": "В INSTALLED_APPS указывают приложения, а не модели."
+        },
+        {
+          "id": "b",
+          "text": "В admin.py вызвать admin.site.register(Model) или @admin.register",
+          "explanation": "Верно. Можно передать класс ModelAdmin для настройки списка и форм."
+        },
+        {
+          "id": "c",
+          "text": "Указать в модели Meta.admin = True и выполнить migrate",
+          "explanation": "Такого параметра Meta нет, а migrate не связан с регистрацией в админке."
+        },
+        {
+          "id": "d",
+          "text": "Добавить путь модели в urls.py через path(\"admin/model/\")",
+          "explanation": "Маршруты админки подключаются один раз через admin.site.urls."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-316",
+      "version": 1,
+      "source_question_id": 316,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-310",
+      "type": "single_choice",
+      "prompt": "Как создать суперпользователя?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Выполнить SQL UPDATE и вписать пароль открытым текстом",
+          "explanation": "Пароли хранятся как хеш, открытый текст не позволит войти и небезопасен."
+        },
+        {
+          "id": "b",
+          "text": "Выполнить команду python manage.py createsuperuser",
+          "explanation": "Верно. Для автоматизации есть --noinput и DJANGO_SUPERUSER_PASSWORD."
+        },
+        {
+          "id": "c",
+          "text": "Зарегистрироваться на сайте с логином admin",
+          "explanation": "Логин не даёт прав. Нужны is_staff и is_superuser."
+        },
+        {
+          "id": "d",
+          "text": "Выполнить команду python manage.py runserver --admin",
+          "explanation": "У runserver нет такого флага."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-317",
+      "version": 1,
+      "source_question_id": 317,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-317",
+      "type": "single_choice",
+      "prompt": "Чем static files отличаются от media files?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Static — CSS и JS из кода проекта, media — файлы, загруженные пользователями",
+          "explanation": "Верно. Статику собирает collectstatic, медиа появляется в MEDIA_ROOT во время работы."
+        },
+        {
+          "id": "b",
+          "text": "Static хранится в базе данных, а media — на диске сервера",
+          "explanation": "Оба вида обычно хранятся в файловой системе или объектном хранилище, не в базе."
+        },
+        {
+          "id": "c",
+          "text": "Media собирает команда collectstatic, а static загружают пользователи",
+          "explanation": "Роли перепутаны."
+        },
+        {
+          "id": "d",
+          "text": "Это одно и то же, разница только в названии каталога",
+          "explanation": "У них разные источники, настройки и уровень доверия."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-318",
+      "version": 1,
+      "source_question_id": 318,
+      "lesson_id": "django-11-views-middleware-auth",
+      "concept_id": "concept-318",
+      "type": "single_choice",
+      "prompt": "Как Django защищает формы от CSRF?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Шифрует тело каждой формы ключом SECRET_KEY перед отправкой",
+          "explanation": "Тело формы не шифруется. Проверяется только токен."
+        },
+        {
+          "id": "b",
+          "text": "CsrfViewMiddleware сверяет токен из формы или заголовка с cookie",
+          "explanation": "Верно. Проверяются небезопасные методы, токен добавляет {% csrf_token %}."
+        },
+        {
+          "id": "c",
+          "text": "Проверяет капчу на каждой форме при включённом DEBUG",
+          "explanation": "Капчи в Django нет, а CSRF-защита не зависит от DEBUG."
+        },
+        {
+          "id": "d",
+          "text": "Разрешает POST только с того же IP, с которого был GET",
+          "explanation": "Django не привязывает формы к IP-адресу."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-319",
+      "version": 1,
+      "source_question_id": 319,
+      "lesson_id": "django-11-views-middleware-auth",
+      "concept_id": "concept-319",
+      "type": "single_choice",
+      "prompt": "Как работает встроенная система аутентификации Django?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "authenticate() проверяет данные, login() пишет сессию, middleware ставит request.user",
+          "explanation": "Верно. Пароль хранится хешем, а без входа request.user — AnonymousUser."
+        },
+        {
+          "id": "b",
+          "text": "Пароли хранятся открытым текстом и сравниваются в каждом view",
+          "explanation": "Django хранит хеши паролей, по умолчанию PBKDF2."
+        },
+        {
+          "id": "c",
+          "text": "Пользователь определяется по полю user_id, которое клиент передаёт в теле каждого запроса",
+          "explanation": "Идентификатор из тела запроса не является доказательством личности; Django использует сессию."
+        },
+        {
+          "id": "d",
+          "text": "Аутентификация работает только в админке и недоступна в views",
+          "explanation": "request.user и login() доступны в любых представлениях."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-320",
+      "version": 1,
+      "source_question_id": 320,
+      "lesson_id": "django-11-views-middleware-auth",
+      "concept_id": "concept-319",
+      "type": "single_choice",
+      "prompt": "Для чего нужен LoginRequiredMixin?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Автоматически входит под пользователем из cookie без пароля",
+          "explanation": "Миксин не выполняет вход за пользователя, он только проверяет его."
+        },
+        {
+          "id": "b",
+          "text": "Проверяет, что пользователь владеет объектом, который редактирует",
+          "explanation": "Владельца миксин не проверяет; для этого фильтруют queryset или используют права."
+        },
+        {
+          "id": "c",
+          "text": "Требует вход для CBV и перенаправляет анонима на LOGIN_URL",
+          "explanation": "Верно. С raise_exception=True вместо редиректа будет 403."
+        },
+        {
+          "id": "d",
+          "text": "Добавляет форму входа на каждую страницу через шаблон",
+          "explanation": "Миксин работает в dispatch() и не меняет шаблоны."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-321",
+      "version": 1,
+      "source_question_id": 321,
+      "lesson_id": "django-11-tooling-deploy",
+      "concept_id": "concept-311",
+      "type": "single_choice",
+      "prompt": "Чем WSGI отличается от ASGI?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "WSGI новее и заменил ASGI, поэтому Django больше не создаёт asgi.py",
+          "explanation": "ASGI появился позже, и Django создаёт обе точки входа."
+        },
+        {
+          "id": "b",
+          "text": "ASGI работает только с FastAPI, а Django поддерживает лишь WSGI",
+          "explanation": "Django поддерживает ASGI с версии 3.0."
+        },
+        {
+          "id": "c",
+          "text": "WSGI — протокол базы данных, а ASGI — протокол очереди задач",
+          "explanation": "Оба — интерфейсы между веб-сервером и Python-приложением."
+        },
+        {
+          "id": "d",
+          "text": "WSGI синхронный, ASGI асинхронный и поддерживает WebSocket",
+          "explanation": "Верно. ASGI-приложение — корутина с scope, receive и send."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-322",
+      "version": 1,
+      "source_question_id": 322,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-322",
+      "type": "single_choice",
+      "prompt": "Что такое ORM?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Драйвер, который передаёт SQL-строки в СУБД по её сетевому протоколу",
+          "explanation": "Это роль драйвера, например psycopg. ORM работает уровнем выше и сам использует драйвер."
+        },
+        {
+          "id": "b",
+          "text": "Слой, который связывает классы и объекты кода с таблицами и строками БД",
+          "explanation": "Верно. ORM отображает модели на таблицы и строит SQL по вызовам методов."
+        },
+        {
+          "id": "c",
+          "text": "Механизм PostgreSQL для хранения Python-объектов в двоичном виде",
+          "explanation": "PostgreSQL ничего не знает о Python-объектах. Отображение выполняет библиотека в приложении."
+        },
+        {
+          "id": "d",
+          "text": "Кеш поверх базы, который хранит результаты всех запросов в памяти процесса",
+          "explanation": "Кеширование не является задачей ORM. QuerySet кеширует результат только внутри одного объекта."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-323",
+      "version": 1,
+      "source_question_id": 323,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-322",
+      "type": "single_choice",
+      "prompt": "Зачем использовать ORM вместо обычного SQL?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "ORM всегда генерирует более быстрый SQL, чем написанный вручную",
+          "explanation": "Нет. Сгенерированный SQL бывает менее оптимальным, а лишние запросы встречаются часто."
+        },
+        {
+          "id": "b",
+          "text": "ORM полностью избавляет разработчика от знания SQL и индексов",
+          "explanation": "Без понимания SQL и индексов легко получить N+1 и медленные запросы."
+        },
+        {
+          "id": "c",
+          "text": "Только ORM защищает от инъекций, параметризованный SQL их не предотвращает",
+          "explanation": "Параметризованный SQL тоже защищает от инъекций. ORM просто делает параметризацию поведением по умолчанию."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы писать типовые запросы на Python, с миграциями и параметрами по умолчанию",
+          "explanation": "Верно. ORM ускоряет типовой CRUD, связывает модели с миграциями и безопасно передаёт значения."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-324",
+      "version": 1,
+      "source_question_id": 324,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-322",
+      "type": "single_choice",
+      "prompt": "Какие преимущества и недостатки ORM?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Плюсы: скорость разработки и переносимость; минусы: скрытые запросы и сложная оптимизация",
+          "explanation": "Верно. ORM ускоряет работу, но может скрыть N+1 и мешать тонкой настройке SQL."
+        },
+        {
+          "id": "b",
+          "text": "Плюсы: ORM ускоряет любые запросы к базе; минусы: в нём не поддерживаются транзакции",
+          "explanation": "ORM не ускоряет запросы сам по себе, а транзакции в Django есть через transaction.atomic()."
+        },
+        {
+          "id": "c",
+          "text": "Плюсы: миграции больше не нужны вообще; минусы: сырой SQL выполнить уже нельзя",
+          "explanation": "Миграции нужны для изменения схемы, а сырой SQL доступен через raw() и connection.cursor()."
+        },
+        {
+          "id": "d",
+          "text": "Плюсы: сам создаёт индексы под все фильтры; минусы: работает только с SQLite",
+          "explanation": "Индексы задаёт разработчик, а Django поддерживает PostgreSQL, MySQL, Oracle и другие СУБД."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-325",
+      "version": 1,
+      "source_question_id": 325,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-325",
+      "type": "single_choice",
+      "prompt": "Что такое QuerySet?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Список объектов, который загружается из БД при обращении к менеджеру objects",
+          "explanation": "Обращение к objects ничего не загружает. QuerySet вычисляется позже, когда нужны данные."
+        },
+        {
+          "id": "b",
+          "text": "Готовая строка SQL, которую Django хранит до отправки в базу",
+          "explanation": "QuerySet хранит структуру запроса, а SQL компилируется при выполнении."
+        },
+        {
+          "id": "c",
+          "text": "Ленивое описание запроса к БД, которое можно уточнять цепочкой методов",
+          "explanation": "Верно. Методы цепочки возвращают новые QuerySet, а запрос выполняется при вычислении."
+        },
+        {
+          "id": "d",
+          "text": "Курсор БД, который держит соединение открытым до конца итерации",
+          "explanation": "QuerySet не является курсором. Обычно он загружает результат целиком и кеширует его."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-326",
+      "version": 1,
+      "source_question_id": 326,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-325",
+      "type": "single_choice",
+      "prompt": "Что означает ленивое выполнение QuerySet?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Django выполняет запрос в фоновом потоке и отдаёт результат позже, когда он готов",
+          "explanation": "Лень не связана с потоками. Запрос просто откладывается до момента, когда нужны данные."
+        },
+        {
+          "id": "b",
+          "text": "Построение QuerySet не трогает БД, запрос идёт только при вычислении",
+          "explanation": "Верно. filter() и order_by() лишь описывают запрос, а итерация или list() его выполняют."
+        },
+        {
+          "id": "c",
+          "text": "ORM читает строку из БД при каждом обращении к атрибуту объекта",
+          "explanation": "Обычные поля приходят одним запросом. Отдельные запросы бывают для отложенных полей и связей."
+        },
+        {
+          "id": "d",
+          "text": "Результат кешируется в базе данных и обновляется по расписанию",
+          "explanation": "Кеш QuerySet живёт в памяти объекта и не обновляется сам по расписанию."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-327",
+      "version": 1,
+      "source_question_id": 327,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-325",
+      "type": "single_choice",
+      "prompt": "В какой момент QuerySet обращается к базе данных?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "При каждом вызове filter() или exclude() в цепочке методов QuerySet",
+          "explanation": "Эти методы только клонируют QuerySet и добавляют условие, запроса нет."
+        },
+        {
+          "id": "b",
+          "text": "Сразу при создании QuerySet через Model.objects",
+          "explanation": "Менеджер возвращает ленивый QuerySet, база в этот момент не используется."
+        },
+        {
+          "id": "c",
+          "text": "Только при явном вызове метода execute()",
+          "explanation": "У QuerySet нет метода execute(). Запрос запускают итерация, list(), len() и подобные операции."
+        },
+        {
+          "id": "d",
+          "text": "При итерации, list(), len(), bool(), срезе с шагом или repr()",
+          "explanation": "Верно. Эти операции требуют данных и вычисляют QuerySet."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-328",
+      "version": 1,
+      "source_question_id": 328,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-328",
+      "type": "single_choice",
+      "prompt": "Чем .get() отличается от .filter()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "get() возвращает один объект или бросает исключение, filter() — QuerySet",
+          "explanation": "Верно. get() требует ровно одну запись, а filter() может вернуть и пустой QuerySet."
+        },
+        {
+          "id": "b",
+          "text": "get() ищет только по первичному ключу, а filter() по любым полям",
+          "explanation": "get() принимает любые условия, например get(email=...)."
+        },
+        {
+          "id": "c",
+          "text": "get() при отсутствии записи возвращает None, а filter() бросает DoesNotExist",
+          "explanation": "Наоборот: get() бросает DoesNotExist, а filter() возвращает пустой QuerySet."
+        },
+        {
+          "id": "d",
+          "text": "get() кеширует объект между запросами, а filter() всегда читает заново",
+          "explanation": "get() не держит кеш между вызовами: каждый вызов выполняет новый запрос."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-329",
+      "version": 1,
+      "source_question_id": 329,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-328",
+      "type": "single_choice",
+      "prompt": "Что возвращает .all()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Список всех объектов модели, уже загруженный в память",
+          "explanation": "all() ленив и возвращает QuerySet, а не список."
+        },
+        {
+          "id": "b",
+          "text": "Итератор, который читает строки из базы данных порциями по 100 штук",
+          "explanation": "Порционное чтение делает iterator(chunk_size=...), а не all()."
+        },
+        {
+          "id": "c",
+          "text": "Новый QuerySet — копию текущего, по умолчанию со всеми записями",
+          "explanation": "Верно. На менеджере это все записи, на QuerySet — копия без кеша."
+        },
+        {
+          "id": "d",
+          "text": "Словарь объектов, где ключом выступает первичный ключ",
+          "explanation": "Такой словарь возвращает in_bulk(), а не all()."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-330",
+      "version": 1,
+      "source_question_id": 330,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-328",
+      "type": "single_choice",
+      "prompt": "Чем .first() отличается от .get()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "first() бросает DoesNotExist при пустой выборке, а get() возвращает None",
+          "explanation": "Наоборот: first() возвращает None, а get() бросает DoesNotExist."
+        },
+        {
+          "id": "b",
+          "text": "first() отдаёт первый объект или None, get() требует ровно одну запись",
+          "explanation": "Верно. При нескольких записях get() бросает MultipleObjectsReturned, а first() берёт первую."
+        },
+        {
+          "id": "c",
+          "text": "first() всегда сортирует по дате создания, а get() по первичному ключу",
+          "explanation": "first() использует заданный порядок, а без него сортирует по pk."
+        },
+        {
+          "id": "d",
+          "text": "first() выполняет запрос без LIMIT, а get() добавляет LIMIT 1",
+          "explanation": "first() добавляет LIMIT 1, а get() ограничивает выборку LIMIT 21, чтобы заметить дубликаты."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-331",
+      "version": 1,
+      "source_question_id": 331,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-331",
+      "type": "single_choice",
+      "prompt": "Что делает .exclude()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Удаляет из базы строки, которые подходят под условие",
+          "explanation": "Удаление выполняет delete(). exclude() только меняет условие выборки."
+        },
+        {
+          "id": "b",
+          "text": "Убирает перечисленные поля из SELECT, так же как это делает defer()",
+          "explanation": "Поля откладывает defer(). exclude() работает со строками, а не с колонками."
+        },
+        {
+          "id": "c",
+          "text": "Исключает объекты из кеша QuerySet, не меняя SQL",
+          "explanation": "exclude() меняет WHERE и возвращает новый QuerySet."
+        },
+        {
+          "id": "d",
+          "text": "Возвращает QuerySet со строками, не подходящими под условие",
+          "explanation": "Верно. В SQL это WHERE NOT (...)."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-332",
+      "version": 1,
+      "source_question_id": 332,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-331",
+      "type": "single_choice",
+      "prompt": "Как отсортировать QuerySet?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Через order_by(\"поле\"), где минус перед именем задаёт убывание",
+          "explanation": "Верно. Например, order_by(\"-created_at\", \"id\") сортирует в SQL через ORDER BY."
+        },
+        {
+          "id": "b",
+          "text": "Через sort(key=...), как у обычного списка Python",
+          "explanation": "У QuerySet нет метода sort(). Сортировка должна выполняться в базе."
+        },
+        {
+          "id": "c",
+          "text": "Через sorted_by(), который сортирует объекты после загрузки",
+          "explanation": "Такого метода нет. Сортировка в Python после загрузки ещё и тратит память."
+        },
+        {
+          "id": "d",
+          "text": "Через filter(order=\"desc\"), передав направление параметром",
+          "explanation": "filter() задаёт условия WHERE и не управляет порядком."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-333",
+      "version": 1,
+      "source_question_id": 333,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-333",
+      "type": "single_choice",
+      "prompt": "Для чего нужны values() и values_list()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы загрузить объекты модели вместе со связанными записями",
+          "explanation": "Связанные записи подгружают select_related() и prefetch_related()."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы изменить значения полей у многих записей одним SQL-запросом UPDATE",
+          "explanation": "Массовое изменение делает update(). values() только читает."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы получить словари или кортежи с полями вместо объектов модели",
+          "explanation": "Верно. Так читаются только нужные поля без создания экземпляров модели."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы проверить, что значения полей проходят валидаторы модели",
+          "explanation": "Валидацию выполняет full_clean(), а не values()."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-334",
+      "version": 1,
+      "source_question_id": 334,
+      "lesson_id": "django-12-querysets",
+      "concept_id": "concept-333",
+      "type": "single_choice",
+      "prompt": "Чем .exists() отличается от .count()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "exists() возвращает число строк, а count() — булево значение",
+          "explanation": "Наоборот: exists() возвращает bool, а count() — int."
+        },
+        {
+          "id": "b",
+          "text": "exists() ищет хотя бы одну строку, count() считает все через COUNT(*)",
+          "explanation": "Верно. Для проверки наличия exists() дешевле, потому что останавливается на первой строке."
+        },
+        {
+          "id": "c",
+          "text": "exists() загружает все объекты, а count() читает только ключи",
+          "explanation": "exists() выполняет SELECT 1 ... LIMIT 1 и объекты не загружает."
+        },
+        {
+          "id": "d",
+          "text": "Оба выполняют одинаковый SQL-запрос, отличается только тип результата",
+          "explanation": "SQL разный: LIMIT 1 у exists() и агрегат COUNT(*) у count()."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-335",
+      "version": 1,
+      "source_question_id": 335,
+      "lesson_id": "django-12-writes",
+      "concept_id": "concept-335",
+      "type": "single_choice",
+      "prompt": "Как создать объект через ORM?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Вызвать Product.objects.insert(name=...), который выполняет INSERT",
+          "explanation": "У менеджера нет метода insert(). Для вставки используют create() или save()."
+        },
+        {
+          "id": "b",
+          "text": "Вызвать конструктор Product(name=...) — он сразу выполняет INSERT",
+          "explanation": "Конструктор только создаёт объект в памяти. INSERT выполнит save()."
+        },
+        {
+          "id": "c",
+          "text": "Добавить объект через Product.objects.all().append(...)",
+          "explanation": "QuerySet не список, у него нет append(), и он не сохраняет объекты."
+        },
+        {
+          "id": "d",
+          "text": "Через Product.objects.create(...) или Product(...) и затем save()",
+          "explanation": "Верно. Оба способа выполняют INSERT, create() просто делает это одной строкой."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-336",
+      "version": 1,
+      "source_question_id": 336,
+      "lesson_id": "django-12-writes",
+      "concept_id": "concept-336",
+      "type": "single_choice",
+      "prompt": "Чем .create() отличается от .save()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "create() создаёт и сохраняет объект, save() пишет экземпляр: INSERT или UPDATE",
+          "explanation": "Верно. create() — метод менеджера, а save() вызывается у экземпляра и выбирает между вставкой и обновлением."
+        },
+        {
+          "id": "b",
+          "text": "create() делает UPDATE, если запись с таким pk уже есть, а save() всегда выполняет INSERT",
+          "explanation": "Наоборот: create() всегда вставляет, а save() обновляет уже сохранённый объект."
+        },
+        {
+          "id": "c",
+          "text": "create() не вызывает save() и сигналы модели, а save() их вызывает",
+          "explanation": "create() внутри вызывает save(), поэтому сигналы pre_save и post_save срабатывают."
+        },
+        {
+          "id": "d",
+          "text": "create() работает только внутри transaction.atomic(), а save() вне её",
+          "explanation": "Оба метода работают и в транзакции, и в режиме автокоммита."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-337",
+      "version": 1,
+      "source_question_id": 337,
+      "lesson_id": "django-12-writes",
+      "concept_id": "concept-337",
+      "type": "single_choice",
+      "prompt": "Как обновить сразу несколько записей?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Загрузить объекты в цикле и вызвать save() у каждого одним запросом",
+          "explanation": "Каждый save() выполняет отдельный UPDATE, так что запросов будет столько же, сколько объектов."
+        },
+        {
+          "id": "b",
+          "text": "Вызвать Product.objects.save_all(price=...) на менеджере",
+          "explanation": "Метода save_all() в Django нет."
+        },
+        {
+          "id": "c",
+          "text": "Вызвать update() на QuerySet: это один UPDATE без вызова save()",
+          "explanation": "Верно. update() возвращает число изменённых строк и не вызывает save() и сигналы."
+        },
+        {
+          "id": "d",
+          "text": "Передать изменённые объекты в filter(), и он сохранит изменения",
+          "explanation": "filter() только строит условие выборки и ничего не сохраняет."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-338",
+      "version": 1,
+      "source_question_id": 338,
+      "lesson_id": "django-12-writes",
+      "concept_id": "concept-337",
+      "type": "single_choice",
+      "prompt": "Как удалить записи через ORM?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Через remove() на QuerySet — он удаляет строки без каскада",
+          "explanation": "remove() есть у менеджеров связей и убирает связь, а не удаляет записи из QuerySet."
+        },
+        {
+          "id": "b",
+          "text": "Через delete() у объекта или QuerySet с учётом on_delete связей",
+          "explanation": "Верно. delete() возвращает число удалённых строк и обрабатывает каскады."
+        },
+        {
+          "id": "c",
+          "text": "Через exclude(): записи вне выборки удаляются из таблицы",
+          "explanation": "exclude() только фильтрует выборку и ничего не удаляет."
+        },
+        {
+          "id": "d",
+          "text": "Через update(deleted=True) — это встроенный механизм мягкого удаления Django",
+          "explanation": "Встроенного мягкого удаления нет. Такой флаг и менеджер нужно делать самому."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-339",
+      "version": 1,
+      "source_question_id": 339,
+      "lesson_id": "django-12-relations",
+      "concept_id": "concept-339",
+      "type": "single_choice",
+      "prompt": "Какие отношения между моделями поддерживает Django?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Только ForeignKey, а остальные связи строят через JSONField",
+          "explanation": "Django имеет отдельные поля для многие-ко-многим и один-к-одному."
+        },
+        {
+          "id": "b",
+          "text": "OneToManyField и ManyToOneField как отдельные типы полей",
+          "explanation": "Таких полей нет. Многие-к-одному выражает ForeignKey, а обратная сторона появляется автоматически."
+        },
+        {
+          "id": "c",
+          "text": "ForeignKey и ManyToManyField, а один-к-одному не поддерживается",
+          "explanation": "Для один-к-одному есть OneToOneField."
+        },
+        {
+          "id": "d",
+          "text": "ForeignKey, ManyToManyField и OneToOneField",
+          "explanation": "Верно. Это многие-к-одному, многие-ко-многим и один-к-одному."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-340",
+      "version": 1,
+      "source_question_id": 340,
+      "lesson_id": "django-12-relations",
+      "concept_id": "concept-339",
+      "type": "single_choice",
+      "prompt": "Чем ForeignKey отличается от OneToOneField?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "OneToOneField — ForeignKey с unique=True; обратно возвращается объект, а не менеджер",
+          "explanation": "Верно. У одного автора один профиль, поэтому author.authorprofile — сам объект."
+        },
+        {
+          "id": "b",
+          "text": "ForeignKey хранит ссылку в отдельной таблице, а OneToOneField в той же",
+          "explanation": "Оба поля создают колонку <имя>_id в таблице своей модели."
+        },
+        {
+          "id": "c",
+          "text": "OneToOneField не создаёт колонку в БД, связь хранится только в Python, а ForeignKey создаёт",
+          "explanation": "OneToOneField тоже создаёт колонку, а ещё и уникальный индекс на ней."
+        },
+        {
+          "id": "d",
+          "text": "ForeignKey всегда запрещает NULL в ссылке, а OneToOneField по умолчанию его разрешает",
+          "explanation": "Оба поля допускают NULL при null=True и запрещают его по умолчанию."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-341",
+      "version": 1,
+      "source_question_id": 341,
+      "lesson_id": "django-12-relations",
+      "concept_id": "concept-341",
+      "type": "single_choice",
+      "prompt": "Что такое ManyToManyField?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Поле, которое хранит id связанных объектов массивом в одной колонке таблицы",
+          "explanation": "Django не хранит связь массивом. Для неё создаётся отдельная таблица."
+        },
+        {
+          "id": "b",
+          "text": "ForeignKey, в котором разрешено несколько значений одновременно",
+          "explanation": "ForeignKey хранит одно значение. Многие-ко-многим требует промежуточной таблицы."
+        },
+        {
+          "id": "c",
+          "text": "Связь многие-ко-многим через промежуточную таблицу пар внешних ключей",
+          "explanation": "Верно. Django создаёт её автоматически или использует модель through."
+        },
+        {
+          "id": "d",
+          "text": "Поле, которое копирует связанные объекты в JSON при сохранении",
+          "explanation": "Копий нет: связь хранится парами ключей и читается через JOIN."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-342",
+      "version": 1,
+      "source_question_id": 342,
+      "lesson_id": "django-12-relations",
+      "concept_id": "concept-341",
+      "type": "single_choice",
+      "prompt": "Для чего используется related_name?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Задаёт имя колонки внешнего ключа в таблице базы",
+          "explanation": "Имя колонки задаёт db_column."
+        },
+        {
+          "id": "b",
+          "text": "Задаёт имя обратного доступа от связанной модели",
+          "explanation": "Верно. Например, author.books вместо author.book_set."
+        },
+        {
+          "id": "c",
+          "text": "Задаёт имя промежуточной таблицы ManyToMany",
+          "explanation": "Имя промежуточной таблицы задаёт db_table у ManyToManyField."
+        },
+        {
+          "id": "d",
+          "text": "Задаёт поле сортировки связанных объектов",
+          "explanation": "Порядок задаёт Meta.ordering или order_by()."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-343",
+      "version": 1,
+      "source_question_id": 343,
+      "lesson_id": "django-12-relations",
+      "concept_id": "concept-343",
+      "type": "single_choice",
+      "prompt": "Что означает on_delete=models.CASCADE?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "При удалении дочерней записи вместе с ней удаляется и родительская запись",
+          "explanation": "Направление обратное: удаляются записи, которые ссылаются на удаляемый объект."
+        },
+        {
+          "id": "b",
+          "text": "Удаление запрещено, пока на объект есть ссылки",
+          "explanation": "Так работает PROTECT."
+        },
+        {
+          "id": "c",
+          "text": "Ссылка в дочерних записях заменяется на NULL",
+          "explanation": "Так работает SET_NULL."
+        },
+        {
+          "id": "d",
+          "text": "Вместе с объектом удаляются записи, которые на него ссылаются",
+          "explanation": "Верно. Например, удаление заказа удаляет его позиции."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-344",
+      "version": 1,
+      "source_question_id": 344,
+      "lesson_id": "django-12-relations",
+      "concept_id": "concept-343",
+      "type": "single_choice",
+      "prompt": "Чем CASCADE, PROTECT, SET_NULL и RESTRICT отличаются друг от друга?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "CASCADE удаляет зависимые, PROTECT и RESTRICT запрещают удаление, SET_NULL обнуляет ссылку",
+          "explanation": "Верно. RESTRICT ещё пропускает удаление, если запрещающий объект сам удаляется каскадом."
+        },
+        {
+          "id": "b",
+          "text": "CASCADE обнуляет ссылку, PROTECT удаляет зависимые, SET_NULL запрещает удаление",
+          "explanation": "Поведения перепутаны: обнуляет SET_NULL, удаляет CASCADE, запрещает PROTECT."
+        },
+        {
+          "id": "c",
+          "text": "Все четыре работают одинаково при удалении и отличаются только текстом исключения",
+          "explanation": "Исключение бросают только PROTECT и RESTRICT, а CASCADE и SET_NULL меняют данные."
+        },
+        {
+          "id": "d",
+          "text": "PROTECT и RESTRICT — синонимы, а CASCADE и SET_NULL оба удаляют связанные записи",
+          "explanation": "SET_NULL не удаляет записи, а у RESTRICT есть отличие для каскадного удаления."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-345",
+      "version": 1,
+      "source_question_id": 345,
+      "lesson_id": "django-12-n-plus-one",
+      "concept_id": "concept-345",
+      "type": "single_choice",
+      "prompt": "Что такое проблема N+1 запросов?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Запрос возвращает на одну строку больше из-за ошибки в LIMIT",
+          "explanation": "Это ошибка пагинации, а не N+1. N+1 описывает число запросов."
+        },
+        {
+          "id": "b",
+          "text": "В транзакции выполняется N запросов и ещё один лишний COMMIT",
+          "explanation": "COMMIT здесь ни при чём. Проблема в повторяющихся SELECT за связями."
+        },
+        {
+          "id": "c",
+          "text": "Один запрос за списком и ещё по запросу на связь для каждого объекта",
+          "explanation": "Верно. Число запросов растёт вместе с размером списка."
+        },
+        {
+          "id": "d",
+          "text": "Составной индекс по N колонкам требует ещё одну служебную колонку в таблице",
+          "explanation": "Индексы не связаны с N+1. Это проблема загрузки связанных объектов."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-346",
+      "version": 1,
+      "source_question_id": 346,
+      "lesson_id": "django-12-n-plus-one",
+      "concept_id": "concept-345",
+      "type": "single_choice",
+      "prompt": "Для чего нужен select_related()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы загрузить ManyToMany-связи отдельным запросом через IN и связать их в Python",
+          "explanation": "Так работает prefetch_related(). select_related() использует JOIN."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы загрузить объекты ForeignKey и OneToOne тем же запросом через JOIN",
+          "explanation": "Верно. Это убирает N+1 для однозначных связей."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы выбрать из таблицы только указанные поля модели вместо всех колонок",
+          "explanation": "Набор колонок ограничивают only() и defer()."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы заблокировать выбранные строки до конца текущей транзакции через FOR UPDATE",
+          "explanation": "Блокировку строк делает select_for_update()."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-347",
+      "version": 1,
+      "source_question_id": 347,
+      "lesson_id": "django-12-n-plus-one",
+      "concept_id": "concept-347",
+      "type": "single_choice",
+      "prompt": "Для чего нужен prefetch_related()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы выполнить запрос сразу при создании QuerySet, а не при первом обращении",
+          "explanation": "prefetch_related() не отменяет ленивость: запросы идут при вычислении QuerySet."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы загрузить ForeignKey через JOIN в том же самом SELECT, что и основные объекты",
+          "explanation": "JOIN в одном запросе делает select_related()."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы кешировать связанные объекты между разными HTTP-запросами пользователей",
+          "explanation": "Кеш prefetch живёт только в объектах текущего QuerySet."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы загрузить многозначные связи отдельным запросом и связать их в Python",
+          "explanation": "Верно. Так убирают N+1 для ManyToMany и обратного ForeignKey."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-348",
+      "version": 1,
+      "source_question_id": 348,
+      "lesson_id": "django-12-n-plus-one",
+      "concept_id": "concept-347",
+      "type": "single_choice",
+      "prompt": "Чем select_related() отличается от prefetch_related()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "select_related делает JOIN в одном запросе, prefetch_related — запрос на связь",
+          "explanation": "Верно. Первый для однозначных связей, второй для многозначных."
+        },
+        {
+          "id": "b",
+          "text": "select_related работает с ManyToMany, а prefetch_related только с ForeignKey",
+          "explanation": "Наоборот: ManyToMany загружает prefetch_related()."
+        },
+        {
+          "id": "c",
+          "text": "select_related соединяет данные в Python после загрузки, а prefetch_related — через JOIN в базе",
+          "explanation": "Наоборот: JOIN выполняет база, а prefetch соединяет объекты в Python."
+        },
+        {
+          "id": "d",
+          "text": "Различий нет: prefetch_related — устаревшее имя select_related",
+          "explanation": "Это разные методы с разными стратегиями загрузки."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-349",
+      "version": 1,
+      "source_question_id": 349,
+      "lesson_id": "django-12-n-plus-one",
+      "concept_id": "concept-347",
+      "type": "single_choice",
+      "prompt": "Почему select_related() не подходит для обычной обратной ForeignKey-связи?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Обратная связь не хранится в базе, поэтому её нельзя прочитать запросом",
+          "explanation": "Её можно прочитать по колонке внешнего ключа, это и делает prefetch_related()."
+        },
+        {
+          "id": "b",
+          "text": "PostgreSQL запрещает JOIN по внешнему ключу в обратную сторону",
+          "explanation": "PostgreSQL выполняет такой JOIN. Ограничение есть в Django ORM."
+        },
+        {
+          "id": "c",
+          "text": "Связь многозначная: JOIN размножил бы строки основной модели",
+          "explanation": "Верно. Поэтому select_related() поддерживает только однозначные связи."
+        },
+        {
+          "id": "d",
+          "text": "select_related работает только с полями, у которых задан related_name",
+          "explanation": "related_name не влияет на поддержку связи в select_related()."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-350",
+      "version": 1,
+      "source_question_id": 350,
+      "lesson_id": "django-12-n-plus-one",
+      "concept_id": "concept-350",
+      "type": "single_choice",
+      "prompt": "Как проверить количество SQL-запросов, которые выполняет ORM?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Включить DEBUG и сравнивать время ответа страницы во вкладке сети браузера",
+          "explanation": "Время ответа не показывает число запросов и зависит от многих факторов."
+        },
+        {
+          "id": "b",
+          "text": "assertNumQueries в тестах или connection.queries при DEBUG=True",
+          "explanation": "Верно. Ещё подходят CaptureQueriesContext и django-debug-toolbar."
+        },
+        {
+          "id": "c",
+          "text": "Вызвать qs.count(): он вернёт число выполненных SQL-запросов",
+          "explanation": "count() возвращает число строк выборки, а не запросов."
+        },
+        {
+          "id": "d",
+          "text": "Посмотреть qs.query: в нём собраны все запросы страницы",
+          "explanation": "query показывает SQL одного QuerySet, а не все запросы."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-351",
+      "version": 1,
+      "source_question_id": 351,
+      "lesson_id": "django-12-expressions",
+      "concept_id": "concept-351",
+      "type": "single_choice",
+      "prompt": "Что такое Q-объекты?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Элементы очереди фоновых задач, встроенной в Django",
+          "explanation": "Q не связан с очередями. Это объект условия запроса."
+        },
+        {
+          "id": "b",
+          "text": "Сокращённая запись QuerySet, которая сразу выполняет запрос",
+          "explanation": "Q сам по себе ничего не выполняет, это часть условия фильтра."
+        },
+        {
+          "id": "c",
+          "text": "Ссылки на значение колонки в текущей строке таблицы",
+          "explanation": "Так работает F(), а не Q()."
+        },
+        {
+          "id": "d",
+          "text": "Условия фильтра, которые комбинируются через &, | и ~",
+          "explanation": "Верно. Q позволяет строить OR и NOT, которых нет в обычных аргументах filter()."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-352",
+      "version": 1,
+      "source_question_id": 352,
+      "lesson_id": "django-12-expressions",
+      "concept_id": "concept-351",
+      "type": "single_choice",
+      "prompt": "Как построить сложный запрос с AND и OR через Q?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Соединить Q через | для OR, & для AND и передать в filter()",
+          "explanation": "Верно. Например, filter((Q(a=1) | Q(b=2)) & Q(c=3))."
+        },
+        {
+          "id": "b",
+          "text": "Передать в filter() словарь {\"or\": [...]} со списком условий для объединения",
+          "explanation": "filter() не понимает такой словарь. OR выражается через Q и |."
+        },
+        {
+          "id": "c",
+          "text": "Вызвать filter() дважды подряд, чтобы получить OR",
+          "explanation": "Цепочка filter() объединяет условия через AND."
+        },
+        {
+          "id": "d",
+          "text": "Соединить Q-объекты Python-операторами and и or",
+          "explanation": "and и or вернут один из операндов, и часть условия молча пропадёт."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-353",
+      "version": 1,
+      "source_question_id": 353,
+      "lesson_id": "django-12-expressions",
+      "concept_id": "concept-353",
+      "type": "single_choice",
+      "prompt": "Что такое F-объекты?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Фильтры, в которые подставляются значения из переменных Python",
+          "explanation": "Значения из Python передаются обычными аргументами. F ссылается на колонку в базе."
+        },
+        {
+          "id": "b",
+          "text": "Функции форматирования строк в шаблонах Django",
+          "explanation": "Форматированием в шаблонах занимаются фильтры шаблонов, а не F."
+        },
+        {
+          "id": "c",
+          "text": "Ссылки на значение колонки, которые вычисляются в базе",
+          "explanation": "Верно. F позволяет сравнивать поля и делать арифметику в SQL."
+        },
+        {
+          "id": "d",
+          "text": "Объекты для объединения условий через OR и NOT",
+          "explanation": "Это роль Q-объектов."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-354",
+      "version": 1,
+      "source_question_id": 354,
+      "lesson_id": "django-12-expressions",
+      "concept_id": "concept-353",
+      "type": "single_choice",
+      "prompt": "Зачем использовать F() при обновлении числовых полей?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы Django проверил тип нового значения перед выполнением UPDATE",
+          "explanation": "F не добавляет проверок типа. Он переносит вычисление в SQL."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы считать в базе одним UPDATE и не терять параллельные изменения",
+          "explanation": "Верно. Нет гонки между чтением в Python и записью."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы атрибут объекта сразу получил новое число без refresh_from_db()",
+          "explanation": "Наоборот: после save() в атрибуте лежит выражение, а число даёт refresh_from_db()."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы обойти ограничения CHECK, заданные на колонке в базе",
+          "explanation": "Ограничения базы действуют и для выражений F."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-355",
+      "version": 1,
+      "source_question_id": 355,
+      "lesson_id": "django-12-expressions",
+      "concept_id": "concept-355",
+      "type": "single_choice",
+      "prompt": "Что делает annotate()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Добавляет к SQL-запросу комментарий для отладки в логах",
+          "explanation": "Комментарии к SQL не задача annotate(). Он добавляет вычисляемые поля."
+        },
+        {
+          "id": "b",
+          "text": "Считает один итог по выборке и возвращает словарь",
+          "explanation": "Так работает aggregate()."
+        },
+        {
+          "id": "c",
+          "text": "Сохраняет вычисленное значение в новую колонку таблицы",
+          "explanation": "annotate() ничего не пишет в таблицу, значение живёт в результате запроса."
+        },
+        {
+          "id": "d",
+          "text": "Добавляет каждому объекту выборки вычисляемое поле",
+          "explanation": "Верно. Например, число книг у каждого автора через Count."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-356",
+      "version": 1,
+      "source_question_id": 356,
+      "lesson_id": "django-12-expressions",
+      "concept_id": "concept-355",
+      "type": "single_choice",
+      "prompt": "Чем annotate() отличается от aggregate()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "annotate() даёт значение каждой строке в QuerySet, aggregate() — итог в dict",
+          "explanation": "Верно. annotate() продолжает цепочку, а aggregate() её завершает."
+        },
+        {
+          "id": "b",
+          "text": "annotate() выполняется в Python по загруженным объектам, а aggregate() — в базе данных",
+          "explanation": "Оба метода выполняют вычисление в базе данных."
+        },
+        {
+          "id": "c",
+          "text": "aggregate() возвращает QuerySet для цепочки, а annotate() — словарь итогов",
+          "explanation": "Наоборот: словарь возвращает aggregate()."
+        },
+        {
+          "id": "d",
+          "text": "annotate() работает только с Count, а aggregate() с любыми функциями",
+          "explanation": "annotate() принимает Sum, Avg, Max, F-выражения и другие выражения."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-357",
+      "version": 1,
+      "source_question_id": 357,
+      "lesson_id": "django-12-expressions",
+      "concept_id": "concept-357",
+      "type": "single_choice",
+      "prompt": "Как посчитать количество связанных объектов через Count()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "В цикле вызвать len(obj.book_set.all()) у каждого автора",
+          "explanation": "Это не Count() и порождает N+1 запросов без prefetch."
+        },
+        {
+          "id": "b",
+          "text": "Передать Count(\"book\") в filter() как обычное значение",
+          "explanation": "Count — агрегат. Его объявляют в annotate(), а затем фильтруют по имени аннотации."
+        },
+        {
+          "id": "c",
+          "text": "Author.objects.annotate(n=Count(\"book\")) — число книг у каждого автора",
+          "explanation": "Верно. Один запрос с JOIN и GROUP BY."
+        },
+        {
+          "id": "d",
+          "text": "Author.objects.count(\"book\") — метод count() принимает имя связи для подсчёта",
+          "explanation": "count() не принимает аргументов и считает строки самой выборки."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-358",
+      "version": 1,
+      "source_question_id": 358,
+      "lesson_id": "django-12-expressions",
+      "concept_id": "concept-357",
+      "type": "single_choice",
+      "prompt": "Как найти среднюю стоимость товаров через ORM?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Product.objects.avg(\"price\")",
+          "explanation": "У менеджера нет метода avg(). Агрегаты передают в aggregate()."
+        },
+        {
+          "id": "b",
+          "text": "Product.objects.aggregate(avg=Avg(\"price\"))",
+          "explanation": "Верно. База вернёт одно число в словаре {'avg': ...}."
+        },
+        {
+          "id": "c",
+          "text": "Product.objects.annotate(avg=Avg(\"price\")).first().avg",
+          "explanation": "annotate() считает среднее для каждого товара отдельно, то есть его собственную цену."
+        },
+        {
+          "id": "d",
+          "text": "Product.objects.values(\"price\").mean()",
+          "explanation": "У QuerySet нет метода mean()."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-359",
+      "version": 1,
+      "source_question_id": 359,
+      "lesson_id": "django-12-transactions",
+      "concept_id": "concept-359",
+      "type": "single_choice",
+      "prompt": "Что такое transaction.atomic()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Декоратор, который повторяет функцию при ошибке базы данных",
+          "explanation": "atomic не повторяет код. Повторы нужно реализовывать отдельно."
+        },
+        {
+          "id": "b",
+          "text": "Блокировка всей таблицы на время выполнения блока кода",
+          "explanation": "atomic не блокирует таблицы. Строки блокирует select_for_update()."
+        },
+        {
+          "id": "c",
+          "text": "Способ выполнить запросы блока параллельно внутри одной общей транзакции",
+          "explanation": "Запросы в одном соединении выполняются последовательно."
+        },
+        {
+          "id": "d",
+          "text": "Блок, запросы которого фиксируются вместе или откатываются при ошибке",
+          "explanation": "Верно. Исключение, вышедшее из блока, вызывает ROLLBACK."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-360",
+      "version": 1,
+      "source_question_id": 360,
+      "lesson_id": "django-12-transactions",
+      "concept_id": "concept-360",
+      "type": "single_choice",
+      "prompt": "Как откатить изменения, если одна из операций внутри транзакции завершилась ошибкой?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Выполнять операции в atomic(): исключение, вышедшее из блока, откатит всё",
+          "explanation": "Верно. Для частичного отката используют вложенный atomic с точкой сохранения."
+        },
+        {
+          "id": "b",
+          "text": "Поймать исключение внутри atomic и продолжить: откат произойдёт сам",
+          "explanation": "Пойманное исключение не вызывает отката, а в PostgreSQL следующий запрос упадёт."
+        },
+        {
+          "id": "c",
+          "text": "Вызвать save(rollback=True) у каждого изменённого объекта",
+          "explanation": "У save() нет аргумента rollback."
+        },
+        {
+          "id": "d",
+          "text": "Ничего не делать: в автокоммите Django откатывает все запросы view",
+          "explanation": "В автокоммите каждый запрос фиксируется сразу, откатывать уже нечего."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-361",
+      "version": 1,
+      "source_question_id": 361,
+      "lesson_id": "django-12-transactions",
+      "concept_id": "concept-361",
+      "type": "single_choice",
+      "prompt": "Что делает select_for_update()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Выбирает строки для последующего bulk_update(), не ставя никаких блокировок",
+          "explanation": "Метод как раз ставит блокировку. С bulk_update() он не связан."
+        },
+        {
+          "id": "b",
+          "text": "Блокирует всю таблицу на запись до конца одного запроса",
+          "explanation": "Блокируются только выбранные строки, и держится блокировка до конца транзакции."
+        },
+        {
+          "id": "c",
+          "text": "Блокирует выбранные строки через FOR UPDATE до конца транзакции",
+          "explanation": "Верно. Поэтому метод нужно вызывать внутри atomic()."
+        },
+        {
+          "id": "d",
+          "text": "Выбирает строки и сразу помечает их как удалённые",
+          "explanation": "Метод не меняет данные, он только блокирует строки."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-362",
+      "version": 1,
+      "source_question_id": 362,
+      "lesson_id": "django-12-performance",
+      "concept_id": "concept-362",
+      "type": "single_choice",
+      "prompt": "Чем .only() отличается от .defer()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "only() исключает перечисленные поля, а defer() оставляет только их",
+          "explanation": "Наоборот: only() оставляет перечисленные поля, а defer() их откладывает."
+        },
+        {
+          "id": "b",
+          "text": "only() загружает только указанные поля, defer() — все, кроме указанных",
+          "explanation": "Верно. Отложенные поля догружаются отдельным запросом при обращении."
+        },
+        {
+          "id": "c",
+          "text": "only() возвращает словари с полями, а defer() — полноценные экземпляры модели",
+          "explanation": "Оба метода возвращают экземпляры модели. Словари даёт values()."
+        },
+        {
+          "id": "d",
+          "text": "defer() откладывает весь запрос до конца текущей транзакции",
+          "explanation": "defer() откладывает загрузку отдельных колонок, а не запрос целиком."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-363",
+      "version": 1,
+      "source_question_id": 363,
+      "lesson_id": "django-12-performance",
+      "concept_id": "concept-363",
+      "type": "single_choice",
+      "prompt": "Для чего используется bulk_create()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для создания объектов с вызовом save() и сигналов у каждого",
+          "explanation": "bulk_create() не вызывает save() и сигналы pre_save/post_save."
+        },
+        {
+          "id": "b",
+          "text": "Для создания таблиц нескольких моделей одной миграцией",
+          "explanation": "Таблицы создают миграции, bulk_create() вставляет строки."
+        },
+        {
+          "id": "c",
+          "text": "Для загрузки фикстуры с проверкой валидаторов полей",
+          "explanation": "bulk_create() не вызывает full_clean() и валидаторы."
+        },
+        {
+          "id": "d",
+          "text": "Для вставки многих объектов малым числом INSERT",
+          "explanation": "Верно. Размер пачек регулирует batch_size."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-364",
+      "version": 1,
+      "source_question_id": 364,
+      "lesson_id": "django-12-performance",
+      "concept_id": "concept-363",
+      "type": "single_choice",
+      "prompt": "Чем bulk_update() отличается от последовательных вызовов .save()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Обновляет объекты пачками немногих UPDATE, но не вызывает save() и сигналы",
+          "explanation": "Верно. Цикл save() даёт запрос на объект, зато выполняет логику модели."
+        },
+        {
+          "id": "b",
+          "text": "Вызывает save() у каждого объекта, но всё выполняет в одной общей транзакции",
+          "explanation": "bulk_update() не вызывает save(), а строит UPDATE с CASE."
+        },
+        {
+          "id": "c",
+          "text": "Обновляет все поля моделей сразу, поэтому список полей передавать не нужно",
+          "explanation": "Список полей fields у bulk_update() обязателен."
+        },
+        {
+          "id": "d",
+          "text": "Работает только с объектами, у которых ещё нет первичного ключа в базе",
+          "explanation": "Наоборот, объектам нужен pk, чтобы найти строки для обновления."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-365",
+      "version": 1,
+      "source_question_id": 365,
+      "lesson_id": "django-12-performance",
+      "concept_id": "concept-365",
+      "type": "single_choice",
+      "prompt": "Почему порядок вызовов .filter(), .annotate() и .values() может изменить результат запроса?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Не может: ORM сам переставляет вызовы в оптимальный порядок перед компиляцией SQL",
+          "explanation": "ORM сохраняет смысл цепочки, а смысл зависит от порядка вызовов."
+        },
+        {
+          "id": "b",
+          "text": "Каждый вызов выполняет свой SQL-запрос, и порядок задаёт очерёдность этих запросов",
+          "explanation": "Цепочка компилируется в один запрос. Порядок влияет на WHERE, GROUP BY и HAVING."
+        },
+        {
+          "id": "c",
+          "text": "filter() до annotate() меняет агрегируемые строки, values() до него задаёт GROUP BY",
+          "explanation": "Верно. После annotate() filter() отбирает объекты или даёт HAVING, а values() лишь выбирает колонки."
+        },
+        {
+          "id": "d",
+          "text": "values() в любом месте цепочки отменяет все предыдущие annotate() и их колонки",
+          "explanation": "values() не отменяет аннотации, их можно перечислить в values()."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-366",
+      "version": 1,
+      "source_question_id": 366,
+      "lesson_id": "django-13-signals",
+      "concept_id": "concept-366",
+      "type": "single_choice",
+      "prompt": "Что такое Django signals?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Очередь фоновых задач, которая выполняет обработчики событий в отдельном процессе",
+          "explanation": "Получатели вызываются синхронно в том же потоке; для фона нужен Celery или аналог."
+        },
+        {
+          "id": "b",
+          "text": "Механизм наблюдателя: send() синхронно вызывает подписанных получателей",
+          "explanation": "Верно. Сигнал уведомляет всех подключённых получателей в текущем процессе."
+        },
+        {
+          "id": "c",
+          "text": "Системные сигналы ОС вроде SIGTERM, которые Django перехватывает для остановки сервера",
+          "explanation": "Это сигналы операционной системы, к django.dispatch они не относятся."
+        },
+        {
+          "id": "d",
+          "text": "Триггеры PostgreSQL, которые Django создаёт для моделей во время миграций",
+          "explanation": "Django не создаёт триггеры для сигналов: их отправляет Python-код фреймворка."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-367",
+      "version": 1,
+      "source_question_id": 367,
+      "lesson_id": "django-13-signals",
+      "concept_id": "concept-367",
+      "type": "single_choice",
+      "prompt": "Для чего используются pre_save и post_save?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для перехвата любых записей в таблицу, включая QuerySet.update() и bulk_create()",
+          "explanation": "Эти массовые операции не вызывают save() и сигналы сохранения не отправляют."
+        },
+        {
+          "id": "b",
+          "text": "Для валидации формы до вызова is_valid() и после него",
+          "explanation": "Валидация форм выполняется методами clean(), сигналы моделей к ней не относятся."
+        },
+        {
+          "id": "c",
+          "text": "Для действий до и после Model.save(): дополнить поля или отреагировать на created",
+          "explanation": "Верно. pre_save меняет объект до записи, post_save получает флаг created."
+        },
+        {
+          "id": "d",
+          "text": "Для выполнения кода строго после фиксации транзакции в базе данных",
+          "explanation": "post_save выполняется внутри текущей транзакции; после фиксации работает transaction.on_commit()."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-368",
+      "version": 1,
+      "source_question_id": 368,
+      "lesson_id": "django-13-signals",
+      "concept_id": "concept-367",
+      "type": "single_choice",
+      "prompt": "Чем post_save отличается от post_delete?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "post_save идёт после сохранения и получает created, post_delete — после удаления",
+          "explanation": "Верно. У post_delete нет флага created, событие всегда одно — удаление."
+        },
+        {
+          "id": "b",
+          "text": "post_save отправляется при QuerySet.update(), а post_delete только при Model.delete()",
+          "explanation": "Наоборот: update() не отправляет post_save, а QuerySet.delete() отправляет post_delete."
+        },
+        {
+          "id": "c",
+          "text": "post_delete выполняется после фиксации транзакции, а post_save внутри неё",
+          "explanation": "Оба сигнала выполняются синхронно внутри текущей транзакции."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-369",
+      "version": 1,
+      "source_question_id": 369,
+      "lesson_id": "django-13-signals",
+      "concept_id": "concept-369",
+      "type": "single_choice",
+      "prompt": "Как подключить обработчик сигнала?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Указать функцию в настройке SIGNAL_HANDLERS в settings.py",
+          "explanation": "Такой настройки в Django нет; подписка выполняется в коде."
+        },
+        {
+          "id": "b",
+          "text": "Объявить в модели метод on_post_save(), Django вызовет его сам",
+          "explanation": "Django не ищет такие методы; нужно явно подключить получателя."
+        },
+        {
+          "id": "c",
+          "text": "Создать signals.py с функциями — Django импортирует его автоматически",
+          "explanation": "signals.py не загружается автоматически: без импорта подписки не будет."
+        },
+        {
+          "id": "d",
+          "text": "@receiver или connect(), а модуль импортировать в AppConfig.ready()",
+          "explanation": "Верно. Импорт в ready() гарантирует подписку при старте приложения."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-370",
+      "version": 1,
+      "source_question_id": 370,
+      "lesson_id": "django-13-signals",
+      "concept_id": "concept-370",
+      "type": "single_choice",
+      "prompt": "Почему чрезмерное использование signals считается плохой практикой?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Сигналы устарели в Django 5 и будут удалены в следующей версии",
+          "explanation": "Сигналы поддерживаются, в 5.0 даже добавлены асинхронные получатели."
+        },
+        {
+          "id": "b",
+          "text": "Они прячут поток управления и обходятся массовыми операциями ORM",
+          "explanation": "Верно. Побочные эффекты не видны из кода вызова, а update() и bulk_create() их пропускают."
+        },
+        {
+          "id": "c",
+          "text": "Каждый сигнал выполняет отдельный SQL-запрос, даже без получателей",
+          "explanation": "Отправка сигнала сама по себе не обращается к базе данных."
+        },
+        {
+          "id": "d",
+          "text": "Обработчики запускаются в отдельном потоке и вызывают гонки данных",
+          "explanation": "Получатели выполняются синхронно в том же потоке, что и отправитель."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-371",
+      "version": 1,
+      "source_question_id": 371,
+      "lesson_id": "django-13-commands",
+      "concept_id": "concept-371",
+      "type": "single_choice",
+      "prompt": "Как создать собственную Django management command?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Создать модуль в management/commands/ и в нём class Command(BaseCommand) с handle()",
+          "explanation": "Верно. Имя файла становится именем команды для manage.py."
+        },
+        {
+          "id": "b",
+          "text": "Написать функцию с декоратором @command и добавить её в MANAGEMENT_COMMANDS",
+          "explanation": "Такого декоратора и настройки в Django нет."
+        },
+        {
+          "id": "c",
+          "text": "Добавить скрипт в каталог scripts/ — manage.py найдёт его по имени файла",
+          "explanation": "manage.py ищет команды только в management/commands/ установленных приложений."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-372",
+      "version": 1,
+      "source_question_id": 372,
+      "lesson_id": "django-13-commands",
+      "concept_id": "concept-371",
+      "type": "single_choice",
+      "prompt": "Где должна находиться пользовательская management command?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "В корне проекта рядом с manage.py, в общем файле commands.py",
+          "explanation": "Такой файл Django не просматривает при поиске команд."
+        },
+        {
+          "id": "b",
+          "text": "В пакете настроек проекта, в каталоге config/commands/",
+          "explanation": "Пакет настроек не является местом поиска команд, если это не приложение с management/commands/."
+        },
+        {
+          "id": "c",
+          "text": "В <app>/management/commands/ приложения из INSTALLED_APPS",
+          "explanation": "Верно. Каталоги management и commands оформляют как пакеты с __init__.py."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-373",
+      "version": 1,
+      "source_question_id": 373,
+      "lesson_id": "django-13-commands",
+      "concept_id": "concept-373",
+      "type": "single_choice",
+      "prompt": "Для чего нужен метод handle()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Он объявляет аргументы командной строки для парсера argparse",
+          "explanation": "Аргументы объявляют в add_arguments(parser)."
+        },
+        {
+          "id": "b",
+          "text": "Он перехватывает исключения команды и превращает их в CommandError",
+          "explanation": "handle() сам может выбросить CommandError, но не оборачивает ошибки."
+        },
+        {
+          "id": "c",
+          "text": "Он регистрирует команду, чтобы её увидел manage.py help",
+          "explanation": "Команду находят по имени файла, регистрация не нужна."
+        },
+        {
+          "id": "d",
+          "text": "Он содержит логику команды и получает разобранные аргументы",
+          "explanation": "Верно. BaseCommand вызывает handle(*args, **options) после разбора."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-374",
+      "version": 1,
+      "source_question_id": 374,
+      "lesson_id": "django-13-commands",
+      "concept_id": "concept-373",
+      "type": "single_choice",
+      "prompt": "Как передать аргументы в management command?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Прочитать sys.argv внутри handle() и разобрать строки вручную",
+          "explanation": "Это обходит встроенный argparse: нет справки, проверки типов и работы с call_command()."
+        },
+        {
+          "id": "b",
+          "text": "Объявить их в add_arguments(parser) и читать из options в handle()",
+          "explanation": "Верно. parser — объект argparse, значения приходят в **options."
+        },
+        {
+          "id": "c",
+          "text": "Передать их через переменные окружения, команды не принимают аргументы",
+          "explanation": "Команды принимают позиционные аргументы и опции через argparse."
+        },
+        {
+          "id": "d",
+          "text": "Указать их атрибутом args = [...] класса Command без парсера",
+          "explanation": "Такой атрибут не объявляет аргументы парсера: их описывают через add_arguments()."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-375",
+      "version": 1,
+      "source_question_id": 375,
+      "lesson_id": "django-13-commands",
+      "concept_id": "concept-375",
+      "type": "single_choice",
+      "prompt": "Как настроить ежедневный запуск management command?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Внешним планировщиком: cron, systemd timer, CronJob или Celery Beat",
+          "explanation": "Верно. Django не имеет своего планировщика, запуск идёт извне через manage.py."
+        },
+        {
+          "id": "b",
+          "text": "Атрибутом schedule = \"daily\" в классе Command",
+          "explanation": "Такого атрибута нет; BaseCommand не умеет запускаться по расписанию."
+        },
+        {
+          "id": "c",
+          "text": "Вызовом call_command() в AppConfig.ready() каждого процесса",
+          "explanation": "ready() выполняется при старте каждого процесса, а не раз в день, и не должен делать такую работу."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-376",
+      "version": 1,
+      "source_question_id": 376,
+      "lesson_id": "django-13-cbv-access",
+      "concept_id": "concept-376",
+      "type": "single_choice",
+      "prompt": "Чем reverse() отличается от reverse_lazy()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "reverse() строит относительный путь, а reverse_lazy() — полный URL с доменом",
+          "explanation": "Обе функции возвращают путь; домен добавляет request.build_absolute_uri()."
+        },
+        {
+          "id": "b",
+          "text": "reverse_lazy() кеширует результат между запросами и поэтому работает быстрее",
+          "explanation": "Ленивый объект вызывает reverse() при каждом приведении к строке, выигрыша в скорости нет."
+        },
+        {
+          "id": "c",
+          "text": "reverse() вычисляет URL сразу, reverse_lazy() — при первом использовании строки",
+          "explanation": "Верно. Поэтому reverse_lazy() применяют в атрибутах классов и коде уровня модуля."
+        },
+        {
+          "id": "d",
+          "text": "reverse_lazy() предназначен только для шаблонов, а reverse() — для Python-кода",
+          "explanation": "В шаблонах используют тег {% url %}; обе функции вызываются из Python."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-377",
+      "version": 1,
+      "source_question_id": 377,
+      "lesson_id": "django-13-cbv-access",
+      "concept_id": "concept-377",
+      "type": "single_choice",
+      "prompt": "Что такое Django Mixins?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Классы с узким поведением, которые подмешивают в CBV через наследование",
+          "explanation": "Верно. Из таких миксинов собраны и встроенные generic views."
+        },
+        {
+          "id": "b",
+          "text": "Компоненты из MIDDLEWARE, которые обрабатывают каждый запрос до вызова view",
+          "explanation": "Это middleware; миксины работают на уровне класса конкретного view."
+        },
+        {
+          "id": "c",
+          "text": "Абстрактные модели, поля которых копируются в таблицы моделей-наследников",
+          "explanation": "Это abstract-модели ORM, а не миксины представлений."
+        },
+        {
+          "id": "d",
+          "text": "Блоки шаблонов, которые дочерний шаблон подставляет через extends",
+          "explanation": "Это наследование шаблонов, к классам view оно не относится."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-378",
+      "version": 1,
+      "source_question_id": 378,
+      "lesson_id": "django-13-cbv-access",
+      "concept_id": "concept-377",
+      "type": "single_choice",
+      "prompt": "Как создать собственный Mixin для CBV?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Унаследовать view от ListView и миксина, поставив миксин правее",
+          "explanation": "По MRO метод ListView найдётся раньше, и миксин может не сработать."
+        },
+        {
+          "id": "b",
+          "text": "Класс с методом, вызывающим super(), поставить левее базового view",
+          "explanation": "Верно. super() продолжает цепочку MRO до базового класса."
+        },
+        {
+          "id": "c",
+          "text": "Отметить класс декоратором @mixin и указать его в INSTALLED_APPS",
+          "explanation": "Такого декоратора нет; миксин подключается только наследованием."
+        },
+        {
+          "id": "d",
+          "text": "Переопределить метод без super(), чтобы не вызывать базовую логику",
+          "explanation": "Без super() цепочка обрывается и теряется поведение базового view."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-379",
+      "version": 1,
+      "source_question_id": 379,
+      "lesson_id": "django-13-cbv-access",
+      "concept_id": "concept-379",
+      "type": "single_choice",
+      "prompt": "Как ограничить доступ к View только определённым пользователям?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Скрыть ссылку в шаблоне через {% if user.is_staff %}",
+          "explanation": "URL всё равно доступен напрямую; это не проверка доступа."
+        },
+        {
+          "id": "b",
+          "text": "Принимать user_id в параметрах запроса и сверять его в view",
+          "explanation": "Клиент может подставить любой user_id; доверять можно только request.user."
+        },
+        {
+          "id": "c",
+          "text": "Убрать маршрут из urls.py и вызывать view только из админки",
+          "explanation": "Это ломает функциональность и не даёт гибкой проверки прав."
+        },
+        {
+          "id": "d",
+          "text": "Миксины доступа или декораторы и фильтр queryset по request.user",
+          "explanation": "Верно. LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin и фильтрация объектов."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-380",
+      "version": 1,
+      "source_question_id": 380,
+      "lesson_id": "django-13-validation-admin",
+      "concept_id": "concept-380",
+      "type": "single_choice",
+      "prompt": "Что такое Django validators?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Проверки полей, которые Django автоматически выполняет при каждом Model.save()",
+          "explanation": "save() не вызывает full_clean(), валидаторы поля при этом не запускаются."
+        },
+        {
+          "id": "b",
+          "text": "Ограничения CHECK, которые makemigrations создаёт в базе данных",
+          "explanation": "Валидаторы работают в Python; ограничения базы задают через CheckConstraint."
+        },
+        {
+          "id": "c",
+          "text": "Вызываемые объекты, которые проверяют значение и бросают ValidationError",
+          "explanation": "Верно. Их подключают к полям моделей и форм через validators."
+        },
+        {
+          "id": "d",
+          "text": "Middleware, которое проверяет тело каждого запроса перед view",
+          "explanation": "Валидаторы проверяют значения полей, а не запросы целиком."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-381",
+      "version": 1,
+      "source_question_id": 381,
+      "lesson_id": "django-13-validation-admin",
+      "concept_id": "concept-381",
+      "type": "single_choice",
+      "prompt": "Для чего используется метод clean()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для проверки правил между полями после валидации отдельных полей",
+          "explanation": "Верно. Например, что дата окончания позже даты начала."
+        },
+        {
+          "id": "b",
+          "text": "Для очистки введённых данных формы после успешного сохранения",
+          "explanation": "clean() не сбрасывает форму; он проверяет и нормализует данные."
+        },
+        {
+          "id": "c",
+          "text": "Для автоматической проверки модели при каждом вызове save()",
+          "explanation": "Model.clean() вызывается из full_clean(), а save() его не вызывает."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-382",
+      "version": 1,
+      "source_question_id": 382,
+      "lesson_id": "django-13-validation-admin",
+      "concept_id": "concept-381",
+      "type": "single_choice",
+      "prompt": "Чем clean_<field>() отличается от общего clean()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "clean_<field>() вызывается после clean() и может отменить его ошибки",
+          "explanation": "Порядок обратный: сначала проверки полей, затем общий clean()."
+        },
+        {
+          "id": "b",
+          "text": "Ошибки clean_<field>() попадают в non_field_errors, а clean() — к полям",
+          "explanation": "Наоборот: ошибка clean_<field>() привязана к полю, а clean() — к форме."
+        },
+        {
+          "id": "c",
+          "text": "clean_<field>() работает только в ModelForm, а clean() только в Form",
+          "explanation": "Оба метода доступны и в Form, и в ModelForm."
+        },
+        {
+          "id": "d",
+          "text": "clean_<field>() проверяет одно поле, clean() — связи между полями",
+          "explanation": "Верно. clean_<field>() возвращает значение поля, clean() вызывается после всех полей."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-383",
+      "version": 1,
+      "source_question_id": 383,
+      "lesson_id": "django-13-validation-admin",
+      "concept_id": "concept-383",
+      "type": "single_choice",
+      "prompt": "Для чего используются ModelAdmin, list_display и list_filter?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "list_display задаёт поля формы редактирования, list_filter — права доступа",
+          "explanation": "Поля формы задают fields или fieldsets, права — система permissions."
+        },
+        {
+          "id": "b",
+          "text": "ModelAdmin настраивает модель в админке: колонки списка и боковые фильтры",
+          "explanation": "Верно. list_display — колонки страницы списка, list_filter — фильтры."
+        },
+        {
+          "id": "c",
+          "text": "ModelAdmin — модель базы, в которой хранятся настройки страниц админки",
+          "explanation": "ModelAdmin — Python-класс конфигурации, отдельной таблицы у него нет."
+        },
+        {
+          "id": "d",
+          "text": "list_filter ограничивает записи для всех пользователей на уровне ORM",
+          "explanation": "Фильтры — интерфейс админки, они не меняют выборки в остальном коде."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-384",
+      "version": 1,
+      "source_question_id": 384,
+      "lesson_id": "django-13-validation-admin",
+      "concept_id": "concept-383",
+      "type": "single_choice",
+      "prompt": "Как создать Inline-модели в Django Admin?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Указать inline=True в ForeignKey дочерней модели и выполнить миграцию",
+          "explanation": "У ForeignKey нет такого параметра; inline настраивается в админке."
+        },
+        {
+          "id": "b",
+          "text": "Зарегистрировать дочернюю модель через admin.site.register(Child, parent=Parent)",
+          "explanation": "У register() нет параметра parent; связь задаётся inline-классом."
+        },
+        {
+          "id": "c",
+          "text": "Создать TabularInline или StackedInline и добавить его в inlines родителя",
+          "explanation": "Верно. В inline указывают model дочерней модели с ForeignKey на родителя."
+        },
+        {
+          "id": "d",
+          "text": "Добавить имя обратной связи в list_display родительского ModelAdmin",
+          "explanation": "list_display задаёт колонки списка и не даёт редактировать связанные объекты."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-385",
+      "version": 1,
+      "source_question_id": 385,
+      "lesson_id": "django-13-testing-architecture",
+      "concept_id": "concept-385",
+      "type": "single_choice",
+      "prompt": "Как писать тесты Django с помощью TestCase?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Наследовать django.test.TestCase: тесты в транзакциях с откатом, есть self.client",
+          "explanation": "Верно. Тестовая база отдельная, общие данные создают в setUpTestData."
+        },
+        {
+          "id": "b",
+          "text": "Наследовать unittest.TestCase и вручную очищать рабочую базу данных после каждого теста",
+          "explanation": "Тесты не должны трогать рабочую базу; Django создаёт отдельную тестовую."
+        },
+        {
+          "id": "c",
+          "text": "Использовать TestCase только для кода без базы, а для ORM-запросов — SimpleTestCase",
+          "explanation": "Наоборот: SimpleTestCase запрещает запросы к базе, а TestCase их поддерживает."
+        },
+        {
+          "id": "d",
+          "text": "Называть методы как угодно: runner найдёт их по наследованию от TestCase",
+          "explanation": "Runner запускает только методы, имена которых начинаются с test."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-386",
+      "version": 1,
+      "source_question_id": 386,
+      "lesson_id": "django-13-testing-architecture",
+      "concept_id": "concept-386",
+      "type": "single_choice",
+      "prompt": "Когда стоит использовать Django REST Framework?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Всегда, даже если сайт только рендерит HTML-шаблоны Django",
+          "explanation": "Для HTML-страниц хватает обычных view и форм; DRF добавит лишнюю сложность."
+        },
+        {
+          "id": "b",
+          "text": "Когда нужен GraphQL API с единой точкой входа для клиентов",
+          "explanation": "DRF строит REST API; для GraphQL используют другие библиотеки."
+        },
+        {
+          "id": "c",
+          "text": "Только для асинхронных view, потому что Django их не поддерживает",
+          "explanation": "Django поддерживает async view сам, а DRF работает в синхронной модели."
+        },
+        {
+          "id": "d",
+          "text": "Когда SPA или мобильному клиенту нужен полноценный REST API",
+          "explanation": "Верно. DRF даёт сериализаторы, права, пагинацию и throttling."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-387",
+      "version": 1,
+      "source_question_id": 387,
+      "lesson_id": "django-13-testing-architecture",
+      "concept_id": "concept-387",
+      "type": "single_choice",
+      "prompt": "Как разделить бизнес-логику, представления и работу с ORM в большом Django-проекте?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Держать всю логику во view, чтобы сценарий читался в одном месте",
+          "explanation": "Логику не переиспользовать из API, команд и задач, view разрастаются."
+        },
+        {
+          "id": "b",
+          "text": "Тонкие view, сервисные функции для сценариев, QuerySet для запросов",
+          "explanation": "Верно. Каждый слой отвечает за своё и тестируется отдельно."
+        },
+        {
+          "id": "c",
+          "text": "Перенести бизнес-логику в обработчики post_save соответствующих моделей",
+          "explanation": "Сигналы прячут поток управления и обходятся массовыми операциями."
+        },
+        {
+          "id": "d",
+          "text": "Описывать сценарии в Model.save(), чтобы они срабатывали всегда",
+          "explanation": "save() вызывается и из админки, и при мелких правках, побочные эффекты станут неожиданными."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-611",
+      "version": 1,
+      "source_question_id": 611,
+      "lesson_id": "django-22-drf-basics",
+      "concept_id": "concept-611",
+      "type": "single_choice",
+      "prompt": "Что такое Django REST Framework и для каких задач его обычно подключают?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Отдельный веб-сервер, который заменяет Django при работе с JSON",
+          "explanation": "DRF не сервер и не замена Django: он работает поверх моделей, ORM и настроек Django."
+        },
+        {
+          "id": "b",
+          "text": "Надстройка над Django для REST API: сериализация, права, пагинация, фильтры",
+          "explanation": "Верно. DRF добавляет слой для HTTP API поверх обычного Django-проекта."
+        },
+        {
+          "id": "c",
+          "text": "Асинхронный ORM, который ускоряет запросы Django к PostgreSQL",
+          "explanation": "DRF не связан с ORM и не делает запросы асинхронными."
+        },
+        {
+          "id": "d",
+          "text": "Шаблонизатор для генерации HTML-страниц из моделей Django",
+          "explanation": "HTML-шаблоны — часть самого Django. DRF ориентирован на API, обычно JSON."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-612",
+      "version": 1,
+      "source_question_id": 612,
+      "lesson_id": "django-22-drf-basics",
+      "concept_id": "concept-612",
+      "type": "single_choice",
+      "prompt": "Чем Serializer отличается от ModelSerializer в DRF?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Serializer работает только с JSON, а ModelSerializer только с XML",
+          "explanation": "Формат вывода определяют рендереры, а не тип сериализатора."
+        },
+        {
+          "id": "b",
+          "text": "ModelSerializer не умеет валидировать входные данные, а только выводит поля модели",
+          "explanation": "ModelSerializer — подкласс Serializer и выполняет ту же валидацию плюс валидаторы модели."
+        },
+        {
+          "id": "c",
+          "text": "ModelSerializer генерирует поля, валидаторы и create/update по модели",
+          "explanation": "Верно. В Serializer поля и create()/update() пишутся вручную."
+        },
+        {
+          "id": "d",
+          "text": "Serializer быстрее, потому что пропускает вызов validate()",
+          "explanation": "Оба класса вызывают validate(). Разница в генерации полей, а не в скорости."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-613",
+      "version": 1,
+      "source_question_id": 613,
+      "lesson_id": "django-22-drf-basics",
+      "concept_id": "concept-613",
+      "type": "single_choice",
+      "prompt": "В чём разница между serializer.is_valid() и serializer.save()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "is_valid() проверяет данные, save() затем вызывает create() или update()",
+          "explanation": "Верно. Проверка не пишет в базу, а save() требует предварительного is_valid()."
+        },
+        {
+          "id": "b",
+          "text": "is_valid() сохраняет черновик, а save() подтверждает транзакцию",
+          "explanation": "is_valid() ничего не сохраняет и не работает с транзакциями."
+        },
+        {
+          "id": "c",
+          "text": "save() сам вызывает is_valid(), поэтому отдельная проверка не нужна",
+          "explanation": "save() без is_valid() выбрасывает AssertionError."
+        },
+        {
+          "id": "d",
+          "text": "is_valid() проверяет данные в базе, а save() проверяет типы полей",
+          "explanation": "Обе роли перепутаны: валидация входа выполняется в is_valid(), запись — в save()."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-614",
+      "version": 1,
+      "source_question_id": 614,
+      "lesson_id": "django-22-drf-basics",
+      "concept_id": "concept-614",
+      "type": "single_choice",
+      "prompt": "Чем APIView отличается от ViewSet в DRF?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "APIView поддерживает только GET, а ViewSet все HTTP-методы",
+          "explanation": "В APIView можно определить get(), post(), put(), delete() и другие методы."
+        },
+        {
+          "id": "b",
+          "text": "ViewSet не проверяет права доступа, поэтому быстрее APIView",
+          "explanation": "ViewSet наследует APIView и проверяет права так же."
+        },
+        {
+          "id": "c",
+          "text": "APIView работает с моделями, а ViewSet только с Serializer без модели",
+          "explanation": "Оба класса могут работать с любыми данными, модель не определяет выбор."
+        },
+        {
+          "id": "d",
+          "text": "APIView описывает HTTP-методы, ViewSet — действия вроде list и create",
+          "explanation": "Верно. Действия ViewSet связываются с методами и URL через as_view() или роутер."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-615",
+      "version": 1,
+      "source_question_id": 615,
+      "lesson_id": "django-22-drf-basics",
+      "concept_id": "concept-614",
+      "type": "single_choice",
+      "prompt": "Для чего используются routers в DRF?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для балансировки запросов между несколькими серверами Django",
+          "explanation": "Балансировкой занимаются nginx или облачный балансировщик, а не DRF."
+        },
+        {
+          "id": "b",
+          "text": "Для автоматической генерации URL из ViewSet и его действий",
+          "explanation": "Верно. register() создаёт маршруты коллекции и объекта, а также маршруты @action."
+        },
+        {
+          "id": "c",
+          "text": "Для выбора базы данных, в которую пишет сериализатор",
+          "explanation": "Это задача database routers Django, а не роутеров DRF."
+        },
+        {
+          "id": "d",
+          "text": "Для перенаправления HTTP-запросов на HTTPS в production",
+          "explanation": "Это делает SECURE_SSL_REDIRECT или прокси, роутер DRF тут ни при чём."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-616",
+      "version": 1,
+      "source_question_id": 616,
+      "lesson_id": "django-22-drf-access",
+      "concept_id": "concept-616",
+      "type": "single_choice",
+      "prompt": "Чем permissions отличаются от authentication classes?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Это синонимы: оба класса проверяют пароль пользователя",
+          "explanation": "Классы решают разные задачи, и ни один обычно не проверяет пароль на каждый запрос."
+        },
+        {
+          "id": "b",
+          "text": "Permissions выполняются первыми и заполняют request.user",
+          "explanation": "Порядок обратный: request.user заполняет аутентификация, затем проверяются права."
+        },
+        {
+          "id": "c",
+          "text": "Authentication определяет пользователя, permissions решают о доступе",
+          "explanation": "Верно. Аутентификация отвечает «кто», права — «можно ли»."
+        },
+        {
+          "id": "d",
+          "text": "Authentication блокирует анонимов, а permissions шифруют ответ",
+          "explanation": "Аутентификация анонимов не блокирует, а права не связаны с шифрованием."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-617",
+      "version": 1,
+      "source_question_id": 617,
+      "lesson_id": "django-22-drf-access",
+      "concept_id": "concept-617",
+      "type": "single_choice",
+      "prompt": "Как ограничить доступ к объекту, принадлежащему другому пользователю?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Фильтровать get_queryset() по request.user и добавить проверку объекта",
+          "explanation": "Верно. Фильтр защищает список и детальный просмотр, has_object_permission() добавляет проверку объекта."
+        },
+        {
+          "id": "b",
+          "text": "Передавать owner_id в теле запроса и сравнивать его с объектом",
+          "explanation": "Значение из тела запроса задаёт клиент, оно не подтверждает личность."
+        },
+        {
+          "id": "c",
+          "text": "Скрыть поле owner в сериализаторе, чтобы его не было видно",
+          "explanation": "Скрытие поля не мешает получить или изменить сам объект."
+        },
+        {
+          "id": "d",
+          "text": "Делать ID объектов большими случайными числами, чтобы их нельзя было угадать, вместо проверки",
+          "explanation": "Неугадываемые ID усложняют перебор, но не заменяют проверку владельца."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-618",
+      "version": 1,
+      "source_question_id": 618,
+      "lesson_id": "django-22-drf-access",
+      "concept_id": "concept-617",
+      "type": "single_choice",
+      "prompt": "Что такое object-level permissions?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Права на таблицу в PostgreSQL, выданные командой GRANT",
+          "explanation": "GRANT работает на уровне роли базы, а не пользователя приложения и объекта."
+        },
+        {
+          "id": "b",
+          "text": "Проверка прав для всего списка объектов, выполняемая до запроса к базе данных",
+          "explanation": "Это has_permission(). Для list DRF не вызывает объектную проверку."
+        },
+        {
+          "id": "c",
+          "text": "Проверка, выполняемая сериализатором при вызове is_valid()",
+          "explanation": "Сериализатор валидирует данные, а права проверяет представление."
+        },
+        {
+          "id": "d",
+          "text": "Проверка has_object_permission() для конкретного объекта в get_object()",
+          "explanation": "Верно. Generic views вызывают её при работе с одним объектом."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-619",
+      "version": 1,
+      "source_question_id": 619,
+      "lesson_id": "django-22-drf-access",
+      "concept_id": "concept-619",
+      "type": "single_choice",
+      "prompt": "Как организовать пагинацию через DRF?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Получить весь queryset в list() и вырезать страницу срезом в Python",
+          "explanation": "Так все строки загружаются в память. Встроенная пагинация делает LIMIT в SQL."
+        },
+        {
+          "id": "b",
+          "text": "Задать pagination_class или DEFAULT_PAGINATION_CLASS с PAGE_SIZE",
+          "explanation": "Верно. Generic views и ViewSet применят пагинатор автоматически."
+        },
+        {
+          "id": "c",
+          "text": "Добавить в модель Meta.page_size, DRF прочитает его сам",
+          "explanation": "У моделей Django нет такой опции, размер страницы задаётся в DRF."
+        },
+        {
+          "id": "d",
+          "text": "Включить пагинацию в роутере параметром paginate=True",
+          "explanation": "У роутеров нет такого параметра, они только строят URL."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-620",
+      "version": 1,
+      "source_question_id": 620,
+      "lesson_id": "django-22-drf-access",
+      "concept_id": "concept-620",
+      "type": "single_choice",
+      "prompt": "Как реализовать фильтрацию и поиск в DRF?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Загрузить все объекты и отфильтровать их в сериализаторе",
+          "explanation": "Фильтрация в Python медленная и ломает пагинацию. Фильтр должен попасть в SQL."
+        },
+        {
+          "id": "b",
+          "text": "Передать параметр filter в router.register() для каждого поля",
+          "explanation": "Роутер не знает о фильтрах, они настраиваются в представлении."
+        },
+        {
+          "id": "c",
+          "text": "Подключить filter_backends: DjangoFilterBackend, SearchFilter, OrderingFilter",
+          "explanation": "Верно. Они добавляют условия в queryset по параметрам запроса."
+        },
+        {
+          "id": "d",
+          "text": "Включить полнотекстовый поиск флагом SEARCH=True в REST_FRAMEWORK",
+          "explanation": "Такой настройки нет. Поиск настраивается через SearchFilter и search_fields."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-621",
+      "version": 1,
+      "source_question_id": 621,
+      "lesson_id": "django-22-drf-queries",
+      "concept_id": "concept-621",
+      "type": "single_choice",
+      "prompt": "Что такое nested serializer и какие риски производительности он создаёт?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Сериализатор как поле другого; без предзагрузки даёт N+1 запросов",
+          "explanation": "Верно. Каждый элемент списка читает связь отдельным запросом."
+        },
+        {
+          "id": "b",
+          "text": "Сериализатор внутри другого; он кеширует связи и ускоряет списки",
+          "explanation": "Вложенный сериализатор ничего не кеширует. Кеш создают select_related и prefetch_related."
+        },
+        {
+          "id": "c",
+          "text": "Наследник сериализатора; риск в бесконечной рекурсии наследования",
+          "explanation": "Nested означает вложение как поле, а не наследование классов."
+        },
+        {
+          "id": "d",
+          "text": "Сериализатор для JSON-поля; риск в большом размере колонки",
+          "explanation": "Это описание JSONField, а не вложенного сериализатора связанной модели."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-622",
+      "version": 1,
+      "source_question_id": 622,
+      "lesson_id": "django-22-drf-queries",
+      "concept_id": "concept-621",
+      "type": "single_choice",
+      "prompt": "Как убрать N+1 при сериализации списка объектов?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Обернуть сериализацию в transaction.atomic(), чтобы склеить запросы",
+          "explanation": "Транзакция не меняет число запросов, она только объединяет их в одну единицу работы."
+        },
+        {
+          "id": "b",
+          "text": "Заменить ForeignKey на JSONField с копией данных связанной модели",
+          "explanation": "Денормализация ломает целостность данных и не нужна для решения N+1."
+        },
+        {
+          "id": "c",
+          "text": "Вызывать list() на queryset перед передачей в сериализатор",
+          "explanation": "list() выполняет основной запрос, но связи всё равно загружаются по одной."
+        },
+        {
+          "id": "d",
+          "text": "В get_queryset() добавить select_related() и prefetch_related()",
+          "explanation": "Верно. Связи загружаются заранее JOIN или одним запросом на связь."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-623",
+      "version": 1,
+      "source_question_id": 623,
+      "lesson_id": "django-22-drf-queries",
+      "concept_id": "concept-623",
+      "type": "single_choice",
+      "prompt": "Для чего используется select_related() с несколькими связями?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы загрузить несколько ManyToMany одним дополнительным запросом",
+          "explanation": "Для ManyToMany нужен prefetch_related(), select_related() выбросит FieldError."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы загрузить несколько FK и OneToOne одним запросом с JOIN",
+          "explanation": "Верно. Можно перечислить связи и пройти цепочкой вроде courier__company."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы выбрать только указанные колонки, как values()",
+          "explanation": "Выбор колонок делают only() и values(). select_related() добавляет связанные объекты."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы заблокировать связанные строки до конца транзакции",
+          "explanation": "Блокировку делает select_for_update(), а не select_related()."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-624",
+      "version": 1,
+      "source_question_id": 624,
+      "lesson_id": "django-22-drf-queries",
+      "concept_id": "concept-624",
+      "type": "single_choice",
+      "prompt": "Как задать собственный Prefetch() с фильтрацией связанной коллекции?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "prefetch_related(\"comments__is_approved=True\") в строке пути",
+          "explanation": "Путь prefetch не принимает условия фильтра, это вызовет ошибку."
+        },
+        {
+          "id": "b",
+          "text": "Сначала prefetch_related(\"comments\"), затем post.comments.filter() в цикле по постам",
+          "explanation": "filter() после prefetch игнорирует кеш и делает запрос для каждого поста."
+        },
+        {
+          "id": "c",
+          "text": "Prefetch(\"comments\", queryset=Comment.objects.filter(...), to_attr=...)",
+          "explanation": "Верно. Фильтр применяется в одном дополнительном запросе, результат лежит в to_attr."
+        },
+        {
+          "id": "d",
+          "text": "select_related(\"comments\") с условием в filter() основного запроса",
+          "explanation": "select_related() не работает с обратной связью, а фильтр основного запроса отбирает посты."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-625",
+      "version": 1,
+      "source_question_id": 625,
+      "lesson_id": "django-22-writes",
+      "concept_id": "concept-625",
+      "type": "single_choice",
+      "prompt": "В чём разница между QuerySet.update() и изменением объекта с последующим save() для сигналов и методов модели?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "update() — один SQL UPDATE без вызова save() и сигналов pre_save/post_save",
+          "explanation": "Верно. save() вызывает метод модели и сигналы, update() их обходит."
+        },
+        {
+          "id": "b",
+          "text": "update() вызывает save() для каждого объекта, но отправляет сигналы пачкой",
+          "explanation": "update() не создаёт объекты и не вызывает save() ни для одной строки."
+        },
+        {
+          "id": "c",
+          "text": "save() не отправляет сигналы, а update() отправляет post_save на каждую строку",
+          "explanation": "Наоборот: сигналы отправляет save(), а update() их не отправляет."
+        },
+        {
+          "id": "d",
+          "text": "Разницы нет: оба пути вызывают save() модели и обновляют auto_now",
+          "explanation": "update() не вызывает save() и не обновляет поля auto_now."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-626",
+      "version": 1,
+      "source_question_id": 626,
+      "lesson_id": "django-22-writes",
+      "concept_id": "concept-626",
+      "type": "single_choice",
+      "prompt": "Почему bulk_create() и bulk_update() требуют внимания к сигналам и кастомной логике save()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Они вызывают save() дважды, и логика выполняется повторно",
+          "explanation": "Массовые методы вообще не вызывают save()."
+        },
+        {
+          "id": "b",
+          "text": "Они отправляют сигналы до записи, и обработчики видят объект без pk",
+          "explanation": "pre_save и post_save при bulk-операциях не отправляются вовсе."
+        },
+        {
+          "id": "c",
+          "text": "Они блокируют всю таблицу, и сигналы не успевают выполниться",
+          "explanation": "Блокировка таблицы тут ни при чём, сигналы просто не отправляются."
+        },
+        {
+          "id": "d",
+          "text": "Они пишут в базу в обход save(), pre_save и post_save",
+          "explanation": "Верно. Логику из save() и сигналов нужно выполнить явно."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-627",
+      "version": 1,
+      "source_question_id": 627,
+      "lesson_id": "django-22-writes",
+      "concept_id": "concept-627",
+      "type": "single_choice",
+      "prompt": "Для чего нужен update_or_create() и от каких гонок он не всегда защищает?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для массовой вставки; не защищает от блокировок при batch_size",
+          "explanation": "Массовую вставку делает bulk_create(), update_or_create() работает с одним объектом."
+        },
+        {
+          "id": "b",
+          "text": "Для обновления всех строк queryset; не защищает от потери сигналов",
+          "explanation": "Это описание update(). update_or_create() сохраняет один объект через save()."
+        },
+        {
+          "id": "c",
+          "text": "Обновить или создать запись; без уникального ограничения возможны дубликаты",
+          "explanation": "Верно. Отсутствующую строку нельзя заблокировать, защищает только UniqueConstraint."
+        },
+        {
+          "id": "d",
+          "text": "Обновить или создать запись; не защищает от двух одновременных обновлений одной строки",
+          "explanation": "Существующая строка блокируется select_for_update(), поэтому обновления сериализуются."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-628",
+      "version": 1,
+      "source_question_id": 628,
+      "lesson_id": "django-22-constraints",
+      "concept_id": "concept-628",
+      "type": "single_choice",
+      "prompt": "Как настроить UniqueConstraint для двух полей одновременно?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Указать unique=True у каждого из двух полей модели",
+          "explanation": "Так каждое поле станет уникальным отдельно, а не их комбинация."
+        },
+        {
+          "id": "b",
+          "text": "Meta.constraints = [UniqueConstraint(fields=[...], name=...)]",
+          "explanation": "Верно. Ограничение на пару полей создаётся миграцией и проверяется базой."
+        },
+        {
+          "id": "c",
+          "text": "Переопределить save() и проверять exists() перед записью",
+          "explanation": "Проверка в Python не защищает от параллельных вставок."
+        },
+        {
+          "id": "d",
+          "text": "Добавить оба поля в Meta.ordering, Django сделает их уникальными",
+          "explanation": "ordering задаёт сортировку по умолчанию и не создаёт ограничений."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-629",
+      "version": 1,
+      "source_question_id": 629,
+      "lesson_id": "django-22-constraints",
+      "concept_id": "concept-629",
+      "type": "single_choice",
+      "prompt": "Что такое CheckConstraint и какую задачу решает?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL CHECK из модели: база отклоняет строки, нарушающие условие",
+          "explanation": "Верно. Например, запрет отрицательной цены для любого пути записи."
+        },
+        {
+          "id": "b",
+          "text": "Проверка формы на клиенте до отправки данных на сервер",
+          "explanation": "CheckConstraint работает в базе данных, а не в браузере."
+        },
+        {
+          "id": "c",
+          "text": "Ограничение, запрещающее повтор одной комбинации значений в строках таблицы",
+          "explanation": "Это UniqueConstraint. CHECK проверяет условие внутри одной строки."
+        },
+        {
+          "id": "d",
+          "text": "Проверка прав пользователя перед изменением строки таблицы",
+          "explanation": "Права проверяет приложение, CHECK касается значений данных."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-630",
+      "version": 1,
+      "source_question_id": 630,
+      "lesson_id": "django-22-constraints",
+      "concept_id": "concept-630",
+      "type": "single_choice",
+      "prompt": "Что такое db_index=True и чем он отличается от объявления индекса через Meta.indexes?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "db_index создаёт уникальный индекс, а Meta.indexes — обычный",
+          "explanation": "db_index не добавляет уникальности, для неё нужен unique=True или UniqueConstraint."
+        },
+        {
+          "id": "b",
+          "text": "db_index работает только в SQLite, а Meta.indexes создаёт индексы только в PostgreSQL",
+          "explanation": "Оба способа работают во всех поддерживаемых базах."
+        },
+        {
+          "id": "c",
+          "text": "db_index ускоряет запись, а Meta.indexes ускоряет чтение",
+          "explanation": "Любой индекс помогает чтению и немного замедляет запись."
+        },
+        {
+          "id": "d",
+          "text": "db_index — индекс одной колонки; Meta.indexes — составные, частичные и другие",
+          "explanation": "Верно. Meta.indexes умеет несколько колонок, condition, выражения и имена."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-631",
+      "version": 1,
+      "source_question_id": 631,
+      "lesson_id": "django-22-queryset-eval",
+      "concept_id": "concept-631",
+      "type": "single_choice",
+      "prompt": "Как увидеть SQL, сгенерированный QuerySet?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Вызвать queryset.sql(), он вернёт точный SQL с параметрами",
+          "explanation": "У QuerySet нет метода sql()."
+        },
+        {
+          "id": "b",
+          "text": "Включить DEBUG и смотреть SQL в ответе каждого API-запроса",
+          "explanation": "DEBUG не добавляет SQL в ответы API, а включать его в production опасно."
+        },
+        {
+          "id": "c",
+          "text": "Напечатать queryset.query или вызвать queryset.explain()",
+          "explanation": "Верно. query показывает SQL, explain() — план выполнения базы."
+        },
+        {
+          "id": "d",
+          "text": "Выполнить manage.py sqlmigrate для нужного queryset",
+          "explanation": "sqlmigrate показывает SQL миграций, а не запросов queryset."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-632",
+      "version": 1,
+      "source_question_id": 632,
+      "lesson_id": "django-22-queryset-eval",
+      "concept_id": "concept-632",
+      "type": "single_choice",
+      "prompt": "Что делает QuerySet.iterator() и когда он полезен?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Читает строки порциями без кеша queryset; полезен для больших выборок",
+          "explanation": "Верно. Память не растёт вместе с числом строк."
+        },
+        {
+          "id": "b",
+          "text": "Кеширует результат между запросами; полезен для частых чтений",
+          "explanation": "iterator() наоборот отключает кеш queryset."
+        },
+        {
+          "id": "c",
+          "text": "Выполняет запрос асинхронно; полезен в async-представлениях",
+          "explanation": "Асинхронный вариант называется aiterator(), iterator() синхронный."
+        },
+        {
+          "id": "d",
+          "text": "Блокирует строки для обновления; полезен при списании остатков",
+          "explanation": "Блокировку строк делает select_for_update()."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-633",
+      "version": 1,
+      "source_question_id": 633,
+      "lesson_id": "django-22-queryset-eval",
+      "concept_id": "concept-633",
+      "type": "single_choice",
+      "prompt": "Почему QuerySet может выполнить запрос повторно при другом способе оценки?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Кеш QuerySet живёт одну секунду, затем данные читаются заново",
+          "explanation": "У кеша queryset нет срока жизни, он живёт вместе с объектом."
+        },
+        {
+          "id": "b",
+          "text": "Кеш даёт только полная оценка, а срез или first() до неё — новый запрос",
+          "explanation": "Верно. Новый queryset или срез неоценённого queryset выполняют свой запрос."
+        },
+        {
+          "id": "c",
+          "text": "Django всегда читает заново, кеша у QuerySet не существует",
+          "explanation": "Кеш есть: повторная итерация оценённого queryset не делает запросов."
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL сбрасывает курсор после каждого обращения к строке",
+          "explanation": "Повтор вызывает логика QuerySet в Django, а не поведение курсора."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-634",
+      "version": 1,
+      "source_question_id": 634,
+      "lesson_id": "django-22-queryset-eval",
+      "concept_id": "concept-634",
+      "type": "single_choice",
+      "prompt": "Как правильно реализовать сортировку с учётом отсутствующих значений?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Отсортировать в Python, заменив None на пустую строку",
+          "explanation": "Сортировка в Python ломает пагинацию в SQL и загружает лишние строки."
+        },
+        {
+          "id": "b",
+          "text": "Добавить exclude(field=None), потому что NULL нельзя сортировать",
+          "explanation": "NULL можно сортировать, а exclude() просто потеряет строки."
+        },
+        {
+          "id": "c",
+          "text": "Использовать order_by(\"-field\"), NULL всегда будут в конце",
+          "explanation": "В PostgreSQL при DESC NULL по умолчанию идут первыми."
+        },
+        {
+          "id": "d",
+          "text": "order_by(F(\"field\").desc(nulls_last=True), \"-id\")",
+          "explanation": "Верно. Положение NULL задано явно, id делает порядок стабильным."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-635",
+      "version": 1,
+      "source_question_id": 635,
+      "lesson_id": "django-22-writes",
+      "concept_id": "concept-627",
+      "type": "single_choice",
+      "prompt": "Как безопасно обработать гонку при попытке создать запись с уникальным ключом?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Проверить exists() и создать запись, если её ещё нет",
+          "explanation": "Между проверкой и вставкой другой запрос успеет создать ту же запись."
+        },
+        {
+          "id": "b",
+          "text": "Поставить threading.Lock вокруг проверки exists() и вызова create() в коде представления",
+          "explanation": "Lock работает в одном процессе, а воркеров и серверов обычно несколько."
+        },
+        {
+          "id": "c",
+          "text": "UniqueConstraint, create() во вложенном atomic() и get() при IntegrityError",
+          "explanation": "Верно. База гарантирует уникальность, savepoint сохраняет внешнюю транзакцию."
+        },
+        {
+          "id": "d",
+          "text": "Повышать уровень логирования, чтобы находить и удалять дубликаты",
+          "explanation": "Логирование не предотвращает дубликаты, а чистка задним числом ненадёжна."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-636",
+      "version": 1,
+      "source_question_id": 636,
+      "lesson_id": "django-22-transactions",
+      "concept_id": "concept-636",
+      "type": "single_choice",
+      "prompt": "Когда Django signal лучше заменить явным вызовом сервиса?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Когда нужно реагировать на создание пользователя из contrib.auth",
+          "explanation": "Для моделей чужого приложения сигнал как раз уместен: их код вы не меняете."
+        },
+        {
+          "id": "b",
+          "text": "Когда действие — обязательный шаг бизнес-процесса своего домена",
+          "explanation": "Верно. Явный вызов виден, тестируется и не пропускается при bulk-операциях."
+        },
+        {
+          "id": "c",
+          "text": "Когда обработчик должен выполняться асинхронно в другом процессе",
+          "explanation": "Сигналы синхронны в обоих случаях. Для другого процесса нужна очередь задач."
+        },
+        {
+          "id": "d",
+          "text": "Никогда: сигналы срабатывают при любом способе записи в базу",
+          "explanation": "post_save не отправляется при update(), bulk_create() и bulk_update()."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-637",
+      "version": 1,
+      "source_question_id": 637,
+      "lesson_id": "django-22-transactions",
+      "concept_id": "concept-637",
+      "type": "single_choice",
+      "prompt": "Чем on_commit() отличается от немедленного запуска побочного действия внутри транзакции?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "on_commit() запускает действие после коммита и отменяет его при откате",
+          "explanation": "Верно. Немедленный вызов выполняется до фиксации данных и не отменится."
+        },
+        {
+          "id": "b",
+          "text": "on_commit() выполняет действие сразу, но в отдельном потоке",
+          "explanation": "Отдельный поток не создаётся, функция ждёт коммита внешней транзакции."
+        },
+        {
+          "id": "c",
+          "text": "on_commit() повторяет действие, пока транзакция не завершится",
+          "explanation": "Повторов нет: функция вызывается один раз после коммита."
+        },
+        {
+          "id": "d",
+          "text": "on_commit() гарантирует доставку даже при падении процесса",
+          "explanation": "Не гарантирует. Для гарантированной доставки нужен outbox."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-638",
+      "version": 1,
+      "source_question_id": 638,
+      "lesson_id": "django-22-transactions",
+      "concept_id": "concept-637",
+      "type": "single_choice",
+      "prompt": "Как избежать отправки email, если транзакция по созданию заказа была откатана?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Отправить письмо в начале atomic(), до создания заказа",
+          "explanation": "Письмо уйдёт до того, как станет известно, закоммитится ли заказ."
+        },
+        {
+          "id": "b",
+          "text": "Отправить письмо в post_save заказа внутри транзакции",
+          "explanation": "post_save выполняется внутри той же транзакции, до коммита."
+        },
+        {
+          "id": "c",
+          "text": "Отправить письмо и удалить его из ящика клиента при откате",
+          "explanation": "Отправленное письмо отозвать нельзя."
+        },
+        {
+          "id": "d",
+          "text": "Поставить отправку в transaction.on_commit() внутри atomic()",
+          "explanation": "Верно. Функция вызовется только после успешного коммита."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-639",
+      "version": 1,
+      "source_question_id": 639,
+      "lesson_id": "django-22-transactions",
+      "concept_id": "concept-639",
+      "type": "single_choice",
+      "prompt": "В чём разница между select_for_update() и обновлением через F()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "F() блокирует строку до конца транзакции, select_for_update() нет",
+          "explanation": "Роли перепутаны: блокировку до конца транзакции даёт select_for_update()."
+        },
+        {
+          "id": "b",
+          "text": "F() считает значение в SQL одним UPDATE, select_for_update() блокирует строки",
+          "explanation": "Верно. Блокировка нужна, когда решение принимается в Python после чтения."
+        },
+        {
+          "id": "c",
+          "text": "select_for_update() работает вне транзакции в автокоммите, а F() только внутри atomic()",
+          "explanation": "select_for_update() вне atomic() вызывает TransactionManagementError."
+        },
+        {
+          "id": "d",
+          "text": "Разницы нет, select_for_update() — устаревшее имя для F()",
+          "explanation": "Это разные механизмы: блокировка строк и выражение над колонкой."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-640",
+      "version": 1,
+      "source_question_id": 640,
+      "lesson_id": "django-22-transactions",
+      "concept_id": "concept-640",
+      "type": "single_choice",
+      "prompt": "Как тестировать откат транзакции при возникновении исключения?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Вызвать ошибку внутри сервиса, проверить assertRaises и отсутствие записей",
+          "explanation": "Верно. В TestCase atomic() кода становится savepoint и реально откатывается."
+        },
+        {
+          "id": "b",
+          "text": "Запустить сервис на production-базе и проверить таблицы вручную",
+          "explanation": "Тесты не должны трогать рабочую базу, а ручная проверка не повторяема."
+        },
+        {
+          "id": "c",
+          "text": "Проверить только, что сервис вернул None после ошибки",
+          "explanation": "Возврат функции не доказывает, что данные откатились."
+        },
+        {
+          "id": "d",
+          "text": "Это нельзя проверить, потому что django.test.TestCase сам откатывает всё после теста",
+          "explanation": "TestCase откатывает после теста, а внутри теста откат savepoint виден."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-641",
+      "version": 1,
+      "source_question_id": 641,
+      "lesson_id": "django-22-transactions",
+      "concept_id": "concept-641",
+      "type": "single_choice",
+      "prompt": "Как ограничить количество одновременно открытых соединений к PostgreSQL?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Увеличить max_connections, пока ошибки не исчезнут",
+          "explanation": "Это убирает симптом, но каждое соединение расходует память сервера."
+        },
+        {
+          "id": "b",
+          "text": "Поставить CONN_MAX_AGE = None, чтобы соединения не закрывались",
+          "explanation": "Постоянные соединения не уменьшают их число, а держат открытыми дольше."
+        },
+        {
+          "id": "c",
+          "text": "Открывать новое соединение на каждый SQL-запрос",
+          "explanation": "Это резко увеличивает накладные расходы и не ограничивает число соединений."
+        },
+        {
+          "id": "d",
+          "text": "Посчитать воркеры и потоки, ограничить пулом или PgBouncer",
+          "explanation": "Верно. Сумма пулов должна быть ниже max_connections с запасом."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-642",
+      "version": 1,
+      "source_question_id": 642,
+      "lesson_id": "django-22-transactions",
+      "concept_id": "concept-642",
+      "type": "single_choice",
+      "prompt": "Как бы ты оптимизировал страницу Django Admin с тысячами связанных записей?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Кешировать всю страницу админки в Redis на час",
+          "explanation": "Админка персональна и изменяема, кеш покажет устаревшие данные и не решит N+1."
+        },
+        {
+          "id": "b",
+          "text": "Увеличить list_per_page до тысяч, чтобы загрузить все связанные записи за один раз",
+          "explanation": "Большая страница увеличивает число строк и запросов."
+        },
+        {
+          "id": "c",
+          "text": "list_select_related, autocomplete_fields, annotate и show_full_result_count",
+          "explanation": "Верно. Убираются N+1, огромный select и полный COUNT."
+        },
+        {
+          "id": "d",
+          "text": "Перенести связанные записи в JSONField основной модели",
+          "explanation": "Денормализация ломает целостность и не нужна для оптимизации админки."
+        }
+      ],
+      "correct_option_id": "c"
+    }
+  ],
+  "extra_practice": []
+}

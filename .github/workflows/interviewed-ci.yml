@@ -1,0 +1,204 @@
+# CI interviewed.: backend, frontend, E2E, Docker, аудит зависимостей.
+# Проект лежит в каталоге telegram_interview_app монорепозитория; workflow запускается
+# только при его изменении, команды выполняются в этом каталоге.
+# Секреты не используются: только тестовые пароли сервисов и тестовый токен стенда.
+# Действия закреплены на SHA коммитов (тег — в комментарии); обновляет Dependabot.
+name: interviewed-ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["interviewed-v*"]
+    paths: ["telegram_interview_app/**", ".github/workflows/interviewed-ci.yml"]
+  pull_request:
+    paths: ["telegram_interview_app/**", ".github/workflows/interviewed-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: telegram_interview_app
+
+env:
+  PYTHON_VERSION: "3.14"
+  NODE_VERSION: "24"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: interview_test
+          POSTGRES_PASSWORD: change_me_test
+          POSTGRES_DB: interview_app_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U interview_test" --health-interval 5s
+          --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://interview_test:change_me_test@127.0.0.1:5432/interview_app_test
+      APP_DATABASE_URL: postgresql+asyncpg://interview_test:change_me_test@127.0.0.1:5432/interview_app_test
+      APP_DEV_AUTH: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            telegram_interview_app/pyproject.toml
+            telegram_interview_app/constraints.txt
+      - run: python -m pip install -c constraints.txt ".[dev]"
+      - name: Ruff
+        run: ruff check . && ruff format --check .
+      - name: Контент 800/800
+        run: python validate.py --release
+        working-directory: telegram_interview_app/source_materials/source_materials
+      - name: Миграции на чистой БД и согласованность моделей
+        run: alembic upgrade head && alembic check
+      - name: pytest (включая тесты контента)
+        run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: telegram_interview_app/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: telegram_interview_app/frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx vite build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [backend, frontend]
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            telegram_interview_app/pyproject.toml
+            telegram_interview_app/constraints.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: telegram_interview_app/frontend/package-lock.json
+      # Стенд preview.py поднимает одноразовый кластер PostgreSQL: нужны initdb и pg_ctl.
+      - run: find /usr/lib/postgresql -maxdepth 2 -name bin -type d | sort -V | tail -1 >> "$GITHUB_PATH"
+      - run: python -m pip install -c constraints.txt ".[dev]"
+      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium webkit
+        working-directory: telegram_interview_app/frontend
+      - name: Стенд (тестовый токен, поддельный SDK Telegram, Bot API не вызывается)
+        run: python frontend/dev/preview.py > stand.log 2>&1 &
+      - run: npm run dev -- --host 127.0.0.1 > vite.log 2>&1 &
+        working-directory: telegram_interview_app/frontend
+      - run: |
+          for _ in $(seq 90); do
+            curl -sf http://127.0.0.1:5173 > /dev/null \
+              && curl -sf http://127.0.0.1:8178/api/v1/visual-fixture > /dev/null && exit 0
+            sleep 2
+          done
+          tail -50 stand.log; exit 1
+      - run: npm run build && npm run test:e2e
+        working-directory: telegram_interview_app/frontend
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            telegram_interview_app/frontend/playwright-report/
+            telegram_interview_app/frontend/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Сборка образа (не публикуется)
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t interviewed:ci .
+      - name: Запуск, миграции, импорт, health и smoke
+        run: |
+          set -eu
+          pass=$(openssl rand -hex 16)
+          docker network create ci
+          docker run -d --name db --network ci -e POSTGRES_DB=app -e POSTGRES_USER=app \
+            -e POSTGRES_PASSWORD="$pass" postgres:18-alpine
+          for _ in $(seq 30); do docker exec db pg_isready -U app -d app && break; sleep 2; done
+          umask 077
+          {
+            echo "APP_DATABASE_URL=postgresql+asyncpg://app:$pass@db:5432/app"
+            echo 'APP_ALLOWED_HOSTS=["127.0.0.1","localhost"]'
+            echo "APP_WEBAPP_URL=https://ci.invalid/"
+            echo "APP_BOT_TOKEN=1:ci-only-token"
+          } > "$RUNNER_TEMP/app.env"
+          run() { docker run --network ci --env-file "$RUNNER_TEMP/app.env" "$@"; }
+          run --rm interviewed:ci migrate
+          run --rm interviewed:ci import-content
+          run -d --name app -p 127.0.0.1:8080:8000 interviewed:ci
+          for _ in $(seq 30); do curl -sf http://127.0.0.1:8080/health/ready && break; sleep 2; done
+          curl -sf http://127.0.0.1:8080/health/live
+          curl -sf http://127.0.0.1:8080/api/v1/catalog/subjects | grep -q '"python"'
+          curl -sfI http://127.0.0.1:8080/ | grep -qi "frame-ancestors https://web.telegram.org"
+          test "$(docker exec app id -u)" = "10001"
+          docker stop -t 30 app
+          test "$(docker inspect app --format '{{.State.ExitCode}}')" = "0"
+      - name: Trivy (исправимые HIGH/CRITICAL блокируют)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.77.0 image --quiet --exit-code 1 --ignore-unfixed
+          --severity HIGH,CRITICAL interviewed:ci
+      - if: failure()
+        run: docker logs app 2>&1 | tail -100 || true
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Gitleaks (вся история каталога проекта)
+        run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:v8.30.1
+          git /repo --config /repo/telegram_interview_app/.gitleaks.toml
+          --log-opts="--all -- telegram_interview_app"
+          --redact --no-banner --exit-code 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: pip-audit (все закреплённые Python-зависимости)
+        run: python -m pip install pip-audit && pip-audit -r constraints.txt --strict
+      - name: npm audit (runtime-зависимости, high и выше)
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: telegram_interview_app/frontend

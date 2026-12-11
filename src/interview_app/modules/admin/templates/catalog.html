@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <h1>{{ title }}</h1>
+    <a class="button" href="/admin/content/{{ kind }}/new">＋ Создать</a>
+  </div>
+  <section class="card">
+    <form class="filters">
+      <label>
+        Поиск<input type="search" name="q" value="{{ q }}" placeholder="Название или ID">
+      </label>
+      <label>
+        Статус<select name="state">
+        {% for k,v in [('','Все статусы'),('published','Опубликовано'),('draft','Черновики'),('unpublished','Скрыто'),('archived','Архив')] %}
+          <option value="{{ k }}" {% if state==k %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+        </select>
+      </label>
+      <button class="secondary">Найти</button>
+    </form>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Название</th>
+            <th>Предмет</th>
+            <th>Статус</th>
+            <th>Порядок</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>
+                <a href="/admin/content/{{ kind }}/{{ row.id }}">{{ row.title }}</a>
+                <small>{{ row.id }}</small>
+              </td>
+              <td>{{ row.subject_id or '—' }}</td>
+              <td>{{ badge(row.state) }}
+                {% if row.has_draft and row.accessible %}<small>Текущая публикация доступна</small>{% endif %}
+              </td>
+              <td>{{ row.position if row.position is not none else '—' }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4">Карточки не найдены</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pager() }}
+  </section>
+{% endblock %}

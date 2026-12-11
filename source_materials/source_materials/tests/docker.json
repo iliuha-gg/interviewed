@@ -1,0 +1,930 @@
+{
+  "subject_id": "docker",
+  "questions": [
+    {
+      "id": "bank-194",
+      "version": 1,
+      "source_question_id": 194,
+      "lesson_id": "docker-08-basics",
+      "concept_id": "concept-194",
+      "type": "single_choice",
+      "prompt": "Что такое Docker?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Гипервизор, который запускает для каждого приложения отдельное гостевое ядро",
+          "explanation": "Это описание виртуальной машины. Контейнеры Docker используют ядро хоста."
+        },
+        {
+          "id": "b",
+          "text": "Платформа для сборки и запуска приложений в изолированных контейнерах",
+          "explanation": "Верно. Docker упаковывает приложение с зависимостями в образ и запускает его как изолированный процесс."
+        },
+        {
+          "id": "c",
+          "text": "Менеджер Python-пакетов, который заменяет pip и виртуальные окружения",
+          "explanation": "Docker не управляет пакетами Python. Внутри образа зависимости по-прежнему ставит pip."
+        },
+        {
+          "id": "d",
+          "text": "Облачный хостинг, на который загружают код для автоматического деплоя",
+          "explanation": "Docker работает локально и на любом сервере. Хостинги лишь умеют запускать его образы."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-195",
+      "version": 1,
+      "source_question_id": 195,
+      "lesson_id": "docker-08-basics",
+      "concept_id": "concept-194",
+      "type": "single_choice",
+      "prompt": "Для чего Docker используют в backend-разработке?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы ускорить выполнение Python-кода за счёт компиляции в контейнере",
+          "explanation": "Контейнер не ускоряет интерпретатор. Код выполняется тем же Python."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы заменить базу данных хранилищем внутри слоя контейнера",
+          "explanation": "Слой контейнера не замена БД. Данные в нём теряются при удалении контейнера."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы окружение в разработке, CI и production было одинаковым",
+          "explanation": "Верно. Образ фиксирует версии интерпретатора и библиотек, а сервисы вроде PostgreSQL поднимаются одной командой."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы полностью изолировать недоверенный код надёжнее виртуальной машины",
+          "explanation": "Контейнеры делят ядро хоста, их изоляция слабее, чем у ВМ."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-196",
+      "version": 1,
+      "source_question_id": 196,
+      "lesson_id": "docker-08-basics",
+      "concept_id": "concept-196",
+      "type": "single_choice",
+      "prompt": "Чем Docker container отличается от Docker image?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Образ — неизменяемый шаблон, контейнер — его запущенный экземпляр со слоем для записи",
+          "explanation": "Верно. Из одного образа создаётся много контейнеров, и у каждого свои изменения."
+        },
+        {
+          "id": "b",
+          "text": "Контейнер — архив для registry, а образ — процесс, который сейчас выполняется",
+          "explanation": "Роли перепутаны. В registry хранятся образы, а выполняются контейнеры."
+        },
+        {
+          "id": "c",
+          "text": "Это одно и то же, просто image — старое название контейнера",
+          "explanation": "Это разные сущности со своими командами: docker image ls и docker ps."
+        },
+        {
+          "id": "d",
+          "text": "Изменения в контейнере автоматически сохраняются в образ при остановке",
+          "explanation": "Образ неизменяем. Изменения остаются в слое контейнера и пропадают при его удалении."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-197",
+      "version": 1,
+      "source_question_id": 197,
+      "lesson_id": "docker-08-basics",
+      "concept_id": "concept-197",
+      "type": "single_choice",
+      "prompt": "Чем Docker отличается от виртуальной машины?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Контейнер эмулирует оборудование, а ВМ запускает процессы прямо на ядре хоста",
+          "explanation": "Наоборот: оборудование эмулирует ВМ, а контейнер работает на ядре хоста."
+        },
+        {
+          "id": "b",
+          "text": "Контейнер даёт более сильную изоляцию, потому что у него нет общего ядра",
+          "explanation": "Общее ядро как раз есть у контейнеров, поэтому их изоляция слабее."
+        },
+        {
+          "id": "c",
+          "text": "Разницы нет: Docker — это фирменное название виртуальной машины",
+          "explanation": "Docker не использует гипервизор для изоляции контейнеров на Linux."
+        },
+        {
+          "id": "d",
+          "text": "Контейнеры делят ядро хоста, а у каждой ВМ своё ядро через гипервизор",
+          "explanation": "Верно. Поэтому контейнеры легче и быстрее стартуют, но изолированы слабее."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-198",
+      "version": 1,
+      "source_question_id": 198,
+      "lesson_id": "docker-08-dockerfile",
+      "concept_id": "concept-198",
+      "type": "single_choice",
+      "prompt": "Что такое Dockerfile?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Бинарный файл образа, который загружают в registry",
+          "explanation": "В registry отправляют слои собранного образа, а не Dockerfile."
+        },
+        {
+          "id": "b",
+          "text": "Текстовый файл с инструкциями для сборки образа",
+          "explanation": "Верно. Docker выполняет инструкции по порядку и собирает из них образ."
+        },
+        {
+          "id": "c",
+          "text": "Журнал команд, выполненных внутри контейнера",
+          "explanation": "Docker не записывает команды контейнера в Dockerfile."
+        },
+        {
+          "id": "d",
+          "text": "Файл запуска нескольких сервисов с общей сетью",
+          "explanation": "Это описание compose.yaml для Docker Compose."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-199",
+      "version": 1,
+      "source_question_id": 199,
+      "lesson_id": "docker-08-dockerfile",
+      "concept_id": "concept-198",
+      "type": "single_choice",
+      "prompt": "Для чего используется инструкция FROM?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Указывает, из какого каталога хоста копировать исходный код",
+          "explanation": "Копированием занимаются COPY и ADD, а источник задаёт контекст сборки."
+        },
+        {
+          "id": "b",
+          "text": "Задаёт registry, в который образ отправится после сборки",
+          "explanation": "Registry определяется именем тега и командой docker push."
+        },
+        {
+          "id": "c",
+          "text": "Задаёт базовый образ, поверх которого строится новый образ",
+          "explanation": "Верно. FROM начинает сборку или этап multi-stage сборки."
+        },
+        {
+          "id": "d",
+          "text": "Указывает пользователя, от имени которого стартует процесс",
+          "explanation": "Пользователя задаёт инструкция USER."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-200",
+      "version": 1,
+      "source_question_id": 200,
+      "lesson_id": "docker-08-dockerfile",
+      "concept_id": "concept-200",
+      "type": "single_choice",
+      "prompt": "Чем RUN отличается от CMD?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "RUN выполняется при сборке и создаёт слой, CMD задаёт команду старта контейнера",
+          "explanation": "Верно. Зависимости ставят через RUN, а сервер запускают через CMD."
+        },
+        {
+          "id": "b",
+          "text": "RUN выполняется при каждом старте контейнера, CMD — один раз при сборке",
+          "explanation": "Наоборот: RUN работает при сборке, а CMD — при запуске."
+        },
+        {
+          "id": "c",
+          "text": "CMD нельзя переопределить при запуске, а RUN меняется флагами docker run",
+          "explanation": "CMD как раз заменяется аргументами docker run, а RUN при запуске не участвует."
+        },
+        {
+          "id": "d",
+          "text": "Они взаимозаменяемы, отличается только синтаксис записи команды",
+          "explanation": "Инструкции работают в разные моменты жизненного цикла и дают разный результат."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-201",
+      "version": 1,
+      "source_question_id": 201,
+      "lesson_id": "docker-08-dockerfile",
+      "concept_id": "concept-201",
+      "type": "single_choice",
+      "prompt": "Чем CMD отличается от ENTRYPOINT?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "ENTRYPOINT выполняется при сборке, CMD — при запуске контейнера",
+          "explanation": "Обе инструкции влияют только на запуск контейнера, при сборке они не выполняются."
+        },
+        {
+          "id": "b",
+          "text": "CMD обязателен в каждом Dockerfile, а ENTRYPOINT устарел",
+          "explanation": "Обе инструкции необязательны и поддерживаются, команда может прийти из базового образа."
+        },
+        {
+          "id": "c",
+          "text": "Аргументы docker run заменяют ENTRYPOINT, а CMD остаётся",
+          "explanation": "Наоборот: аргументы заменяют CMD, а ENTRYPOINT меняется только флагом --entrypoint."
+        },
+        {
+          "id": "d",
+          "text": "ENTRYPOINT задаёт программу, CMD — её аргументы по умолчанию",
+          "explanation": "Верно. В exec-форме они склеиваются, и аргументы docker run заменяют только CMD."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-202",
+      "version": 1,
+      "source_question_id": 202,
+      "lesson_id": "docker-08-dockerfile",
+      "concept_id": "concept-202",
+      "type": "single_choice",
+      "prompt": "Для чего используется WORKDIR?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Монтирует каталог хоста в контейнер для живой правки кода",
+          "explanation": "Монтирование задаётся при запуске через -v или --mount, а не в WORKDIR."
+        },
+        {
+          "id": "b",
+          "text": "Ограничивает, к каким каталогам процесс имеет доступ на запись",
+          "explanation": "WORKDIR не управляет правами. Права задают USER, chown и chmod."
+        },
+        {
+          "id": "c",
+          "text": "Задаёт рабочий каталог для следующих инструкций и для процесса",
+          "explanation": "Верно. Он влияет на RUN, COPY, CMD и ENTRYPOINT и создаёт каталог при отсутствии."
+        },
+        {
+          "id": "d",
+          "text": "Действует только на одну следующую инструкцию, как RUN cd",
+          "explanation": "WORKDIR действует до следующего WORKDIR, а эффект RUN cd заканчивается в этой же инструкции."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-203",
+      "version": 1,
+      "source_question_id": 203,
+      "lesson_id": "docker-08-dockerfile",
+      "concept_id": "concept-203",
+      "type": "single_choice",
+      "prompt": "Чем COPY отличается от ADD?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "COPY распаковывает архивы, а ADD копирует файлы без изменений",
+          "explanation": "Роли перепутаны: распаковывать локальные tar-архивы умеет ADD."
+        },
+        {
+          "id": "b",
+          "text": "ADD ещё скачивает по URL и распаковывает локальные tar-архивы",
+          "explanation": "Верно. Из-за этой неявной логики по умолчанию рекомендуют COPY."
+        },
+        {
+          "id": "c",
+          "text": "COPY берёт файлы с любого пути хоста, ADD — только из контекста",
+          "explanation": "Обе инструкции видят только контекст сборки."
+        },
+        {
+          "id": "d",
+          "text": "ADD создаёт слой, а COPY меняет только метаданные образа",
+          "explanation": "Обе инструкции добавляют файлы и создают слой."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-204",
+      "version": 1,
+      "source_question_id": 204,
+      "lesson_id": "docker-08-cli",
+      "concept_id": "concept-204",
+      "type": "single_choice",
+      "prompt": "Как собрать Docker image?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Командой docker build -t myapp:1.0 . из каталога с Dockerfile",
+          "explanation": "Верно. -t задаёт тег, а точка — контекст сборки."
+        },
+        {
+          "id": "b",
+          "text": "Командой docker run -t myapp:1.0 . из каталога с Dockerfile",
+          "explanation": "docker run запускает контейнер из готового образа, а не собирает его."
+        },
+        {
+          "id": "c",
+          "text": "Командой docker commit, указав путь к Dockerfile проекта",
+          "explanation": "docker commit сохраняет состояние контейнера и не читает Dockerfile."
+        },
+        {
+          "id": "d",
+          "text": "Командой docker pull Dockerfile, указав имя будущего образа",
+          "explanation": "docker pull скачивает готовый образ из registry."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-205",
+      "version": 1,
+      "source_question_id": 205,
+      "lesson_id": "docker-08-cli",
+      "concept_id": "concept-205",
+      "type": "single_choice",
+      "prompt": "Как запустить Docker container?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "docker build -d myapp:1.0, который сразу стартует контейнер",
+          "explanation": "docker build только собирает образ, у него нет флага -d для запуска."
+        },
+        {
+          "id": "b",
+          "text": "docker exec myapp:1.0, указав имя образа вместо контейнера",
+          "explanation": "docker exec выполняет команду в уже работающем контейнере."
+        },
+        {
+          "id": "c",
+          "text": "docker image start myapp:1.0, запуская образ напрямую",
+          "explanation": "Такой команды нет: запускается контейнер, а не образ."
+        },
+        {
+          "id": "d",
+          "text": "docker run -d --name api -p 8000:8000 myapp:1.0",
+          "explanation": "Верно. run создаёт контейнер из образа и запускает его в фоне."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-206",
+      "version": 1,
+      "source_question_id": 206,
+      "lesson_id": "docker-08-cli",
+      "concept_id": "concept-205",
+      "type": "single_choice",
+      "prompt": "Чем docker run отличается от docker start?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "docker start скачивает образ, а docker run работает только с локальным",
+          "explanation": "Скачать отсутствующий образ умеет именно docker run."
+        },
+        {
+          "id": "b",
+          "text": "Они равнозначны, start — короткий синоним команды run",
+          "explanation": "start не создаёт контейнер и не принимает образ."
+        },
+        {
+          "id": "c",
+          "text": "run создаёт новый контейнер из образа, start запускает существующий",
+          "explanation": "Верно. start использует конфигурацию, заданную при создании контейнера."
+        },
+        {
+          "id": "d",
+          "text": "start позволяет поменять порты существующего контейнера при запуске",
+          "explanation": "Порты фиксируются при создании, для смены контейнер пересоздают."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-207",
+      "version": 1,
+      "source_question_id": 207,
+      "lesson_id": "docker-08-cli",
+      "concept_id": "concept-207",
+      "type": "single_choice",
+      "prompt": "Как посмотреть работающие контейнеры?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Командой docker image ls",
+          "explanation": "Она показывает локальные образы, а не контейнеры."
+        },
+        {
+          "id": "b",
+          "text": "Командой docker ps",
+          "explanation": "Верно. Для остановленных контейнеров добавляют флаг -a."
+        },
+        {
+          "id": "c",
+          "text": "Командой docker logs -a",
+          "explanation": "docker logs показывает вывод одного контейнера, а не их список."
+        },
+        {
+          "id": "d",
+          "text": "Командой docker volume ls",
+          "explanation": "Она выводит тома, а не контейнеры."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-208",
+      "version": 1,
+      "source_question_id": 208,
+      "lesson_id": "docker-08-cli",
+      "concept_id": "concept-207",
+      "type": "single_choice",
+      "prompt": "Как посмотреть логи Docker-контейнера?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "docker logs api, а для слежения в реальном времени — с флагом -f",
+          "explanation": "Верно. Команда выводит stdout и stderr главного процесса контейнера."
+        },
+        {
+          "id": "b",
+          "text": "docker inspect api, где логи хранятся в поле State.Output",
+          "explanation": "inspect выводит конфигурацию и состояние, но не поток логов."
+        },
+        {
+          "id": "c",
+          "text": "docker history api, которая показывает команды, выполненные в нём",
+          "explanation": "docker history показывает слои образа, а не логи контейнера."
+        },
+        {
+          "id": "d",
+          "text": "Только через docker exec и чтение файла /var/log/app.log",
+          "explanation": "Если приложение пишет в stdout, файл не нужен: логи доступны через docker logs."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-209",
+      "version": 1,
+      "source_question_id": 209,
+      "lesson_id": "docker-08-cli",
+      "concept_id": "concept-207",
+      "type": "single_choice",
+      "prompt": "Как войти в запущенный контейнер?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "docker run -it api sh, указав имя работающего контейнера",
+          "explanation": "docker run принимает образ и создаёт новый контейнер, а не входит в существующий."
+        },
+        {
+          "id": "b",
+          "text": "docker start -it api sh, чтобы открыть оболочку",
+          "explanation": "docker start запускает остановленный контейнер и не выполняет новую команду."
+        },
+        {
+          "id": "c",
+          "text": "ssh root@api, так как в каждом контейнере есть SSH-сервер",
+          "explanation": "В типичном образе нет SSH-сервера, и он там не нужен."
+        },
+        {
+          "id": "d",
+          "text": "docker exec -it api sh, который запускает оболочку внутри",
+          "explanation": "Верно. exec выполняет новую команду в работающем контейнере, -it даёт интерактивный терминал."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-210",
+      "version": 1,
+      "source_question_id": 210,
+      "lesson_id": "docker-08-runtime",
+      "concept_id": "concept-210",
+      "type": "single_choice",
+      "prompt": "Для чего используется проброс портов?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы контейнеры в одной сети Docker могли обращаться друг к другу",
+          "explanation": "Контейнеры в общей сети связаны и без публикации портов."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы ограничить исходящий трафик контейнера одним портом",
+          "explanation": "Публикация портов не ограничивает исходящие соединения."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы сделать порт сервиса в контейнере доступным через порт хоста",
+          "explanation": "Верно. Без публикации сеть контейнера недоступна снаружи хоста."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы приложение внутри слушало 0.0.0.0 вместо 127.0.0.1",
+          "explanation": "Адрес прослушивания задаёт само приложение, -p его не меняет."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-211",
+      "version": 1,
+      "source_question_id": 211,
+      "lesson_id": "docker-08-runtime",
+      "concept_id": "concept-210",
+      "type": "single_choice",
+      "prompt": "Что означает -p 8000:8000?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Порт 8000 хоста перенаправляется на порт 8000 контейнера",
+          "explanation": "Верно. Слева порт хоста, справа порт контейнера; без адреса используются все интерфейсы."
+        },
+        {
+          "id": "b",
+          "text": "Контейнеру разрешено не более 8000 одновременных соединений",
+          "explanation": "Флаг -p не задаёт лимиты соединений."
+        },
+        {
+          "id": "c",
+          "text": "Порт 8000 открывается только для 127.0.0.1 на хосте",
+          "explanation": "Без адреса порт публикуется на всех интерфейсах хоста."
+        },
+        {
+          "id": "d",
+          "text": "Порт 8000 объявлен в образе, как инструкция EXPOSE",
+          "explanation": "EXPOSE только документирует порт, а -p реально публикует его."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-212",
+      "version": 1,
+      "source_question_id": 212,
+      "lesson_id": "docker-08-runtime",
+      "concept_id": "concept-212",
+      "type": "single_choice",
+      "prompt": "Что такое Docker volume?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Лимит дискового пространства, выделяемый контейнеру при запуске",
+          "explanation": "Volume — хранилище данных, а не квота на диск."
+        },
+        {
+          "id": "b",
+          "text": "Хранилище под управлением Docker, которое живёт дольше контейнера",
+          "explanation": "Верно. Том монтируется в контейнер и сохраняется после его удаления."
+        },
+        {
+          "id": "c",
+          "text": "Слой образа, в который сохраняются изменения при docker stop",
+          "explanation": "Слои образа неизменяемы, а stop ничего в образ не записывает."
+        },
+        {
+          "id": "d",
+          "text": "Каталог проекта на хосте, который всегда монтируется в /app",
+          "explanation": "Монтирование каталога хоста — bind mount, и автоматически оно не делается."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-213",
+      "version": 1,
+      "source_question_id": 213,
+      "lesson_id": "docker-08-runtime",
+      "concept_id": "concept-212",
+      "type": "single_choice",
+      "prompt": "Почему нельзя хранить важные данные только внутри контейнера?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Слой контейнера доступен только для чтения, запись в него запрещена",
+          "explanation": "Запись в слой контейнера разрешена, проблема в его времени жизни."
+        },
+        {
+          "id": "b",
+          "text": "Docker очищает файлы контейнера при каждом docker stop",
+          "explanation": "После stop слой сохраняется, его стирает именно docker rm."
+        },
+        {
+          "id": "c",
+          "text": "Данные внутри контейнера видны всем другим контейнерам хоста",
+          "explanation": "У каждого контейнера свой изолированный слой для записи."
+        },
+        {
+          "id": "d",
+          "text": "Слой для записи удаляется вместе с контейнером при пересоздании",
+          "explanation": "Верно. При деплое и docker rm контейнер пересоздаётся, а данные пропадают."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-214",
+      "version": 1,
+      "source_question_id": 214,
+      "lesson_id": "docker-08-runtime",
+      "concept_id": "concept-214",
+      "type": "single_choice",
+      "prompt": "Что такое Docker Compose?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Замена Dockerfile, в которой описывают сборку одного образа",
+          "explanation": "Compose запускает сервисы и может ссылаться на Dockerfile, но не заменяет его."
+        },
+        {
+          "id": "b",
+          "text": "Оркестратор кластера, который распределяет контейнеры по серверам",
+          "explanation": "Это задача Kubernetes или Swarm. Compose работает с одним Docker-хостом."
+        },
+        {
+          "id": "c",
+          "text": "Инструмент для описания и запуска нескольких контейнеров одним YAML",
+          "explanation": "Верно. compose.yaml описывает сервисы, сети и тома, а docker compose up их поднимает."
+        },
+        {
+          "id": "d",
+          "text": "Публичный registry, из которого скачивают готовые образы",
+          "explanation": "Это описание Docker Hub."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-215",
+      "version": 1,
+      "source_question_id": 215,
+      "lesson_id": "docker-08-runtime",
+      "concept_id": "concept-214",
+      "type": "single_choice",
+      "prompt": "Как одновременно запустить Django и PostgreSQL через Compose?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Описать сервисы web и db, указать в Django хост db, добавить healthcheck и depends_on",
+          "explanation": "Верно. Сервисы общаются по имени в общей сети, а web ждёт готовности базы."
+        },
+        {
+          "id": "b",
+          "text": "Поставить PostgreSQL в образ Django через RUN и запускать оба в одном CMD",
+          "explanation": "Один процесс на контейнер проще обновлять и масштабировать, а данные БД требуют тома."
+        },
+        {
+          "id": "c",
+          "text": "Описать оба сервиса и указать в Django хост localhost и порт 5432",
+          "explanation": "localhost внутри web — сам контейнер web, базы там нет."
+        },
+        {
+          "id": "d",
+          "text": "Запустить два отдельных docker run без общей сети и связать их через опубликованный порт",
+          "explanation": "Это обходной путь без Compose: имя хоста db не будет работать, а порт БД откроется наружу."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-216",
+      "version": 1,
+      "source_question_id": 216,
+      "lesson_id": "docker-08-runtime",
+      "concept_id": "concept-216",
+      "type": "single_choice",
+      "prompt": "Для чего используются переменные окружения в контейнерах?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для безопасного хранения секретов внутри образа через ENV",
+          "explanation": "Значения ENV видны в docker inspect и истории образа, секреты так не хранят."
+        },
+        {
+          "id": "b",
+          "text": "Для выбора базового образа во время запуска контейнера",
+          "explanation": "Базовый образ выбирается при сборке инструкцией FROM."
+        },
+        {
+          "id": "c",
+          "text": "Для ускорения сборки, так как они кешируются отдельно от слоёв",
+          "explanation": "Переменные окружения запуска не влияют на кеш сборки."
+        },
+        {
+          "id": "d",
+          "text": "Для передачи конфигурации, чтобы один образ работал в разных средах",
+          "explanation": "Верно. Адрес БД, режим и ключи меняются без пересборки образа."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-217",
+      "version": 1,
+      "source_question_id": 217,
+      "lesson_id": "docker-08-build",
+      "concept_id": "concept-217",
+      "type": "single_choice",
+      "prompt": "Что такое .dockerignore?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Список файлов, которые docker logs не выводит в консоль",
+          "explanation": "Файл влияет только на сборку, а не на логи."
+        },
+        {
+          "id": "b",
+          "text": "Список файлов, исключаемых из контекста сборки образа",
+          "explanation": "Верно. Исключённые файлы не передаются сборщику и не попадают в COPY."
+        },
+        {
+          "id": "c",
+          "text": "Список каталогов, которые не монтируются как тома",
+          "explanation": ".dockerignore не влияет на тома и bind mount."
+        },
+        {
+          "id": "d",
+          "text": "Аналог .gitignore, который Docker читает из .git",
+          "explanation": "Docker не читает .gitignore, нужен отдельный файл в корне контекста."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-218",
+      "version": 1,
+      "source_question_id": 218,
+      "lesson_id": "docker-08-build",
+      "concept_id": "concept-218",
+      "type": "single_choice",
+      "prompt": "Почему порядок инструкций в Dockerfile влияет на скорость сборки?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Docker выполняет инструкции параллельно, и порядок меняет число потоков",
+          "explanation": "Инструкции одного этапа идут последовательно: каждая строит слой поверх предыдущего."
+        },
+        {
+          "id": "b",
+          "text": "Чем ниже инструкция, тем больше памяти ей выделяет сборщик",
+          "explanation": "Позиция инструкции не влияет на выделение памяти."
+        },
+        {
+          "id": "c",
+          "text": "Изменённый слой сбрасывает кеш всех следующих, их собирают заново",
+          "explanation": "Верно. Поэтому зависимости ставят до копирования часто меняющегося кода."
+        },
+        {
+          "id": "d",
+          "text": "Кеш работает только для первых пяти инструкций Dockerfile",
+          "explanation": "Ограничения на число кешируемых инструкций нет."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-219",
+      "version": 1,
+      "source_question_id": 219,
+      "lesson_id": "docker-08-cli",
+      "concept_id": "concept-219",
+      "type": "single_choice",
+      "prompt": "В чём разница между остановкой контейнера и удалением контейнера?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Остановленный контейнер с его слоем можно запустить снова, удалённый — нет",
+          "explanation": "Верно. docker rm стирает контейнер и слой для записи, start возможен только после stop."
+        },
+        {
+          "id": "b",
+          "text": "docker stop удаляет слой для записи контейнера, а docker rm удаляет ещё и сам образ",
+          "explanation": "stop слой не трогает, а rm удаляет контейнер, но не образ."
+        },
+        {
+          "id": "c",
+          "text": "docker rm удаляет и именованные тома, подключённые к контейнеру",
+          "explanation": "Именованные тома остаются, -v удаляет только анонимные."
+        },
+        {
+          "id": "d",
+          "text": "Разницы нет: остановленный контейнер Docker удаляет автоматически",
+          "explanation": "Автоудаление происходит только при запуске с --rm."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-220",
+      "version": 1,
+      "source_question_id": 220,
+      "lesson_id": "docker-08-build",
+      "concept_id": "concept-220",
+      "type": "single_choice",
+      "prompt": "Что такое multi-stage build?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Одновременная сборка образа для нескольких архитектур процессора",
+          "explanation": "Это мультиплатформенная сборка через --platform."
+        },
+        {
+          "id": "b",
+          "text": "Запуск нескольких контейнеров одного образа по очереди",
+          "explanation": "Это не относится к сборке образа."
+        },
+        {
+          "id": "c",
+          "text": "Деление сборки на шаги, каждый из которых пушится в registry",
+          "explanation": "Промежуточные этапы обычно не попадают в registry."
+        },
+        {
+          "id": "d",
+          "text": "Сборка в несколько этапов FROM с копированием результата в финальный",
+          "explanation": "Верно. Инструменты сборки остаются в промежуточном этапе."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-221",
+      "version": 1,
+      "source_question_id": 221,
+      "lesson_id": "docker-08-runtime",
+      "concept_id": "concept-221",
+      "type": "single_choice",
+      "prompt": "Почему приложение может работать на локальной машине, но не работать в Docker?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Docker запускает Python в режиме совместимости, и часть синтаксиса не работает",
+          "explanation": "В контейнере работает обычный интерпретатор той версии, что указана в образе."
+        },
+        {
+          "id": "b",
+          "text": "Приложение слушает 127.0.0.1 или ищет БД на localhost, а это сам контейнер",
+          "explanation": "Верно. Сеть контейнера отдельная, поэтому нужны 0.0.0.0 и имя сервиса базы."
+        },
+        {
+          "id": "c",
+          "text": "Контейнер не может открывать исходящие сетевые соединения по умолчанию",
+          "explanation": "По умолчанию исходящие соединения из контейнера разрешены."
+        },
+        {
+          "id": "d",
+          "text": "Docker не передаёт в контейнер stdout, поэтому ошибки приложения скрыты",
+          "explanation": "stdout и stderr доступны через docker logs."
+        }
+      ],
+      "correct_option_id": "b"
+    }
+  ],
+  "extra_practice": []
+}

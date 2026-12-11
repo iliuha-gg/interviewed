@@ -1,0 +1,2143 @@
+{
+  "subject_id": "sql",
+  "chapters": [
+    {
+      "id": "chapter-09",
+      "source_section_id": 9,
+      "title": "SQL: основы, JOIN, порядок выполнения",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "sql-09-relational-basics",
+          "version": 1,
+          "title": "Реляционная модель, ключи и NULL",
+          "overview": "Почти каждый backend хранит пользователей, заказы и платежи в реляционной базе. Нужно понимать, как устроены таблицы, какие гарантии дают ключи и ограничения и почему NULL ведёт себя не как обычное значение.",
+          "practice": "Спроектируй таблицы users и orders: выбери первичные ключи, внешний ключ, NOT NULL и UNIQUE. Объясни, какие ошибки в данных предотвращает каждое ограничение.",
+          "concepts": [
+            {
+              "id": "concept-222",
+              "source_question_ids": [
+                222
+              ],
+              "title": "SQL как декларативный язык",
+              "explanation": "SQL (Structured Query Language) — язык для работы с реляционными базами данных. Он декларативный: ты описываешь, какой результат нужен, а не по шагам, как его получить. План выполнения выбирает оптимизатор СУБД. Одним языком создают таблицы, читают и меняют данные, управляют транзакциями и правами.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)')\ndb.executemany('INSERT INTO users (name) VALUES (?)', [('Ann',), ('Bob',)])\nrows = db.execute('SELECT id, name FROM users ORDER BY id').fetchall()\nprint(rows)",
+                "output": "[(1, 'Ann'), (2, 'Bob')]",
+                "walkthrough": "Пример использует встроенный sqlite3, но SQL здесь стандартный и так же работает в PostgreSQL. CREATE TABLE описывает структуру, INSERT добавляет строки, SELECT описывает нужный результат. Как именно искать строки, решает СУБД. Значения передаются параметрами ?, а не склейкой строк."
+              },
+              "table": {
+                "columns": [
+                  "Группа команд",
+                  "Примеры",
+                  "Назначение"
+                ],
+                "rows": [
+                  [
+                    "DDL",
+                    "CREATE, ALTER, DROP",
+                    "Структура: таблицы, индексы"
+                  ],
+                  [
+                    "DML",
+                    "SELECT, INSERT, UPDATE, DELETE",
+                    "Чтение и изменение строк"
+                  ],
+                  [
+                    "TCL",
+                    "BEGIN, COMMIT, ROLLBACK",
+                    "Управление транзакциями"
+                  ],
+                  [
+                    "DCL",
+                    "GRANT, REVOKE",
+                    "Права доступа"
+                  ]
+                ]
+              },
+              "details": "Стандарт SQL задаёт общую основу, но у каждой СУБД есть диалект: PostgreSQL, MySQL и SQLite различаются типами, функциями и деталями синтаксиса. Один и тот же запрос оптимизатор может выполнить через полный просмотр таблицы или через индекс; посмотреть выбранный план в PostgreSQL помогает EXPLAIN. В Python-коде запросы отправляются через драйвер (asyncpg, psycopg) или ORM (SQLAlchemy, Django ORM), но ORM всё равно генерирует SQL.",
+              "common_mistake": "Подставлять пользовательский ввод в текст запроса через f-строку. Это открывает SQL-инъекцию. Значения нужно передавать параметрами драйвера.",
+              "interview": {
+                "sample_answer": "SQL — декларативный язык для работы с реляционными базами. Я описываю, какие данные нужны, а СУБД сама строит план выполнения. Команды делятся на DDL для структуры, DML для чтения и изменения строк, команды транзакций и прав. Стандарт общий, но у PostgreSQL и других СУБД свои расширения. В backend я пишу SQL напрямую или через ORM, и в обоих случаях передаю значения параметрами, чтобы избежать инъекций.",
+                "follow_up": "Что значит «декларативный» на практике?",
+                "follow_up_answer": "Запрос не говорит, использовать ли индекс или какой алгоритм соединения выбрать. Это решает оптимизатор, а план можно посмотреть через EXPLAIN."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-sql-intro.html",
+                "https://docs.python.org/3/library/sqlite3.html"
+              ]
+            },
+            {
+              "id": "concept-223",
+              "source_question_ids": [
+                223,
+                224
+              ],
+              "title": "Реляционная база: таблицы, строки и столбцы",
+              "explanation": "Реляционная база хранит данные в таблицах. В теории таблица называется отношением (relation), отсюда и название. Строка — одна запись, например один заказ. Столбец — именованный атрибут с типом, например total типа integer. Связи между таблицами выражаются значениями ключей, а не указателями.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, total INTEGER)')\ndb.execute('INSERT INTO orders VALUES (1, 7, 500)')\ncur = db.execute('SELECT * FROM orders')\nprint([col[0] for col in cur.description])\nprint(cur.fetchone())",
+                "output": "['id', 'user_id', 'total']\n(1, 7, 500)",
+                "walkthrough": "Таблица orders задаёт три столбца. Одна вставка создаёт одну строку. cursor.description возвращает имена столбцов результата, а fetchone — первую строку. Столбец user_id связывает заказ с пользователем по значению."
+              },
+              "table": {
+                "columns": [
+                  "Термин",
+                  "Синоним в теории",
+                  "Пример"
+                ],
+                "rows": [
+                  [
+                    "Таблица",
+                    "Отношение",
+                    "orders"
+                  ],
+                  [
+                    "Строка",
+                    "Кортеж, запись",
+                    "Заказ №1 на 500"
+                  ],
+                  [
+                    "Столбец",
+                    "Атрибут",
+                    "total integer"
+                  ]
+                ]
+              },
+              "details": "У каждого столбца есть тип, и СУБД проверяет значения при записи. PostgreSQL типизирован строго, а SQLite использует гибкую динамическую типизацию: это важно, если тестировать на одной СУБД, а работать на другой. Порядок строк в таблице не гарантирован: без ORDER BY результат может прийти в любом порядке. Реляционные СУБД обычно дают транзакции ACID, ограничения целостности и JOIN между таблицами.",
+              "common_mistake": "Считать, что строки возвращаются в порядке вставки. Порядок гарантирует только ORDER BY.",
+              "interview": {
+                "sample_answer": "Реляционная база хранит данные в таблицах-отношениях. Строка — одна сущность или факт, столбец — атрибут с типом. Связи между таблицами задаются значениями ключей: в orders лежит user_id, который ссылается на users.id. Такие СУБД дают декларативный SQL, ограничения целостности и транзакции. Ещё важно, что таблица — неупорядоченное множество строк, порядок задаётся только ORDER BY.",
+                "follow_up": "Чем реляционная база отличается от документной?",
+                "follow_up_answer": "В реляционной схема задаётся заранее, а связанные данные нормализуют в отдельные таблицы и соединяют JOIN. Документная хранит вложенные документы с гибкой структурой."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-concepts.html",
+                "https://www.postgresql.org/docs/current/ddl-basics.html"
+              ]
+            },
+            {
+              "id": "concept-225",
+              "source_question_ids": [
+                225
+              ],
+              "title": "Первичный ключ",
+              "explanation": "Первичный ключ (PRIMARY KEY) однозначно идентифицирует строку таблицы. Его значения уникальны и не могут быть NULL. Ключ может состоять из одного столбца или из нескольких (составной ключ). В таблице может быть только один первичный ключ.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT)')\ndb.execute('INSERT INTO users VALUES (?, ?)', (1, 'a@x.io'))\ntry:\n    db.execute('INSERT INTO users VALUES (?, ?)', (1, 'b@x.io'))\nexcept sqlite3.IntegrityError as exc:\n    print(exc)",
+                "output": "UNIQUE constraint failed: users.id",
+                "walkthrough": "Первая строка получает id = 1. Вторая вставка с тем же id нарушает первичный ключ, и СУБД отклоняет её с ошибкой целостности. В PostgreSQL ошибка будет другой по тексту: duplicate key value violates unique constraint."
+              },
+              "table": {
+                "columns": [
+                  "Вариант ключа",
+                  "Пример",
+                  "Когда уместен"
+                ],
+                "rows": [
+                  [
+                    "Суррогатный",
+                    "id bigint GENERATED ALWAYS AS IDENTITY",
+                    "Типичная сущность"
+                  ],
+                  [
+                    "UUID",
+                    "id uuid",
+                    "ID создаются вне базы"
+                  ],
+                  [
+                    "Составной",
+                    "PRIMARY KEY (user_id, role_id)",
+                    "Таблица связи многие-ко-многим"
+                  ]
+                ]
+              },
+              "details": "В PostgreSQL PRIMARY KEY эквивалентен UNIQUE плюс NOT NULL и автоматически создаёт уникальный B-tree индекс. Для автоинкремента в PostgreSQL 10+ рекомендуются identity-столбцы вместо serial. SQLite исторически допускает NULL в первичном ключе, если он не INTEGER PRIMARY KEY, поэтому тестировать ограничения нужно на целевой СУБД. Хороший ключ не меняется со временем: email или телефон плохо подходят на эту роль.",
+              "common_mistake": "Делать первичным ключом изменяемое бизнес-поле, например email. При его смене придётся обновлять все ссылки из других таблиц.",
+              "interview": {
+                "sample_answer": "Первичный ключ однозначно идентифицирует строку: значения уникальны и не NULL. Он бывает простым или составным, и в таблице он один. В PostgreSQL под ключ автоматически создаётся уникальный индекс. Обычно я беру суррогатный bigint identity или UUID, потому что бизнес-поля вроде email могут меняться. На первичный ключ ссылаются внешние ключи других таблиц.",
+                "follow_up": "Когда использовать составной первичный ключ?",
+                "follow_up_answer": "В таблице связи многие-ко-многим, например user_roles с ключом (user_id, role_id). Он заодно запрещает дублирование одной и той же связи."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/ddl-constraints.html"
+              ]
+            },
+            {
+              "id": "concept-226",
+              "source_question_ids": [
+                226
+              ],
+              "title": "Внешний ключ и ссылочная целостность",
+              "explanation": "Внешний ключ (FOREIGN KEY) требует, чтобы значение в столбце существовало в связанной таблице. Например, orders.user_id должен ссылаться на реального пользователя. СУБД отклонит заказ с несуществующим user_id. Так связи между таблицами защищены на уровне базы, а не только кодом приложения.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('PRAGMA foreign_keys = ON')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY)')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id))')\ndb.execute('INSERT INTO users VALUES (1)')\ndb.execute('INSERT INTO orders (user_id) VALUES (1)')\ntry:\n    db.execute('INSERT INTO orders (user_id) VALUES (99)')\nexcept sqlite3.IntegrityError as exc:\n    print(exc)\nprint(db.execute('SELECT COUNT(*) FROM orders').fetchone()[0])",
+                "output": "FOREIGN KEY constraint failed\n1",
+                "walkthrough": "Заказ для пользователя 1 сохраняется. Заказ для несуществующего пользователя 99 отклоняется. В SQLite проверку внешних ключей нужно включать PRAGMA, а в PostgreSQL она работает всегда."
+              },
+              "table": {
+                "columns": [
+                  "Действие ON DELETE",
+                  "Что происходит с заказами при удалении пользователя"
+                ],
+                "rows": [
+                  [
+                    "NO ACTION / RESTRICT",
+                    "Удаление пользователя запрещено, пока есть заказы"
+                  ],
+                  [
+                    "CASCADE",
+                    "Заказы удаляются вместе с пользователем"
+                  ],
+                  [
+                    "SET NULL",
+                    "user_id в заказах становится NULL"
+                  ]
+                ]
+              },
+              "details": "Ссылаться можно только на столбцы с PRIMARY KEY или UNIQUE. Если в ссылающемся столбце NULL, по умолчанию (MATCH SIMPLE) проверка не выполняется, поэтому для обязательной связи добавляют NOT NULL. PostgreSQL автоматически индексирует ссылаемый ключ, но не ссылающийся столбец: индекс на orders.user_id нужно создать самому, иначе JOIN и удаление пользователя будут медленными. Поведение при удалении задают ON DELETE и ON UPDATE.",
+              "common_mistake": "Не создать индекс на столбце внешнего ключа. Удаление родительской строки тогда требует полного просмотра дочерней таблицы.",
+              "interview": {
+                "sample_answer": "Внешний ключ — ограничение, которое требует, чтобы значение столбца существовало в первичном или уникальном ключе другой таблицы. Он обеспечивает ссылочную целостность: нельзя создать заказ для несуществующего пользователя. Через ON DELETE задаю поведение: запрет, каскадное удаление или SET NULL. В PostgreSQL индекс на ссылающийся столбец не создаётся автоматически, поэтому добавляю его сам.",
+                "follow_up": "Можно ли вставить NULL в столбец внешнего ключа?",
+                "follow_up_answer": "Да, если столбец не объявлен NOT NULL: при MATCH SIMPLE строка с NULL не проверяется. Для обязательной связи нужен NOT NULL."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/ddl-constraints.html",
+                "https://www.postgresql.org/docs/current/tutorial-fk.html"
+              ]
+            },
+            {
+              "id": "concept-227",
+              "source_question_ids": [
+                227
+              ],
+              "title": "Ограничения NOT NULL и UNIQUE",
+              "explanation": "NOT NULL запрещает сохранять строку без значения в столбце. UNIQUE запрещает два одинаковых значения в столбце или наборе столбцов. Оба ограничения проверяет сама база, поэтому они работают даже при гонке двух параллельных запросов. Проверка только в коде приложения такой гарантии не даёт.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE)')\ndb.execute('INSERT INTO users (email) VALUES (?)', ('a@x.io',))\nfor email in [None, 'a@x.io']:\n    try:\n        db.execute('INSERT INTO users (email) VALUES (?)', (email,))\n    except sqlite3.IntegrityError as exc:\n        print(exc)",
+                "output": "NOT NULL constraint failed: users.email\nUNIQUE constraint failed: users.email",
+                "walkthrough": "Первый email сохраняется. Вставка None нарушает NOT NULL. Повторный email нарушает UNIQUE. Обе ошибки возникают в базе, а не в коде приложения."
+              },
+              "table": {
+                "columns": [
+                  "Ограничение",
+                  "Запрещает",
+                  "Создаёт индекс"
+                ],
+                "rows": [
+                  [
+                    "NOT NULL",
+                    "Отсутствие значения",
+                    "Нет"
+                  ],
+                  [
+                    "UNIQUE",
+                    "Повтор значения",
+                    "Да, уникальный"
+                  ],
+                  [
+                    "PRIMARY KEY",
+                    "NULL и повтор",
+                    "Да, уникальный"
+                  ]
+                ]
+              },
+              "details": "UNIQUE по умолчанию считает NULL различными, поэтому несколько строк с NULL допустимы. В PostgreSQL 15+ это меняется опцией NULLS NOT DISTINCT. UNIQUE создаёт уникальный индекс, который ускоряет поиск по столбцу. Проверка «сначала SELECT, потом INSERT» в коде уязвима к гонке: два запроса одновременно не найдут email и оба вставят его. Надёжно ловить ошибку уникальности или использовать INSERT ... ON CONFLICT.",
+              "common_mistake": "Проверять уникальность только запросом SELECT перед INSERT. Под нагрузкой параллельные запросы создадут дубликаты.",
+              "interview": {
+                "sample_answer": "NOT NULL гарантирует, что у обязательного поля всегда есть значение. UNIQUE гарантирует отсутствие повторов, например одного email у двух пользователей. Ограничения проверяет база, поэтому они надёжны даже при конкурентных запросах, в отличие от проверки в коде. UNIQUE ещё создаёт индекс. Нюанс: по умолчанию несколько NULL в уникальном столбце допустимы, потому что NULL не равен NULL.",
+                "follow_up": "Как вставить пользователя, если такой email уже может существовать?",
+                "follow_up_answer": "В PostgreSQL использовать INSERT ... ON CONFLICT (email) DO NOTHING или DO UPDATE. Это атомарно и не требует предварительного SELECT."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/ddl-constraints.html",
+                "https://www.postgresql.org/docs/current/sql-insert.html"
+              ]
+            },
+            {
+              "id": "concept-256",
+              "source_question_ids": [
+                256,
+                257
+              ],
+              "title": "NULL и трёхзначная логика",
+              "explanation": "NULL означает, что значение отсутствует или неизвестно. Это не ноль и не пустая строка. Сравнение с NULL через = даёт не TRUE и не FALSE, а UNKNOWN (в результате это NULL). WHERE оставляет только строки, где условие TRUE, поэтому `phone = NULL` не найдёт ничего. Для проверки используют IS NULL и IS NOT NULL.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\nprint(db.execute('SELECT NULL = NULL, NULL IS NULL').fetchone())\ndb.execute('CREATE TABLE users (id INTEGER, phone TEXT)')\ndb.executemany('INSERT INTO users VALUES (?, ?)', [(1, None), (2, '555')])\nprint(db.execute('SELECT id FROM users WHERE phone = NULL').fetchall())\nprint(db.execute('SELECT id FROM users WHERE phone IS NULL').fetchall())",
+                "output": "(None, 1)\n[]\n[(1,)]",
+                "walkthrough": "NULL = NULL возвращает NULL, драйвер превращает его в None. IS NULL возвращает истину: SQLite показывает её как 1, PostgreSQL как true. Условие phone = NULL не выбирает ни одной строки, а IS NULL находит пользователя 1."
+              },
+              "table": {
+                "columns": [
+                  "Выражение",
+                  "Результат"
+                ],
+                "rows": [
+                  [
+                    "NULL = NULL",
+                    "NULL (UNKNOWN)"
+                  ],
+                  [
+                    "NULL IS NULL",
+                    "TRUE"
+                  ],
+                  [
+                    "1 <> NULL",
+                    "NULL (UNKNOWN)"
+                  ],
+                  [
+                    "NULL AND FALSE",
+                    "FALSE"
+                  ],
+                  [
+                    "NULL OR TRUE",
+                    "TRUE"
+                  ],
+                  [
+                    "NULL IS NOT DISTINCT FROM NULL",
+                    "TRUE"
+                  ]
+                ]
+              },
+              "details": "SQL использует трёхзначную логику: TRUE, FALSE и UNKNOWN. Логика проста: если значение неизвестно, неизвестно и то, равно ли оно другому неизвестному. Ловушки: `x NOT IN (подзапрос)` возвращает пустой результат, если подзапрос содержит NULL; агрегаты вроде SUM и AVG пропускают NULL; COUNT(col) не считает NULL. Для сравнения с учётом NULL есть IS DISTINCT FROM, а для подстановки значения — COALESCE.",
+              "common_mistake": "Писать `WHERE deleted_at = NULL` или `!= NULL`. Условие всегда UNKNOWN, и запрос молча возвращает пустой результат.",
+              "interview": {
+                "sample_answer": "NULL — маркер отсутствующего или неизвестного значения. SQL работает в трёхзначной логике, поэтому сравнение с NULL через = даёт UNKNOWN, а не TRUE. Даже NULL = NULL неизвестно, ведь два неизвестных значения могут различаться. WHERE пропускает только TRUE, поэтому = NULL ничего не находит. Для проверки использую IS NULL и IS NOT NULL, а для сравнения с учётом NULL — IS DISTINCT FROM.",
+                "follow_up": "Почему NOT IN с подзапросом может вернуть пустой результат?",
+                "follow_up_answer": "Если в подзапросе есть NULL, условие x <> NULL неизвестно для каждой строки, и всё NOT IN становится UNKNOWN. Надёжнее NOT EXISTS."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-comparison.html",
+                "https://www.postgresql.org/docs/current/functions-logical.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-09-statements",
+          "version": 1,
+          "title": "Изменение данных и выборка строк",
+          "overview": "Backend постоянно создаёт, читает, меняет и удаляет записи, отдаёт списки страницами и убирает дубли. Нужно знать, что делает каждая команда, чем опасны массовые операции и как устроена пагинация.",
+          "practice": "Напиши запросы для ленты постов: вторая страница по 20 постов, новые сверху. Объясни, почему нужен уникальный столбец в ORDER BY и чем плох большой OFFSET.",
+          "concepts": [
+            {
+              "id": "concept-228",
+              "source_question_ids": [
+                228
+              ],
+              "title": "DELETE, TRUNCATE и DROP",
+              "explanation": "DELETE удаляет строки, подходящие под WHERE, а без WHERE — все строки, но по одной. TRUNCATE быстро очищает всю таблицу целиком, не перебирая строки. DROP TABLE удаляет саму таблицу вместе со структурой, индексами и ограничениями. После DROP таблицы больше нет, а после DELETE и TRUNCATE остаётся пустая таблица.",
+              "example": {
+                "language": "sql",
+                "code": "DELETE FROM sessions WHERE expires_at < now();\nTRUNCATE TABLE import_buffer;\nDROP TABLE legacy_tokens;",
+                "output": "DELETE 42\nTRUNCATE TABLE\nDROP TABLE",
+                "walkthrough": "psql печатает теги команд. DELETE сообщает число удалённых строк: здесь 42 просроченные сессии. TRUNCATE очищает буфер импорта целиком. DROP удаляет устаревшую таблицу из схемы."
+              },
+              "table": {
+                "columns": [
+                  "Команда",
+                  "Что удаляет",
+                  "WHERE",
+                  "Триггеры ON DELETE"
+                ],
+                "rows": [
+                  [
+                    "DELETE",
+                    "Выбранные строки",
+                    "Да",
+                    "Срабатывают"
+                  ],
+                  [
+                    "TRUNCATE",
+                    "Все строки таблицы",
+                    "Нет",
+                    "Не срабатывают"
+                  ],
+                  [
+                    "DROP TABLE",
+                    "Таблицу и структуру",
+                    "Нет",
+                    "Не срабатывают"
+                  ]
+                ]
+              },
+              "details": "В PostgreSQL все три команды транзакционны и откатываются ROLLBACK, в отличие от некоторых других СУБД. DELETE оставляет мёртвые версии строк (MVCC), место освобождает VACUUM. TRUNCATE берёт блокировку ACCESS EXCLUSIVE, не вызывает триггеры ON DELETE, умеет RESTART IDENTITY и отказывается работать, если на таблицу ссылаются внешние ключи, без CASCADE. DROP тоже требует CASCADE при зависимых объектах. В production массовое удаление обычно делают DELETE порциями, чтобы не держать долгие блокировки.",
+              "common_mistake": "Запустить DELETE без WHERE в production, думая, что удаляется одна запись. Сначала проверяют условие через SELECT и выполняют удаление в транзакции.",
+              "interview": {
+                "sample_answer": "DELETE удаляет строки по условию, срабатывают триггеры и проверяются внешние ключи, но на больших объёмах он медленный и оставляет мёртвые строки для VACUUM. TRUNCATE мгновенно очищает всю таблицу, без WHERE и без построчных триггеров, но берёт эксклюзивную блокировку. DROP удаляет саму таблицу со структурой. В PostgreSQL все три можно откатить в транзакции.",
+                "follow_up": "Почему TRUNCATE может завершиться ошибкой на таблице users?",
+                "follow_up_answer": "Если на users ссылаются внешние ключи других таблиц. Нужно очищать связанные таблицы вместе или использовать TRUNCATE ... CASCADE, понимая последствия."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-delete.html",
+                "https://www.postgresql.org/docs/current/sql-truncate.html",
+                "https://www.postgresql.org/docs/current/sql-droptable.html"
+              ]
+            },
+            {
+              "id": "concept-229",
+              "source_question_ids": [
+                229
+              ],
+              "title": "SELECT, INSERT, UPDATE и DELETE",
+              "explanation": "Эти четыре команды покрывают операции CRUD. SELECT читает строки, INSERT добавляет новые, UPDATE меняет значения в существующих, DELETE удаляет строки. UPDATE и DELETE затрагивают все строки, подходящие под WHERE. Без WHERE они применяются ко всей таблице.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, done INTEGER)')\ndb.executemany('INSERT INTO tasks (title, done) VALUES (?, ?)', [('a', 0), ('b', 0), ('c', 1)])\nprint(db.execute('UPDATE tasks SET done = 1 WHERE id = ?', (2,)).rowcount)\nprint(db.execute('DELETE FROM tasks WHERE done = 1').rowcount)\nprint(db.execute('SELECT id, title FROM tasks').fetchall())",
+                "output": "1\n2\n[(1, 'a')]",
+                "walkthrough": "INSERT добавляет три задачи. UPDATE отмечает выполненной одну задачу, rowcount равен 1. DELETE удаляет обе выполненные задачи. SELECT показывает оставшуюся."
+              },
+              "table": {
+                "columns": [
+                  "Операция CRUD",
+                  "SQL",
+                  "HTTP-аналог в REST"
+                ],
+                "rows": [
+                  [
+                    "Create",
+                    "INSERT",
+                    "POST"
+                  ],
+                  [
+                    "Read",
+                    "SELECT",
+                    "GET"
+                  ],
+                  [
+                    "Update",
+                    "UPDATE",
+                    "PUT / PATCH"
+                  ],
+                  [
+                    "Delete",
+                    "DELETE",
+                    "DELETE"
+                  ]
+                ]
+              },
+              "details": "В PostgreSQL INSERT, UPDATE и DELETE поддерживают RETURNING: можно сразу получить созданный id или изменённые строки без второго запроса. INSERT ... ON CONFLICT реализует upsert. Число затронутых строк помогает отличить «запись обновлена» от «запись не найдена» и вернуть 404. UPDATE в PostgreSQL создаёт новую версию строки, поэтому частые обновления широких строк дают нагрузку на VACUUM.",
+              "common_mistake": "Делать SELECT после INSERT, чтобы узнать id новой строки. В PostgreSQL достаточно INSERT ... RETURNING id.",
+              "interview": {
+                "sample_answer": "Это команды DML для операций CRUD. SELECT читает данные, INSERT создаёт строки, UPDATE меняет существующие, DELETE удаляет. UPDATE и DELETE работают со всеми строками под WHERE, поэтому условие критично. В PostgreSQL я использую RETURNING, чтобы сразу получить id или изменённые поля, и проверяю число затронутых строк, чтобы вернуть 404, если записи не было.",
+                "follow_up": "Как атомарно вставить или обновить запись?",
+                "follow_up_answer": "INSERT ... ON CONFLICT (ключ) DO UPDATE SET ... в PostgreSQL. Конфликт определяется по уникальному ограничению или индексу."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/dml.html",
+                "https://www.postgresql.org/docs/current/dml-returning.html"
+              ]
+            },
+            {
+              "id": "concept-232",
+              "source_question_ids": [
+                232
+              ],
+              "title": "ORDER BY, LIMIT и OFFSET",
+              "explanation": "ORDER BY задаёт порядок строк результата. LIMIT ограничивает число возвращаемых строк, OFFSET пропускает указанное число строк с начала. Вместе они дают простую постраничную выдачу. Без ORDER BY порядок не определён, и страницы могут повторять или терять строки.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE posts (id INTEGER PRIMARY KEY, score INTEGER)')\ndb.executemany('INSERT INTO posts VALUES (?, ?)', [(1, 10), (2, 30), (3, 20), (4, 30), (5, 5)])\nfor page in range(2):\n    rows = db.execute(\n        'SELECT id FROM posts ORDER BY score DESC, id LIMIT 2 OFFSET ?', (page * 2,)\n    ).fetchall()\n    print(page, [r[0] for r in rows])",
+                "output": "0 [2, 4]\n1 [3, 1]",
+                "walkthrough": "Строки сортируются по score по убыванию. У постов 2 и 4 одинаковый score, поэтому второй ключ id делает порядок однозначным. Первая страница берёт две строки, вторая пропускает их через OFFSET 2."
+              },
+              "details": "ORDER BY по неуникальному столбцу не гарантирует стабильный порядок одинаковых значений, поэтому добавляют уникальный ключ. OFFSET не бесплатен: СУБД всё равно строит и пропускает первые строки, и стоимость растёт с номером страницы. Для глубокой пагинации используют keyset: `WHERE (score, id) < (:score, :id) ORDER BY score DESC, id DESC LIMIT 20`. В PostgreSQL по возрастанию NULL идут последними, это меняется через NULLS FIRST. Стандартный синтаксис — FETCH FIRST n ROWS ONLY.",
+              "common_mistake": "Использовать LIMIT без ORDER BY и ожидать стабильных страниц. Порядок может меняться между запросами.",
+              "interview": {
+                "sample_answer": "ORDER BY сортирует результат, LIMIT ограничивает число строк, OFFSET пропускает строки с начала. Так делают простую пагинацию. Важно сортировать однозначно, добавляя уникальный столбец вроде id, иначе страницы будут перекрываться. Для больших таблиц OFFSET медленный, потому что пропускаемые строки всё равно читаются, поэтому я перехожу на keyset-пагинацию по последнему значению сортировки.",
+                "follow_up": "Какой индекс нужен для запроса ORDER BY created_at DESC, id DESC LIMIT 20?",
+                "follow_up_answer": "Составной B-tree индекс по (created_at, id). PostgreSQL может читать его в обратном направлении и остановиться после 20 строк."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-order.html",
+                "https://www.postgresql.org/docs/current/queries-limit.html"
+              ]
+            },
+            {
+              "id": "concept-255",
+              "source_question_ids": [
+                255
+              ],
+              "title": "DISTINCT",
+              "explanation": "DISTINCT убирает из результата повторяющиеся строки. Повтором считается совпадение всех выбранных столбцов, а не одного первого. Данные в таблице при этом не меняются. Для сравнения в DISTINCT значения NULL считаются одинаковыми.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE staff (city TEXT, role TEXT)')\nrows = [('Kyiv', 'dev'), ('Kyiv', 'dev'), ('Kyiv', 'qa'), ('Lviv', 'dev'), (None, 'dev'), (None, 'dev')]\ndb.executemany('INSERT INTO staff VALUES (?, ?)', rows)\nprint(len(db.execute('SELECT DISTINCT city FROM staff').fetchall()))\nprint(len(db.execute('SELECT DISTINCT city, role FROM staff').fetchall()))\nprint(db.execute('SELECT COUNT(DISTINCT city) FROM staff').fetchone()[0])",
+                "output": "3\n4\n2",
+                "walkthrough": "По одному city получается три различных значения: Kyiv, Lviv и NULL. По паре (city, role) различных строк четыре. COUNT(DISTINCT city) возвращает 2, потому что агрегат пропускает NULL."
+              },
+              "details": "Для DISTINCT СУБД сортирует или хеширует результат, это стоит O(n log n) или дополнительной памяти. Частая причина появления DISTINCT — JOIN, который размножил строки; лучше исправить соединение или использовать EXISTS. В PostgreSQL есть расширение DISTINCT ON (выражение): оно оставляет первую строку каждой группы согласно ORDER BY, например последний заказ каждого пользователя.",
+              "common_mistake": "Лечить дубликаты после JOIN через DISTINCT, не разобравшись в причине. Запрос становится медленнее, а ошибка в условии соединения остаётся.",
+              "interview": {
+                "sample_answer": "DISTINCT удаляет из результата строки-дубликаты по всем выбранным столбцам, таблица не меняется. NULL при этом считаются равными. Это недешёвая операция: нужна сортировка или хеширование. Если DISTINCT понадобился после JOIN, я сначала проверяю, не размножил ли JOIN строки, и часто заменяю его на EXISTS. В PostgreSQL ещё есть DISTINCT ON для выбора одной строки на группу.",
+                "follow_up": "Как в PostgreSQL получить последний заказ каждого пользователя?",
+                "follow_up_answer": "SELECT DISTINCT ON (user_id) * FROM orders ORDER BY user_id, created_at DESC. Переносимая альтернатива — ROW_NUMBER() в подзапросе."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-select-lists.html",
+                "https://www.postgresql.org/docs/current/sql-select.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-09-aggregation",
+          "version": 1,
+          "title": "Группировка и агрегатные функции",
+          "overview": "Отчёты, счётчики и статистика в backend строятся на GROUP BY и агрегатах. Важно понимать, на каком этапе фильтровать строки, как агрегаты обращаются с NULL и почему COUNT(*) и COUNT(column) дают разные числа.",
+          "practice": "Посчитай выручку по каждому пользователю только по оплаченным заказам и оставь пользователей с суммой больше 1000. Объясни, какое условие идёт в WHERE, а какое в HAVING.",
+          "concepts": [
+            {
+              "id": "concept-230",
+              "source_question_ids": [
+                230,
+                254
+              ],
+              "title": "WHERE и HAVING: фильтр строк и фильтр групп",
+              "explanation": "WHERE фильтрует исходные строки до группировки. HAVING фильтрует уже готовые группы после вычисления агрегатов. Поэтому в WHERE нельзя написать SUM(total) > 100: суммы ещё не посчитаны. А в HAVING можно ссылаться только на столбцы группировки и агрегаты.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE orders (user_id INTEGER, total INTEGER, status TEXT)')\nrows = [(1, 100, 'paid'), (1, 300, 'paid'), (2, 50, 'paid'), (2, 500, 'cancelled'), (3, 200, 'paid')]\ndb.executemany('INSERT INTO orders VALUES (?, ?, ?)', rows)\nquery = 'SELECT user_id, SUM(total) FROM orders {} GROUP BY user_id HAVING SUM(total) > 100 ORDER BY user_id'\nprint(db.execute(query.format('WHERE status = ?'), ('paid',)).fetchall())\nprint(db.execute(query.format('')).fetchall())",
+                "output": "[(1, 400), (3, 200)]\n[(1, 400), (2, 550), (3, 200)]",
+                "walkthrough": "С WHERE отменённый заказ отбрасывается до группировки, и у пользователя 2 остаётся сумма 50, которую отсекает HAVING. Без WHERE отменённые 500 попадают в сумму, и пользователь 2 проходит фильтр с 550. format здесь подставляет только фиксированный фрагмент SQL, а значение статуса передаётся параметром."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "WHERE",
+                  "HAVING"
+                ],
+                "rows": [
+                  [
+                    "Когда применяется",
+                    "До GROUP BY",
+                    "После GROUP BY и агрегатов"
+                  ],
+                  [
+                    "Что фильтрует",
+                    "Строки",
+                    "Группы"
+                  ],
+                  [
+                    "Агрегаты в условии",
+                    "Нельзя",
+                    "Можно"
+                  ],
+                  [
+                    "Без GROUP BY",
+                    "Обычный фильтр",
+                    "Вся выборка — одна группа"
+                  ]
+                ]
+              },
+              "details": "Условие на обычный столбец выгодно ставить в WHERE: оно уменьшает число строк до дорогой группировки и может использовать индекс. Условие на столбец группировки PostgreSQL может написать и в HAVING, результат совпадёт, но WHERE понятнее. Условие на столбец, которого нет в GROUP BY, в HAVING недопустимо: PostgreSQL выдаст ошибку. Кроме HAVING, группы можно отфильтровать внешним запросом над подзапросом с GROUP BY.",
+              "common_mistake": "Писать агрегат в WHERE: `WHERE COUNT(*) > 5`. PostgreSQL ответит ошибкой aggregate functions are not allowed in WHERE.",
+              "interview": {
+                "sample_answer": "WHERE фильтрует отдельные строки до группировки, HAVING — группы после вычисления агрегатов. Поэтому агрегаты допустимы только в HAVING. Пример: выручку по пользователям считаю с WHERE status = 'paid', чтобы отменённые заказы не попали в сумму, а HAVING SUM(total) > 1000 оставляет крупных клиентов. Всё, что можно отфильтровать до группировки, я ставлю в WHERE: так меньше работы и можно использовать индекс.",
+                "follow_up": "Можно ли использовать HAVING без GROUP BY?",
+                "follow_up_answer": "Да. Тогда вся выборка считается одной группой, и запрос вернёт одну строку или ни одной, например HAVING COUNT(*) > 0."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-agg.html",
+                "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+              ]
+            },
+            {
+              "id": "concept-231",
+              "source_question_ids": [
+                231
+              ],
+              "title": "GROUP BY",
+              "explanation": "GROUP BY объединяет строки с одинаковыми значениями указанных столбцов в группы. Для каждой группы агрегатные функции считают одно значение: количество, сумму, среднее. Результат содержит одну строку на группу. Так строят отчёты вроде «число заказов по статусам».",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE orders (user_id INTEGER, total INTEGER, status TEXT)')\nrows = [(1, 100, 'paid'), (1, 300, 'paid'), (2, 50, 'paid'), (2, 500, 'cancelled'), (3, 200, 'paid')]\ndb.executemany('INSERT INTO orders VALUES (?, ?, ?)', rows)\nquery = 'SELECT status, COUNT(*), SUM(total) FROM orders GROUP BY status ORDER BY status'\nprint(db.execute(query).fetchall())",
+                "output": "[('cancelled', 1, 500), ('paid', 4, 650)]",
+                "walkthrough": "Пять строк собираются в две группы по статусу. Для каждой группы COUNT(*) считает строки, а SUM(total) складывает суммы. ORDER BY задаёт порядок групп, потому что сама группировка его не гарантирует."
+              },
+              "details": "В SELECT с GROUP BY можно выводить только столбцы группировки, агрегаты и выражения от них. PostgreSQL дополнительно разрешает столбцы, функционально зависимые от первичного ключа в GROUP BY. SQLite и старый MySQL допускают «голые» столбцы и берут значение из произвольной строки, а PostgreSQL выдаст ошибку must appear in the GROUP BY clause. Группировка выполняется сортировкой или хешированием; индекс по столбцу группировки может помочь. GROUPING SETS, ROLLUP и CUBE строят несколько уровней итогов одним запросом.",
+              "common_mistake": "Добавить в SELECT столбец, которого нет в GROUP BY и который не агрегирован. В PostgreSQL это ошибка, а в SQLite запрос молча вернёт случайное значение из группы.",
+              "interview": {
+                "sample_answer": "GROUP BY собирает строки с одинаковыми значениями ключа в группы, а агрегатные функции считают по каждой группе одно значение. Например, число и сумму заказов по статусу. В SELECT при этом допустимы только ключи группировки и агрегаты. Фильтр строк ставлю в WHERE до группировки, фильтр групп — в HAVING, а порядок результата задаю ORDER BY.",
+                "follow_up": "Почему PostgreSQL разрешает SELECT users.name ... GROUP BY users.id?",
+                "follow_up_answer": "id — первичный ключ users, поэтому name функционально зависит от него и однозначен в группе. PostgreSQL распознаёт такую зависимость."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+                "https://www.postgresql.org/docs/current/tutorial-agg.html"
+              ]
+            },
+            {
+              "id": "concept-233",
+              "source_question_ids": [
+                233
+              ],
+              "title": "COUNT(*) и COUNT(column)",
+              "explanation": "COUNT(*) считает все строки группы, включая строки с NULL. COUNT(column) считает только строки, где значение столбца не NULL. COUNT(DISTINCT column) считает различные значения, тоже без NULL. Выбор зависит от вопроса: «сколько записей» или «сколько записей с заполненным полем».",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER, phone TEXT)')\ndb.executemany('INSERT INTO users VALUES (?, ?)', [(1, '555'), (2, None), (3, '777'), (4, '555')])\nquery = 'SELECT COUNT(*), COUNT(phone), COUNT(DISTINCT phone) FROM users'\nprint(db.execute(query).fetchone())",
+                "output": "(4, 3, 2)",
+                "walkthrough": "Всего четыре строки. Телефон заполнен у трёх пользователей. Различных телефонов два: 555 и 777."
+              },
+              "details": "В PostgreSQL COUNT(*) не читает значения столбцов и не медленнее COUNT(column); COUNT(1) работает так же, как COUNT(*). Ловушка с LEFT JOIN: у пользователя без заказов COUNT(*) вернёт 1, потому что строка с NULL справа есть, а COUNT(orders.id) вернёт 0. Точный COUNT(*) по большой таблице в PostgreSQL требует просмотра строк из-за MVCC, поэтому для примерных счётчиков иногда используют статистику планировщика.",
+              "common_mistake": "Считать заказы пользователя через LEFT JOIN и COUNT(*). Пользователи без заказов получат 1 вместо 0.",
+              "interview": {
+                "sample_answer": "COUNT(*) считает строки целиком, независимо от NULL. COUNT(column) считает только строки с не-NULL значением в столбце, а COUNT(DISTINCT column) — различные не-NULL значения. Разница важна с LEFT JOIN: чтобы посчитать заказы пользователей, включая тех, у кого их нет, нужен COUNT(orders.id), иначе получим 1 вместо 0. По производительности COUNT(*) в PostgreSQL не хуже.",
+                "follow_up": "Чем COUNT(1) отличается от COUNT(*)?",
+                "follow_up_answer": "Результатом ничем: 1 никогда не NULL, поэтому считаются все строки. COUNT(*) — стандартная и более ясная запись."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-aggregate.html"
+              ]
+            },
+            {
+              "id": "concept-234",
+              "source_question_ids": [
+                234
+              ],
+              "title": "SUM, AVG, MIN и MAX",
+              "explanation": "Агрегатные функции сворачивают значения группы в одно. SUM складывает, AVG считает среднее, MIN и MAX находят наименьшее и наибольшее. Все они пропускают NULL. Если подходящих строк нет, они возвращают NULL, а не 0.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE scores (value INTEGER)')\ndb.executemany('INSERT INTO scores VALUES (?)', [(10,), (20,), (None,), (30,)])\nprint(db.execute('SELECT SUM(value), AVG(value), MIN(value), MAX(value) FROM scores').fetchone())\nprint(db.execute('SELECT SUM(value) FROM scores WHERE value > 100').fetchone())\nprint(db.execute('SELECT COALESCE(SUM(value), 0) FROM scores WHERE value > 100').fetchone())",
+                "output": "(60, 20.0, 10, 30)\n(None,)\n(0,)",
+                "walkthrough": "NULL пропускается, поэтому AVG равен 60 / 3 = 20, а не 60 / 4. Без подходящих строк SUM возвращает NULL. COALESCE заменяет его на 0. В PostgreSQL AVG от integer вернёт numeric, например 20.0000000000000000."
+              },
+              "table": {
+                "columns": [
+                  "Функция",
+                  "Типы",
+                  "Без строк"
+                ],
+                "rows": [
+                  [
+                    "SUM",
+                    "Числа, interval",
+                    "NULL"
+                  ],
+                  [
+                    "AVG",
+                    "Числа, interval",
+                    "NULL"
+                  ],
+                  [
+                    "MIN / MAX",
+                    "Любые сравнимые: числа, строки, даты",
+                    "NULL"
+                  ],
+                  [
+                    "COUNT",
+                    "Любые",
+                    "0"
+                  ]
+                ]
+              },
+              "details": "MIN и MAX работают не только с числами, но и со строками и датами: MAX(created_at) даёт время последнего события. В PostgreSQL SUM от integer возвращает bigint, а от bigint — numeric, поэтому переполнения обычно нет. Для денег используют numeric, а не float, иначе суммы накапливают ошибку округления. MIN и MAX по индексированному столбцу PostgreSQL может получить из индекса без полного просмотра.",
+              "common_mistake": "Ожидать 0 от SUM по пустой выборке. Без COALESCE API вернёт null, и клиент может упасть.",
+              "interview": {
+                "sample_answer": "Это агрегатные функции: SUM считает сумму, AVG — среднее, MIN и MAX — крайние значения группы. Все они пропускают NULL, поэтому AVG делит на число непустых значений. Если строк нет, результат NULL, и я оборачиваю его в COALESCE, когда нужен 0. MIN и MAX работают и с датами и строками. Для денег использую numeric, чтобы не терять точность.",
+                "follow_up": "Как посчитать среднее, считая NULL нулём?",
+                "follow_up_answer": "AVG(COALESCE(value, 0)). Тогда в знаменатель попадут все строки."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-aggregate.html",
+                "https://www.postgresql.org/docs/current/functions-conditional.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-09-joins",
+          "version": 1,
+          "title": "Виды JOIN",
+          "overview": "Данные в реляционной базе разнесены по таблицам, и почти каждый эндпоинт собирает их обратно через JOIN. Нужно точно знать, какие строки вернёт каждый вид соединения и где появятся NULL.",
+          "practice": "Есть users и orders. Напиши запросы: пользователи с заказами, все пользователи с числом заказов, все пары «размер × цвет». Для каждого укажи вид JOIN и почему.",
+          "concepts": [
+            {
+              "id": "concept-235",
+              "source_question_ids": [
+                235,
+                245
+              ],
+              "title": "Что такое JOIN и соединение нескольких таблиц",
+              "explanation": "JOIN соединяет строки двух таблиц в одну строку результата, если выполняется условие ON. Обычно условие сравнивает внешний ключ с первичным: orders.user_id = users.id. Соединять можно сколько угодно таблиц: каждый следующий JOIN присоединяет таблицу к уже полученному результату. Так собирают пользователя, его заказы и позиции заказов одним запросом.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER)')\ndb.execute('CREATE TABLE order_items (order_id INTEGER, sku TEXT)')\ndb.executemany('INSERT INTO users VALUES (?, ?)', [(1, 'Ann'), (2, 'Bob')])\ndb.executemany('INSERT INTO orders VALUES (?, ?)', [(10, 1), (11, 2)])\ndb.executemany('INSERT INTO order_items VALUES (?, ?)', [(10, 'book'), (10, 'pen'), (11, 'cup')])\nquery = '''\nSELECT u.name, o.id, i.sku\nFROM users AS u\nJOIN orders AS o ON o.user_id = u.id\nJOIN order_items AS i ON i.order_id = o.id\nORDER BY o.id, i.sku\n'''\nfor row in db.execute(query):\n    print(row)",
+                "output": "('Ann', 10, 'book')\n('Ann', 10, 'pen')\n('Bob', 11, 'cup')",
+                "walkthrough": "Первый JOIN связывает пользователя с заказом, второй — заказ с позициями. У заказа 10 две позиции, поэтому Ann встречается дважды. Алиасы u, o, i делают запрос короче и снимают неоднозначность имён столбцов."
+              },
+              "details": "JOIN без уточнения означает INNER JOIN. Логически соединения выполняются слева направо, но для INNER JOIN оптимизатор PostgreSQL сам выбирает порядок и алгоритм: nested loop, hash join или merge join. При большом числе таблиц (больше join_collapse_limit, по умолчанию 8) перебор порядков ограничивается. Для внешних JOIN порядок влияет на результат. Связанные столбцы стоит индексировать, иначе каждый JOIN может требовать полного просмотра.",
+              "common_mistake": "Собирать связанные данные в цикле: сначала список заказов, затем отдельный запрос на каждого пользователя. Это проблема N+1 запросов, а один JOIN решает её.",
+              "interview": {
+                "sample_answer": "JOIN объединяет строки нескольких таблиц по условию в одну выборку, обычно по внешнему и первичному ключу. Таблиц может быть сколько угодно: каждый JOIN присоединяет следующую к промежуточному результату. Например, users, orders и order_items одним запросом. Для INNER JOIN порядок выбирает оптимизатор, а для LEFT и RIGHT порядок важен. Столбцы соединения индексирую.",
+                "follow_up": "Какие алгоритмы соединения использует PostgreSQL?",
+                "follow_up_answer": "Nested loop, hash join и merge join. Выбор зависит от размеров таблиц, индексов и статистики, его видно в EXPLAIN."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-join.html",
+                "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+              ]
+            },
+            {
+              "id": "concept-236",
+              "source_question_ids": [
+                236,
+                237
+              ],
+              "title": "INNER, LEFT и RIGHT JOIN",
+              "explanation": "INNER JOIN возвращает только пары строк, для которых выполнилось условие. LEFT JOIN возвращает все строки левой таблицы, а если пары нет, столбцы правой заполняются NULL. RIGHT JOIN делает то же для правой таблицы. A LEFT JOIN B даёт те же строки, что B RIGHT JOIN A, поэтому на практике почти всегда пишут LEFT.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER)')\ndb.executemany('INSERT INTO users VALUES (?, ?)', [(1, 'Ann'), (2, 'Bob'), (3, 'Eve')])\ndb.executemany('INSERT INTO orders VALUES (?, ?)', [(10, 1), (11, 1), (12, 2)])\ninner = 'SELECT u.name, o.id FROM users u JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id'\nleft = 'SELECT u.name, o.id FROM users u LEFT JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id'\nright = 'SELECT u.name, o.id FROM orders o RIGHT JOIN users u ON o.user_id = u.id ORDER BY u.id, o.id'\nprint(db.execute(inner).fetchall())\nprint(db.execute(left).fetchall())\nprint(db.execute(left).fetchall() == db.execute(right).fetchall())",
+                "output": "[('Ann', 10), ('Ann', 11), ('Bob', 12)]\n[('Ann', 10), ('Ann', 11), ('Bob', 12), ('Eve', None)]\nTrue",
+                "walkthrough": "У Eve нет заказов, поэтому INNER JOIN её не возвращает. LEFT JOIN сохраняет Eve и подставляет NULL вместо id заказа. RIGHT JOIN с переставленными таблицами даёт те же строки. RIGHT JOIN поддерживается в SQLite с версии 3.39."
+              },
+              "table": {
+                "columns": [
+                  "Вид",
+                  "Строки без пары слева",
+                  "Строки без пары справа"
+                ],
+                "rows": [
+                  [
+                    "INNER JOIN",
+                    "Отбрасываются",
+                    "Отбрасываются"
+                  ],
+                  [
+                    "LEFT JOIN",
+                    "Сохраняются, справа NULL",
+                    "Отбрасываются"
+                  ],
+                  [
+                    "RIGHT JOIN",
+                    "Отбрасываются",
+                    "Сохраняются, слева NULL"
+                  ],
+                  [
+                    "FULL JOIN",
+                    "Сохраняются",
+                    "Сохраняются"
+                  ]
+                ]
+              },
+              "details": "Ловушка LEFT JOIN: условие на правую таблицу в WHERE, например `WHERE o.status = 'paid'`, отбрасывает строки с NULL и превращает LEFT JOIN по сути в INNER. Если нужно сохранить всех пользователей, условие переносят в ON. Для INNER JOIN разницы между ON и WHERE в результате нет. RIGHT JOIN эквивалентен LEFT с переставленными таблицами с точностью до порядка столбцов.",
+              "common_mistake": "Написать LEFT JOIN, а затем фильтр по столбцу правой таблицы в WHERE. Строки без пары исчезают, как при INNER JOIN.",
+              "interview": {
+                "sample_answer": "INNER JOIN возвращает только строки, у которых нашлась пара по условию. LEFT JOIN возвращает все строки левой таблицы, а для строк без пары правые столбцы равны NULL. RIGHT JOIN — зеркальный вариант, он сохраняет правую таблицу, и его обычно переписывают как LEFT. Например, список всех пользователей с заказами, включая тех, у кого их нет, — это LEFT JOIN. Фильтр по правой таблице при этом ставлю в ON, а не в WHERE.",
+                "follow_up": "Чем отличается условие в ON от условия в WHERE для LEFT JOIN?",
+                "follow_up_answer": "Условие в ON влияет на поиск пары, и левая строка сохранится с NULL. Условие в WHERE применяется после соединения и отбросит строки с NULL."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-join.html",
+                "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+              ]
+            },
+            {
+              "id": "concept-238",
+              "source_question_ids": [
+                238,
+                239
+              ],
+              "title": "FULL OUTER JOIN и CROSS JOIN",
+              "explanation": "FULL OUTER JOIN возвращает совпавшие пары, а также строки обеих таблиц без пары, дополняя недостающие столбцы NULL. Он полезен для сверки двух наборов данных. CROSS JOIN не имеет условия и соединяет каждую строку первой таблицы с каждой строкой второй. Это декартово произведение: 3 размера и 2 цвета дают 6 строк.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE employees (name TEXT, dept_id INTEGER)')\ndb.execute('CREATE TABLE departments (id INTEGER, title TEXT)')\ndb.executemany('INSERT INTO employees VALUES (?, ?)', [('Ann', 1), ('Bob', None)])\ndb.executemany('INSERT INTO departments VALUES (?, ?)', [(1, 'IT'), (2, 'HR')])\nfull = 'SELECT e.name, d.title FROM employees e FULL OUTER JOIN departments d ON e.dept_id = d.id'\nfor row in sorted(db.execute(full).fetchall(), key=str):\n    print(row)\ndb.execute('CREATE TABLE sizes (s TEXT)')\ndb.execute('CREATE TABLE colors (c TEXT)')\ndb.executemany('INSERT INTO sizes VALUES (?)', [('S',), ('M',), ('L',)])\ndb.executemany('INSERT INTO colors VALUES (?)', [('red',), ('blue',)])\nprint(db.execute('SELECT COUNT(*) FROM sizes CROSS JOIN colors').fetchone()[0])",
+                "output": "('Ann', 'IT')\n('Bob', None)\n(None, 'HR')\n6",
+                "walkthrough": "Ann соединилась с отделом IT. Bob без отдела сохранился с NULL справа, а отдел HR без сотрудников — с NULL слева. CROSS JOIN трёх размеров и двух цветов даёт 6 комбинаций."
+              },
+              "table": {
+                "columns": [
+                  "Вид",
+                  "Условие",
+                  "Размер результата"
+                ],
+                "rows": [
+                  [
+                    "FULL OUTER JOIN",
+                    "ON обязателен",
+                    "Пары + непарные строки обеих таблиц"
+                  ],
+                  [
+                    "CROSS JOIN",
+                    "Нет",
+                    "Ровно N × M"
+                  ]
+                ]
+              },
+              "details": "FULL JOIN в PostgreSQL требует условия, совместимого с merge или hash join, обычно равенства. Найти расхождения между двумя источниками можно так: FULL JOIN и `WHERE a.id IS NULL OR b.id IS NULL`. CROSS JOIN эквивалентен перечислению таблиц через запятую в FROM без условия и INNER JOIN ON TRUE. Его применяют для генерации комбинаций или присоединения одной строки с параметрами, но на больших таблицах результат взрывается: 10 000 × 10 000 строк дают 100 миллионов.",
+              "common_mistake": "Перечислить таблицы через запятую и забыть условие в WHERE. Получается неявный CROSS JOIN с огромным числом строк.",
+              "interview": {
+                "sample_answer": "FULL OUTER JOIN объединяет поведение LEFT и RIGHT: возвращает пары и все строки обеих таблиц без пары, заполняя пропуски NULL. Его использую для сверки, например заказов в базе и платежей от провайдера. CROSS JOIN — декартово произведение без условия: каждая строка с каждой, итог N × M. Он полезен для генерации комбинаций, но случайный CROSS JOIN на больших таблицах убивает производительность.",
+                "follow_up": "Как с помощью FULL JOIN найти записи, которые есть только в одной из таблиц?",
+                "follow_up_answer": "Добавить WHERE a.id IS NULL OR b.id IS NULL. Останутся только строки без пары с любой стороны."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+                "https://www.postgresql.org/docs/current/sql-select.html"
+              ]
+            },
+            {
+              "id": "concept-240",
+              "source_question_ids": [
+                240
+              ],
+              "title": "SELF JOIN",
+              "explanation": "SELF JOIN — соединение таблицы с самой собой. Это не отдельное ключевое слово, а обычный JOIN, где одна таблица встречается дважды под разными алиасами. Типичный пример — сотрудники и их руководители в одной таблице: manager_id ссылается на id той же таблицы. Так же ищут пары записей внутри одной таблицы, например дубликаты.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, manager_id INTEGER)')\nrows = [(1, 'Ann', None), (2, 'Bob', 1), (3, 'Eve', 1), (4, 'Max', 2)]\ndb.executemany('INSERT INTO employees VALUES (?, ?, ?)', rows)\nquery = '''\nSELECT e.name, m.name\nFROM employees AS e\nLEFT JOIN employees AS m ON e.manager_id = m.id\nORDER BY e.id\n'''\nfor row in db.execute(query):\n    print(row)",
+                "output": "('Ann', None)\n('Bob', 'Ann')\n('Eve', 'Ann')\n('Max', 'Bob')",
+                "walkthrough": "Алиас e обозначает сотрудника, m — его руководителя из той же таблицы. LEFT JOIN сохраняет Ann, у которой руководителя нет. Без алиасов СУБД не смогла бы различить две копии таблицы."
+              },
+              "details": "SELF JOIN покрывает один уровень иерархии. Для всей цепочки руководителей нужен рекурсивный CTE (WITH RECURSIVE). Для поиска дубликатов пишут `a.email = b.email AND a.id < b.id`: условие a.id < b.id убирает пары строки с самой собой и зеркальные пары. На большой таблице такой JOIN нуждается в индексе по столбцу соединения.",
+              "common_mistake": "Не задать разные алиасы. Запрос либо падает из-за неоднозначного имени таблицы, либо условие сравнивает строку саму с собой.",
+              "interview": {
+                "sample_answer": "SELF JOIN — это обычный JOIN таблицы с самой собой под двумя алиасами. Классический пример — сотрудники и руководители: e.manager_id = m.id. LEFT JOIN нужен, чтобы не потерять сотрудников без руководителя. Ещё так ищут дубликаты с условием a.id < b.id. Для иерархии произвольной глубины вместо цепочки SELF JOIN использую WITH RECURSIVE.",
+                "follow_up": "Как найти пользователей с одинаковым email через SELF JOIN?",
+                "follow_up_answer": "JOIN users b ON a.email = b.email AND a.id < b.id. Условие a.id < b.id исключает совпадение строки с собой и дубли пар."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-join.html",
+                "https://www.postgresql.org/docs/current/queries-with.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-09-join-cardinality",
+          "version": 1,
+          "title": "Сколько строк вернёт JOIN",
+          "overview": "Ошибки в JOIN редко падают с исключением: запрос молча теряет строки, дублирует их или раздувает суммы. Нужно уметь предсказать размер результата и найти записи без связанных данных.",
+          "practice": "Найди пользователей без заказов тремя способами: LEFT JOIN, NOT EXISTS и NOT IN. Добавь заказ с user_id = NULL и объясни, какой способ сломается.",
+          "concepts": [
+            {
+              "id": "concept-241",
+              "source_question_ids": [
+                241,
+                242
+              ],
+              "title": "Почему JOIN теряет и размножает строки",
+              "explanation": "INNER JOIN оставляет только строки, у которых нашлась пара. Пользователь без заказов в результат не попадёт, поэтому строк может стать меньше. Если одной строке соответствует несколько строк другой таблицы, она повторится для каждой пары. Пользователь с тремя заказами даст три строки. Размер результата определяется числом совпадений, а не размером таблиц.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, credit INTEGER)')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER)')\ndb.executemany('INSERT INTO users VALUES (?, ?, ?)', [(1, 'Ann', 100), (2, 'Bob', 50), (3, 'Eve', 10)])\ndb.executemany('INSERT INTO orders VALUES (?, ?)', [(10, 1), (11, 1), (12, 1), (13, 2)])\nprint(db.execute('SELECT COUNT(*) FROM users').fetchone()[0])\nnames = db.execute('SELECT u.name FROM users u JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id').fetchall()\nprint([name for (name,) in names])\nprint(db.execute('SELECT SUM(u.credit) FROM users u JOIN orders o ON o.user_id = u.id').fetchone()[0])",
+                "output": "3\n['Ann', 'Ann', 'Ann', 'Bob']\n350",
+                "walkthrough": "Пользователей три, но Eve без заказов пропала. Ann повторилась трижды по числу заказов. Из-за повторов SUM(credit) вернул 350 вместо реальных 160: кредит Ann посчитан три раза."
+              },
+              "table": {
+                "columns": [
+                  "Связь",
+                  "Строк в INNER JOIN"
+                ],
+                "rows": [
+                  [
+                    "1 к 1",
+                    "Не больше меньшей таблицы"
+                  ],
+                  [
+                    "1 ко многим",
+                    "Сумма совпадений, строки «одного» повторяются"
+                  ],
+                  [
+                    "Многие ко многим",
+                    "Произведение совпадений по каждому ключу"
+                  ],
+                  [
+                    "Нет пары",
+                    "Строка исчезает"
+                  ]
+                ]
+              },
+              "details": "Размножение строк особенно опасно с агрегатами: SUM и COUNT по «стороне один» дают завышенный результат. Если соединить пользователя и с заказами, и с платежами, получится произведение: 3 заказа × 2 платежа = 6 строк. Решение — агрегировать каждую связь отдельно в подзапросе или CTE и только потом соединять. INNER JOIN теряет и строки с NULL в ключе соединения, потому что NULL = NULL не TRUE.",
+              "common_mistake": "Соединить users сразу с orders и payments и посчитать SUM по обеим таблицам. Каждая сумма умножается на число строк другой связи.",
+              "interview": {
+                "sample_answer": "INNER JOIN уменьшает результат, потому что строки без пары по условию отбрасываются, включая строки с NULL в ключе. Увеличивает он результат при связи один ко многим: строка повторяется для каждой подходящей строки другой таблицы. Это ломает агрегаты по «стороне один». Поэтому я сначала думаю о кардинальности связи, а агрегаты по разным дочерним таблицам считаю отдельно в подзапросах.",
+                "follow_up": "Как правильно посчитать для пользователя число заказов и сумму платежей одним запросом?",
+                "follow_up_answer": "Агрегировать orders и payments по user_id в двух подзапросах или CTE, а затем соединить их с users через LEFT JOIN."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+                "https://www.postgresql.org/docs/current/tutorial-join.html"
+              ]
+            },
+            {
+              "id": "concept-243",
+              "source_question_ids": [
+                243
+              ],
+              "title": "Поиск записей без связанных строк",
+              "explanation": "Такой запрос называют анти-соединением. Первый способ — LEFT JOIN и фильтр `WHERE правая.id IS NULL`: остаются строки, для которых пара не нашлась. Второй — NOT EXISTS с коррелированным подзапросом. Оба корректно работают с NULL. Вариант NOT IN опасен: если подзапрос вернёт хотя бы один NULL, результат будет пустым.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY)')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER)')\ndb.executemany('INSERT INTO users VALUES (?)', [(1,), (2,), (3,)])\ndb.executemany('INSERT INTO orders VALUES (?, ?)', [(10, 1), (11, None)])\nqueries = [\n    'SELECT u.id FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE o.id IS NULL ORDER BY u.id',\n    'SELECT u.id FROM users u WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id) ORDER BY u.id',\n    'SELECT u.id FROM users u WHERE u.id NOT IN (SELECT user_id FROM orders) ORDER BY u.id',\n]\nfor query in queries:\n    print([row[0] for row in db.execute(query)])",
+                "output": "[2, 3]\n[2, 3]\n[]",
+                "walkthrough": "LEFT JOIN и NOT EXISTS находят пользователей 2 и 3 без заказов. Гостевой заказ с user_id = NULL ломает NOT IN: сравнение id <> NULL даёт UNKNOWN, и ни одна строка не проходит фильтр."
+              },
+              "details": "В фильтре LEFT JOIN проверяют столбец правой таблицы, который не может быть NULL у реальных строк, обычно её первичный ключ. PostgreSQL распознаёт и LEFT JOIN ... IS NULL, и NOT EXISTS как anti join и строит для них похожие планы. NOT EXISTS часто читается яснее и не размножает строки. Для скорости нужен индекс на orders.user_id. NOT IN безопасен только если столбец подзапроса объявлен NOT NULL, но лучше привыкнуть к NOT EXISTS.",
+              "common_mistake": "Использовать NOT IN по столбцу, где возможен NULL. Запрос внезапно начинает возвращать пустой результат после появления первой такой строки.",
+              "interview": {
+                "sample_answer": "Это анти-соединение. Я пишу либо LEFT JOIN с условием WHERE правая таблица.id IS NULL, либо NOT EXISTS с подзапросом по ключу. PostgreSQL выполняет оба как anti join. NOT IN избегаю: если в подзапросе появится NULL, условие станет UNKNOWN для всех строк, и результат окажется пустым. И проверяю, что столбец связи проиндексирован.",
+                "follow_up": "Почему в WHERE после LEFT JOIN проверяют именно первичный ключ правой таблицы?",
+                "follow_up_answer": "У найденной пары он никогда не NULL, поэтому NULL однозначно означает отсутствие пары. Обычный столбец мог быть NULL и в реальной строке."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-subquery.html",
+                "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+              ]
+            },
+            {
+              "id": "concept-244",
+              "source_question_ids": [
+                244
+              ],
+              "title": "JOIN без корректного условия",
+              "explanation": "Если условие соединения не связывает таблицы, каждая строка одной таблицы соединяется с каждой строкой другой. Получается декартово произведение: 3 пользователя и 4 заказа дают 12 строк. Ошибка не вызывает исключения, запрос просто возвращает ложные пары. На больших таблицах это ещё и огромная нагрузка на базу.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY)')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER)')\ndb.executemany('INSERT INTO users VALUES (?)', [(1,), (2,), (3,)])\ndb.executemany('INSERT INTO orders VALUES (?, ?)', [(10, 1), (11, 1), (12, 2), (13, 3)])\nqueries = [\n    'SELECT COUNT(*) FROM users, orders',\n    'SELECT COUNT(*) FROM users u JOIN orders o ON u.id = u.id',\n    'SELECT COUNT(*) FROM users u JOIN orders o ON o.user_id = u.id',\n]\nfor query in queries:\n    print(db.execute(query).fetchone()[0])",
+                "output": "12\n12\n4",
+                "walkthrough": "Перечисление через запятую без WHERE даёт все 3 × 4 пары. Условие u.id = u.id всегда истинно и тоже не связывает таблицы. Только условие o.user_id = u.id возвращает 4 настоящих пары."
+              },
+              "details": "В PostgreSQL синтаксис JOIN без ON или USING — ошибка, но запятая в FROM, ON TRUE или условие на столбцы одной таблицы проходят без предупреждений. Признак проблемы в EXPLAIN — Nested Loop без Join Filter и оценка строк, равная произведению размеров таблиц. Ещё одна ловушка — неполное условие для составного ключа: соединение только по одному из двух столбцов даёт лишние пары.",
+              "common_mistake": "Перепутать алиасы и написать условие, которое ссылается на одну таблицу: `ON o.id = o.id` или `ON u.id = u.id`.",
+              "interview": {
+                "sample_answer": "Без корректного условия JOIN превращается в декартово произведение: N × M строк. Это случается при перечислении таблиц через запятую без WHERE, при условии, которое ссылается на одну таблицу, или при неполном условии для составного ключа. Ошибки нет, но данные неверны, а на больших таблицах запрос может положить базу. Я проверяю такие запросы через EXPLAIN и по ожидаемому числу строк.",
+                "follow_up": "Как заметить случайный декартов JOIN в плане запроса?",
+                "follow_up_answer": "В EXPLAIN оценка строк около произведения размеров таблиц и Nested Loop без условия соединения. EXPLAIN ANALYZE покажет и фактическое число строк."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+                "https://www.postgresql.org/docs/current/using-explain.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-09-subqueries",
+          "version": 1,
+          "title": "Подзапросы, CTE и UNION",
+          "overview": "Сложные выборки удобно собирать из частей: подзапросов, именованных шагов WITH и объединений результатов. Нужно понимать, как они выполняются и где легко потерять производительность или строки.",
+          "practice": "Найди товары дороже средней цены в своей категории двумя способами: коррелированным подзапросом и CTE с JOIN. Сравни планы через EXPLAIN.",
+          "concepts": [
+            {
+              "id": "concept-246",
+              "source_question_ids": [
+                246
+              ],
+              "title": "UNION и UNION ALL",
+              "explanation": "UNION и UNION ALL дописывают строки второго запроса к строкам первого. UNION убирает дубликаты из общего результата, UNION ALL оставляет все строки. Запросы должны возвращать одинаковое число столбцов совместимых типов. Имена столбцов берутся из первого запроса.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE customers (email TEXT)')\ndb.execute('CREATE TABLE subscribers (email TEXT)')\ndb.executemany('INSERT INTO customers VALUES (?)', [('a@x.io',), ('b@x.io',)])\ndb.executemany('INSERT INTO subscribers VALUES (?)', [('b@x.io',), ('c@x.io',), ('c@x.io',)])\nunion = 'SELECT email FROM customers UNION SELECT email FROM subscribers ORDER BY email'\nprint([row[0] for row in db.execute(union)])\nunion_all = 'SELECT email FROM customers UNION ALL SELECT email FROM subscribers'\nprint(len(db.execute(union_all).fetchall()))",
+                "output": "['a@x.io', 'b@x.io', 'c@x.io']\n5",
+                "walkthrough": "UNION убрал повтор b@x.io между таблицами и повтор c@x.io внутри одной таблицы. UNION ALL вернул все пять строк. ORDER BY в конце применяется ко всему объединённому результату."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "UNION",
+                  "UNION ALL"
+                ],
+                "rows": [
+                  [
+                    "Дубликаты",
+                    "Удаляются",
+                    "Сохраняются"
+                  ],
+                  [
+                    "Стоимость",
+                    "Сортировка или хеширование",
+                    "Простое дописывание"
+                  ],
+                  [
+                    "Когда выбирать",
+                    "Нужны уникальные строки",
+                    "Дублей нет или они нужны"
+                  ]
+                ]
+              },
+              "details": "Для удаления дублей UNION сортирует или хеширует весь результат, поэтому UNION ALL быстрее. Если наборы заведомо не пересекаются, например записи разных лет, используют UNION ALL. Рядом стоят INTERSECT (строки, которые есть в обоих наборах) и EXCEPT (есть в первом, но нет во втором). ORDER BY и LIMIT в конце применяются ко всему объединению, а для отдельной части её берут в скобки.",
+              "common_mistake": "Писать UNION по привычке, когда дублей быть не может. Запрос платит за лишнюю сортировку на всём результате.",
+              "interview": {
+                "sample_answer": "Оба оператора объединяют результаты запросов по строкам. UNION удаляет дубликаты из общего результата, UNION ALL оставляет всё как есть. Количество и типы столбцов должны совпадать. UNION ALL быстрее, потому что не сортирует и не хеширует, поэтому я выбираю его, когда дублей нет или они нужны. Для пересечения и разности есть INTERSECT и EXCEPT.",
+                "follow_up": "Чем UNION отличается от JOIN?",
+                "follow_up_answer": "UNION добавляет строки одного результата к другому, сохраняя набор столбцов. JOIN склеивает столбцы разных таблиц в одну строку по условию."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-union.html"
+              ]
+            },
+            {
+              "id": "concept-247",
+              "source_question_ids": [
+                247
+              ],
+              "title": "Подзапросы",
+              "explanation": "Подзапрос — это SELECT внутри другого запроса. Скалярный подзапрос возвращает одно значение и используется как выражение. Подзапрос со списком значений работает с IN, ANY и EXISTS. Подзапрос в FROM ведёт себя как временная таблица и требует алиаса.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE products (name TEXT, price INTEGER)')\ndb.execute('CREATE TABLE orders (product TEXT)')\ndb.executemany('INSERT INTO products VALUES (?, ?)', [('pen', 10), ('book', 30), ('lamp', 50)])\ndb.executemany('INSERT INTO orders VALUES (?)', [('pen',), ('pen',), ('lamp',)])\nscalar = 'SELECT name FROM products WHERE price > (SELECT AVG(price) FROM products)'\nprint([row[0] for row in db.execute(scalar)])\nin_list = 'SELECT name FROM products WHERE name IN (SELECT product FROM orders) ORDER BY name'\nprint([row[0] for row in db.execute(in_list)])",
+                "output": "['lamp']\n['lamp', 'pen']",
+                "walkthrough": "Скалярный подзапрос считает среднюю цену 30, и дороже неё только lamp. Подзапрос с IN возвращает список заказанных товаров, повторы в нём не размножают строки внешнего запроса."
+              },
+              "table": {
+                "columns": [
+                  "Где",
+                  "Что возвращает",
+                  "Пример"
+                ],
+                "rows": [
+                  [
+                    "SELECT или WHERE",
+                    "Одно значение",
+                    "(SELECT AVG(price) FROM products)"
+                  ],
+                  [
+                    "WHERE с IN / EXISTS",
+                    "Набор строк",
+                    "id IN (SELECT user_id FROM orders)"
+                  ],
+                  [
+                    "FROM",
+                    "Таблицу",
+                    "FROM (SELECT ...) AS t"
+                  ]
+                ]
+              },
+              "details": "Скалярный подзапрос, вернувший больше одной строки, вызывает ошибку, а ноль строк превращается в NULL. Некоррелированный подзапрос вычисляется один раз. PostgreSQL часто разворачивает IN и EXISTS в semi join, поэтому они не обязательно медленнее JOIN. В отличие от JOIN, IN и EXISTS не размножают строки внешнего запроса при повторах в подзапросе.",
+              "common_mistake": "Писать скалярный подзапрос, который может вернуть несколько строк. В PostgreSQL это ошибка more than one row returned by a subquery used as an expression.",
+              "interview": {
+                "sample_answer": "Подзапрос — это SELECT внутри другого запроса. Он бывает скалярным, когда возвращает одно значение, например среднюю цену для сравнения. Бывает набором строк для IN или EXISTS. Ещё он может стоять в FROM как производная таблица с алиасом. Некоррелированный подзапрос вычисляется один раз, а для IN и EXISTS PostgreSQL часто строит semi join. Сложные вложенные подзапросы я переписываю через CTE для читаемости.",
+                "follow_up": "Что вернёт скалярный подзапрос, если не найдёт ни одной строки?",
+                "follow_up_answer": "NULL. Сравнение с ним даст UNKNOWN, поэтому условие WHERE не пропустит строку."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-subquery.html",
+                "https://www.postgresql.org/docs/current/sql-expressions.html"
+              ]
+            },
+            {
+              "id": "concept-248",
+              "source_question_ids": [
+                248
+              ],
+              "title": "Коррелированный подзапрос",
+              "explanation": "Коррелированный подзапрос ссылается на столбцы внешнего запроса. Поэтому его результат зависит от текущей строки внешнего запроса и логически вычисляется для каждой строки заново. Пример: сотрудники, чья зарплата выше средней по их собственному отделу. EXISTS с условием на внешнюю таблицу — тоже коррелированный подзапрос.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE employees (name TEXT, dept TEXT, salary INTEGER)')\nrows = [('Ann', 'IT', 100), ('Bob', 'IT', 200), ('Eve', 'HR', 50), ('Max', 'HR', 70)]\ndb.executemany('INSERT INTO employees VALUES (?, ?, ?)', rows)\nquery = '''\nSELECT e.name FROM employees AS e\nWHERE e.salary > (SELECT AVG(salary) FROM employees WHERE dept = e.dept)\nORDER BY e.name\n'''\nprint([row[0] for row in db.execute(query)])",
+                "output": "['Bob', 'Max']",
+                "walkthrough": "Для каждой строки подзапрос считает среднюю зарплату её отдела, используя e.dept из внешнего запроса. В IT среднее 150, и выше него Bob. В HR среднее 60, и выше него Max."
+              },
+              "details": "Наивное выполнение стоит O(n × стоимость подзапроса), поэтому без индекса по столбцу связи такой запрос деградирует на больших таблицах. PostgreSQL умеет превращать EXISTS и NOT EXISTS в semi join и anti join, но скалярный коррелированный подзапрос с агрегатом обычно выполняется для каждой строки. Альтернативы — JOIN с заранее агрегированным подзапросом или оконная функция AVG(salary) OVER (PARTITION BY dept).",
+              "common_mistake": "Ставить коррелированный подзапрос с агрегатом в SELECT для списка из тысяч строк без индекса. Каждая строка запускает отдельный проход по таблице.",
+              "interview": {
+                "sample_answer": "Коррелированный подзапрос использует значения из текущей строки внешнего запроса, поэтому логически выполняется для каждой строки. Пример — сотрудники с зарплатой выше средней по своему отделу: подзапрос фильтрует по e.dept. EXISTS тоже обычно коррелированный, и его PostgreSQL оптимизирует в semi join. Для тяжёлых агрегатов я переписываю запрос через JOIN с группировкой или через оконную функцию.",
+                "follow_up": "Как переписать пример с зарплатами без коррелированного подзапроса?",
+                "follow_up_answer": "Посчитать AVG(salary) OVER (PARTITION BY dept) в подзапросе или CTE и во внешнем запросе сравнить salary с этим значением."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-subquery.html",
+                "https://www.postgresql.org/docs/current/tutorial-window.html"
+              ]
+            },
+            {
+              "id": "concept-249",
+              "source_question_ids": [
+                249
+              ],
+              "title": "CTE и WITH",
+              "explanation": "CTE (Common Table Expression) — именованный подзапрос в секции WITH перед основным запросом. Он делит сложный запрос на понятные шаги, и следующий шаг может ссылаться на предыдущий. WITH RECURSIVE позволяет обходить иерархии: дерево категорий или цепочку руководителей. CTE существует только во время выполнения одного запроса.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE orders (user_id INTEGER, total INTEGER, status TEXT)')\nrows = [(1, 100, 'paid'), (1, 300, 'paid'), (2, 50, 'paid'), (2, 500, 'cancelled'), (3, 200, 'paid')]\ndb.executemany('INSERT INTO orders VALUES (?, ?, ?)', rows)\nquery = '''\nWITH paid AS (\n    SELECT user_id, total FROM orders WHERE status = ?\n),\ntotals AS (\n    SELECT user_id, SUM(total) AS revenue FROM paid GROUP BY user_id\n)\nSELECT user_id, revenue FROM totals WHERE revenue > 100 ORDER BY user_id\n'''\nprint(db.execute(query, ('paid',)).fetchall())\nrecursive = 'WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 5) SELECT SUM(x) FROM n'\nprint(db.execute(recursive).fetchone()[0])",
+                "output": "[(1, 400), (3, 200)]\n15",
+                "walkthrough": "CTE paid отбирает оплаченные заказы, totals считает выручку по пользователям, основной запрос фильтрует результат. Рекурсивный CTE начинает с 1 и добавляет x + 1, пока x < 5, а затем числа 1..5 суммируются в 15."
+              },
+              "details": "До PostgreSQL 12 CTE всегда материализовался и был барьером оптимизации. С версии 12 нерекурсивный CTE без побочных эффектов, на который ссылаются один раз, встраивается в основной запрос. Управлять этим можно явно: AS MATERIALIZED и AS NOT MATERIALIZED. CTE может содержать INSERT, UPDATE или DELETE с RETURNING. В рекурсивном CTE обязательно условие остановки, иначе запрос не завершится.",
+              "common_mistake": "Считать CTE временной таблицей, доступной в следующих запросах. CTE видна только внутри одного оператора.",
+              "interview": {
+                "sample_answer": "CTE — это именованный подзапрос в WITH. Я использую его, чтобы разбить сложный запрос на шаги: отфильтровать, агрегировать, затем соединить, и каждый шаг читается отдельно. WITH RECURSIVE нужен для иерархий вроде дерева комментариев. В PostgreSQL 12+ простые CTE встраиваются оптимизатором, а материализацию можно задать явно через MATERIALIZED.",
+                "follow_up": "Чем CTE отличается от временной таблицы?",
+                "follow_up_answer": "CTE живёт в рамках одного запроса и не имеет своих индексов и статистики. Временная таблица существует до конца сессии или транзакции, её можно индексировать и использовать в нескольких запросах."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-with.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-09-logical-order",
+          "version": 1,
+          "title": "Логический порядок выполнения и оконные функции",
+          "overview": "Текст SQL-запроса начинается с SELECT, но логически выполняется с FROM. Этот порядок объясняет, где доступны алиасы, почему агрегаты нельзя писать в WHERE и на каком этапе работают оконные функции.",
+          "practice": "Возьми запрос с WHERE, GROUP BY, HAVING, оконной функцией и ORDER BY. Пронумеруй секции в логическом порядке и объясни, в каких из них доступен алиас из SELECT.",
+          "concepts": [
+            {
+              "id": "concept-250",
+              "source_question_ids": [
+                250
+              ],
+              "title": "Логический порядок выполнения запроса",
+              "explanation": "Части SELECT-запроса логически выполняются не в порядке записи. Сначала FROM и JOIN собирают исходные строки, затем WHERE их фильтрует. После этого GROUP BY строит группы, HAVING фильтрует группы, и только потом вычисляется список SELECT. В конце идут DISTINCT, ORDER BY и LIMIT с OFFSET.",
+              "example": {
+                "language": "sql",
+                "code": "SELECT status, COUNT(*) AS cnt   -- 5\nFROM orders                       -- 1\nWHERE total > 0                   -- 2\nGROUP BY status                   -- 3\nHAVING COUNT(*) > 1               -- 4\nORDER BY cnt DESC                 -- 6\nLIMIT 10;                         -- 7",
+                "output": " status | cnt\n--------+-----\n paid   |   4\n(1 row)",
+                "walkthrough": "Комментарии показывают логический порядок. Данные те же, что в уроке про группировку: четыре оплаченных заказа и один отменённый. HAVING отсёк группу cancelled с одним заказом. ORDER BY уже может использовать алиас cnt, потому что SELECT вычислен раньше."
+              },
+              "table": {
+                "columns": [
+                  "Шаг",
+                  "Секция",
+                  "Что делает"
+                ],
+                "rows": [
+                  [
+                    "1",
+                    "FROM, JOIN",
+                    "Собирает исходные строки"
+                  ],
+                  [
+                    "2",
+                    "WHERE",
+                    "Фильтрует строки"
+                  ],
+                  [
+                    "3",
+                    "GROUP BY",
+                    "Строит группы"
+                  ],
+                  [
+                    "4",
+                    "HAVING",
+                    "Фильтрует группы"
+                  ],
+                  [
+                    "5",
+                    "Оконные функции, SELECT",
+                    "Вычисляет выражения и алиасы"
+                  ],
+                  [
+                    "6",
+                    "DISTINCT",
+                    "Убирает дубликаты"
+                  ],
+                  [
+                    "7",
+                    "ORDER BY",
+                    "Сортирует"
+                  ],
+                  [
+                    "8",
+                    "LIMIT, OFFSET",
+                    "Ограничивает результат"
+                  ]
+                ]
+              },
+              "details": "Это логическая модель, которая определяет смысл запроса и видимость имён. Физический план может отличаться: оптимизатор переносит фильтры ближе к таблицам, использует индекс сразу для сортировки и LIMIT, переставляет INNER JOIN. Но результат всегда совпадает с логическим порядком. Оконные функции вычисляются после HAVING, поэтому их нельзя использовать в WHERE: фильтр по ним делают во внешнем запросе.",
+              "common_mistake": "Считать, что запрос выполняется сверху вниз, как написан. Отсюда ошибки с алиасами в WHERE и агрегатами в WHERE.",
+              "interview": {
+                "sample_answer": "Логический порядок такой: FROM и JOIN, WHERE, GROUP BY, HAVING, затем оконные функции и SELECT, DISTINCT, ORDER BY, LIMIT и OFFSET. Из него следуют правила: в WHERE нет агрегатов и алиасов из SELECT, а в ORDER BY алиасы уже доступны. Физически оптимизатор может выполнять операции иначе, но результат должен совпадать с этой моделью.",
+                "follow_up": "Как отфильтровать строки по результату ROW_NUMBER()?",
+                "follow_up_answer": "Вычислить ROW_NUMBER() в подзапросе или CTE, а фильтр rn = 1 поставить в WHERE внешнего запроса."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-select.html",
+                "https://www.postgresql.org/docs/current/queries-overview.html"
+              ]
+            },
+            {
+              "id": "concept-251",
+              "source_question_ids": [
+                251
+              ],
+              "title": "Почему алиас из SELECT недоступен в WHERE",
+              "explanation": "WHERE логически выполняется раньше, чем вычисляется список SELECT. В момент фильтрации алиаса ещё не существует, поэтому PostgreSQL сообщает, что такого столбца нет. Выражение нужно повторить в WHERE или вынести в подзапрос либо CTE. В ORDER BY алиас уже доступен.",
+              "example": {
+                "language": "sql",
+                "code": "-- Ошибка: на этапе WHERE алиаса gross ещё нет\nSELECT id, total * 1.2 AS gross FROM orders WHERE gross > 100;\n\n-- Работает: выражение повторено, а ORDER BY видит алиас\nSELECT id, total * 1.2 AS gross\nFROM orders\nWHERE total * 1.2 > 100\nORDER BY gross DESC;",
+                "output": "ERROR:  column \"gross\" does not exist\nLINE 1: SELECT id, total * 1.2 AS gross FROM orders WHERE gross > 10...\n                                                          ^\n id | gross\n----+-------\n 11 | 360.0\n 10 | 120.0\n(2 rows)",
+                "walkthrough": "В таблице заказы 10, 11 и 12 с суммами 100, 300 и 50. Первый запрос PostgreSQL отклоняет. Во втором выражение повторено в WHERE, а сортировка использует алиас gross. Заказ 12 с итогом 60.0 отфильтрован."
+              },
+              "details": "Правило следует из логического порядка: алиасы SELECT видны только в ORDER BY. PostgreSQL как расширение также принимает имена выходных столбцов в GROUP BY, но не в WHERE и HAVING. SQLite разрешает алиасы и в WHERE, поэтому запрос, работающий в тестах на SQLite, может упасть в PostgreSQL. Повтор простого выражения стоит дёшево, а для сложной логики удобнее подзапрос или CTE: выражение пишется один раз, и внешний запрос фильтрует по готовому столбцу.",
+              "common_mistake": "Проверить запрос с алиасом в WHERE на SQLite и получить ошибку column does not exist уже в PostgreSQL.",
+              "interview": {
+                "sample_answer": "Потому что логически WHERE выполняется до SELECT. Когда фильтруются строки, вычисленных выражений и их алиасов ещё нет. Решения: повторить выражение в WHERE, обернуть запрос в подзапрос или CTE и фильтровать снаружи. В ORDER BY алиас использовать можно, потому что он выполняется после SELECT. Слово «обычно» в вопросе важно: некоторые СУБД, например SQLite, допускают алиасы в WHERE как расширение.",
+                "follow_up": "Можно ли использовать алиас в HAVING в PostgreSQL?",
+                "follow_up_answer": "Нет, HAVING тоже выполняется до SELECT. Нужно повторить агрегат, например HAVING COUNT(*) > 1."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-select.html",
+                "https://www.postgresql.org/docs/current/queries-order.html"
+              ]
+            },
+            {
+              "id": "concept-252",
+              "source_question_ids": [
+                252,
+                253
+              ],
+              "title": "WHERE до GROUP BY, HAVING до SELECT",
+              "explanation": "WHERE выполняется раньше GROUP BY: сначала отбираются строки, затем только они собираются в группы. HAVING выполняется раньше SELECT: группы отбираются до того, как вычислен список выходных столбцов. Поэтому в HAVING агрегат повторяют, а не ссылаются на его алиас. Зато ORDER BY, который идёт после SELECT, алиас видит.",
+              "example": {
+                "language": "sql",
+                "code": "SELECT user_id, SUM(total) AS revenue\nFROM orders\nWHERE status = 'paid'          -- до группировки\nGROUP BY user_id\nHAVING SUM(total) > 100        -- до SELECT: алиас revenue ещё недоступен\nORDER BY revenue DESC;         -- после SELECT: алиас доступен",
+                "output": " user_id | revenue\n---------+---------\n       1 |     400\n       3 |     200\n(2 rows)",
+                "walkthrough": "Данные те же, что в уроке про группировку. WHERE убрал отменённый заказ до группировки. HAVING отсёк пользователя 2 с суммой 50. ORDER BY отсортировал результат по алиасу revenue."
+              },
+              "details": "Порядок WHERE → GROUP BY означает, что WHERE уменьшает вход дорогой группировки и может использовать индексы. Порядок HAVING → SELECT означает, что в HAVING доступны только столбцы группировки и агрегаты. При этом агрегат, повторённый в HAVING и SELECT, PostgreSQL вычисляет для группы один раз. Если хочется сослаться на вычисленное значение, запрос оборачивают в подзапрос и фильтруют во внешнем WHERE.",
+              "common_mistake": "Писать HAVING revenue > 100 в PostgreSQL. Алиас ещё не существует, и запрос завершится ошибкой.",
+              "interview": {
+                "sample_answer": "WHERE выполняется раньше GROUP BY: он отбирает строки, а группируются только оставшиеся. HAVING выполняется раньше SELECT: он отбирает группы до вычисления выходных столбцов, поэтому алиасы из SELECT в HAVING недоступны и агрегат приходится повторять. Итоговый порядок: WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Практический вывод — фильтр по обычным столбцам ставить в WHERE, чтобы группировать меньше строк.",
+                "follow_up": "Не посчитает ли PostgreSQL SUM(total) дважды, если он есть в HAVING и SELECT?",
+                "follow_up_answer": "Нет, одинаковые агрегаты в одном запросе вычисляются один раз на группу. Повтор нужен только для синтаксиса."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-select.html",
+                "https://www.postgresql.org/docs/current/tutorial-agg.html"
+              ]
+            },
+            {
+              "id": "concept-258",
+              "source_question_ids": [
+                258
+              ],
+              "title": "Оконные функции",
+              "explanation": "Оконная функция считает значение по набору строк, связанных с текущей, но не сворачивает их в одну. Набор задаёт OVER: PARTITION BY делит строки на группы, ORDER BY задаёт порядок внутри группы. Так считают нарастающий итог, место в рейтинге или долю от суммы группы. Каждая строка остаётся в результате со своим вычисленным значением.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE sales (day INTEGER, amount INTEGER)')\ndb.executemany('INSERT INTO sales VALUES (?, ?)', [(1, 10), (2, 20), (3, 5)])\nquery = '''\nSELECT day, amount,\n       SUM(amount) OVER (ORDER BY day) AS running,\n       SUM(amount) OVER () AS total\nFROM sales\nORDER BY day\n'''\nfor row in db.execute(query):\n    print(row)",
+                "output": "(1, 10, 10, 35)\n(2, 20, 30, 35)\n(3, 5, 35, 35)",
+                "walkthrough": "Строк по-прежнему три. SUM с ORDER BY в окне даёт нарастающий итог по дням. SUM с пустым OVER () считает сумму по всем строкам и повторяет её в каждой. Обычный SUM без окна вернул бы одну строку."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "GROUP BY + агрегат",
+                  "Оконная функция"
+                ],
+                "rows": [
+                  [
+                    "Число строк",
+                    "Одна на группу",
+                    "Как на входе"
+                  ],
+                  [
+                    "Доступ к деталям строки",
+                    "Нет",
+                    "Есть"
+                  ],
+                  [
+                    "Где выполняется",
+                    "До SELECT",
+                    "Вместе с SELECT, после HAVING"
+                  ]
+                ]
+              },
+              "details": "Если в OVER есть ORDER BY без явной рамки, рамка по умолчанию — RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: строки с одинаковым ключом сортировки попадают в окно вместе. Для скользящих окон задают ROWS BETWEEN 6 PRECEDING AND CURRENT ROW. Кроме агрегатов есть специальные функции: ROW_NUMBER, RANK, LAG, LEAD, FIRST_VALUE. Окна вычисляются после WHERE, GROUP BY и HAVING, поэтому фильтр по ним ставят во внешнем запросе.",
+              "common_mistake": "Пытаться отфильтровать результат оконной функции в WHERE того же запроса. Нужен подзапрос или CTE.",
+              "interview": {
+                "sample_answer": "Оконная функция считает агрегат или ранг по окну строк, связанных с текущей, но не схлопывает строки, как GROUP BY. Окно задаётся OVER с PARTITION BY и ORDER BY. Типичные задачи — нарастающий итог, рейтинг внутри категории, разница с предыдущей строкой через LAG, последняя запись на пользователя через ROW_NUMBER. Окна вычисляются после HAVING, поэтому фильтр по ним делаю во внешнем запросе.",
+                "follow_up": "Как посчитать разницу выручки с предыдущим днём?",
+                "follow_up_answer": "amount - LAG(amount) OVER (ORDER BY day). Для первого дня LAG вернёт NULL."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-window.html",
+                "https://www.postgresql.org/docs/current/functions-window.html"
+              ]
+            },
+            {
+              "id": "concept-259",
+              "source_question_ids": [
+                259
+              ],
+              "title": "ROW_NUMBER, RANK и DENSE_RANK",
+              "explanation": "Все три функции нумеруют строки окна в порядке ORDER BY. ROW_NUMBER даёт каждой строке уникальный номер, даже при равных значениях. RANK даёт равным строкам одинаковый ранг и пропускает следующие номера: 1, 1, 3. DENSE_RANK тоже даёт равным одинаковый ранг, но без пропусков: 1, 1, 2.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE scores (name TEXT, score INTEGER)')\ndb.executemany('INSERT INTO scores VALUES (?, ?)', [('Ann', 90), ('Bob', 80), ('Eve', 90), ('Max', 70)])\nquery = '''\nSELECT name, score,\n       ROW_NUMBER() OVER (ORDER BY score DESC, name) AS rn,\n       RANK() OVER (ORDER BY score DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY score DESC) AS dense\nFROM scores\nORDER BY score DESC, name\n'''\nfor row in db.execute(query):\n    print(row)",
+                "output": "('Ann', 90, 1, 1, 1)\n('Eve', 90, 2, 1, 1)\n('Bob', 80, 3, 3, 2)\n('Max', 70, 4, 4, 3)",
+                "walkthrough": "У Ann и Eve по 90 баллов. ROW_NUMBER всё равно даёт им 1 и 2, а имя в ORDER BY делает порядок детерминированным. RANK даёт обеим 1, и Bob получает 3. DENSE_RANK даёт Bob 2."
+              },
+              "table": {
+                "columns": [
+                  "Баллы",
+                  "ROW_NUMBER",
+                  "RANK",
+                  "DENSE_RANK"
+                ],
+                "rows": [
+                  [
+                    "90",
+                    "1",
+                    "1",
+                    "1"
+                  ],
+                  [
+                    "90",
+                    "2",
+                    "1",
+                    "1"
+                  ],
+                  [
+                    "80",
+                    "3",
+                    "3",
+                    "2"
+                  ],
+                  [
+                    "70",
+                    "4",
+                    "4",
+                    "3"
+                  ]
+                ]
+              },
+              "details": "Если в ORDER BY окна есть равные значения, ROW_NUMBER распределяет номера между ними произвольно, поэтому добавляют уникальный столбец для детерминизма. Типичные задачи: ROW_NUMBER — последняя запись на пользователя (rn = 1) и дедупликация; RANK — места в соревновании с пропусками; DENSE_RANK — «N-я по величине зарплата» без пропусков. С PARTITION BY нумерация начинается заново в каждой группе.",
+              "common_mistake": "Искать вторую по величине зарплату через ROW_NUMBER = 2. При двух одинаковых максимальных зарплатах получишь снова максимум; нужен DENSE_RANK.",
+              "interview": {
+                "sample_answer": "Все три нумеруют строки по ORDER BY окна, разница в обработке равных значений. ROW_NUMBER всегда уникален: 1, 2, 3, 4. RANK даёт равным один ранг и пропускает номера: 1, 1, 3. DENSE_RANK даёт равным один ранг без пропусков: 1, 1, 2. ROW_NUMBER беру для выбора одной строки на группу, DENSE_RANK — для поиска N-го по величине значения.",
+                "follow_up": "Как получить последний заказ каждого пользователя через ROW_NUMBER?",
+                "follow_up_answer": "ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC, id DESC) в подзапросе, а во внешнем запросе оставить rn = 1."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-window.html",
+                "https://www.postgresql.org/docs/current/tutorial-window.html"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-23",
+      "source_section_id": 23,
+      "title": "SQL: практические запросы и оптимизация",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "sql-23-practical-queries",
+          "version": 1,
+          "title": "Практические запросы: дубли, топ-N и накопительные итоги",
+          "overview": "Эти задачи дают на live-coding чаще всего: второе значение, дубли, топ-N в группе, отчёты по дням и месяцам. В backend они же нужны для админок, отчётов и чистки данных перед добавлением ограничений.",
+          "practice": "Для таблицы orders(id, user_id, amount, created_at) напиши запрос: накопительная сумма по дням за май и три самых крупных заказа каждого пользователя.",
+          "concepts": [
+            {
+              "id": "concept-643",
+              "source_question_ids": [
+                643
+              ],
+              "title": "Второе по величине значение",
+              "explanation": "Задача кажется простой, но проверяет внимание к повторам и пустому результату. Если две зарплаты по 300, вторая по величине — 200, а не ещё одно 300. Надёжные варианты: подзапрос с MAX, DISTINCT с OFFSET или оконная функция DENSE_RANK. Оконный вариант легко обобщается до N-го значения.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE employees (name TEXT, salary INTEGER)')\ndb.executemany(\n    'INSERT INTO employees VALUES (?, ?)',\n    [('Ann', 300), ('Bob', 300), ('Eve', 200), ('Max', 100)],\n)\nby_max = '''SELECT MAX(salary) FROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees)'''\nby_offset = '''SELECT DISTINCT salary FROM employees\nORDER BY salary DESC LIMIT 1 OFFSET 1'''\nby_rank = '''SELECT DISTINCT salary FROM (\n    SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk\n    FROM employees\n) AS ranked WHERE rnk = 2'''\nnaive = 'SELECT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1'\nfor query in (by_max, by_offset, by_rank, naive):\n    print(db.execute(query).fetchall())\ndb.execute('DELETE FROM employees WHERE salary < 300')\nprint(db.execute(by_max).fetchall(), db.execute(by_offset).fetchall())",
+                "output": "[(200,)]\n[(200,)]\n[(200,)]\n[(300,)]\n[(None,)] []",
+                "walkthrough": "Три корректных запроса возвращают 200. Наивный ORDER BY ... OFFSET 1 без DISTINCT возвращает 300, потому что берёт вторую строку, а не второе значение. Когда второго значения нет, подзапрос с MAX возвращает строку с NULL, а вариант с OFFSET — пустой результат. Пример выполнен в sqlite3, синтаксис тот же в PostgreSQL."
+              },
+              "table": {
+                "columns": [
+                  "Способ",
+                  "Повторы",
+                  "Нет второго значения"
+                ],
+                "rows": [
+                  [
+                    "MAX(...) WHERE salary < MAX",
+                    "учтены",
+                    "одна строка с NULL"
+                  ],
+                  [
+                    "DISTINCT ... LIMIT 1 OFFSET 1",
+                    "учтены",
+                    "пустой результат"
+                  ],
+                  [
+                    "DENSE_RANK() = 2",
+                    "учтены",
+                    "пустой результат"
+                  ],
+                  [
+                    "ORDER BY ... OFFSET 1",
+                    "не учтены",
+                    "пустой результат"
+                  ]
+                ]
+              },
+              "details": "DENSE_RANK даёт одинаковым значениям один ранг и не оставляет пропусков: 300, 300, 200 получают ранги 1, 1, 2. RANK дал бы 1, 1, 3, и условие rnk = 2 ничего бы не нашло. ROW_NUMBER нумерует строки без учёта равенства. Для N-го значения в группе добавляют PARTITION BY. NULL обрабатываются по-разному: MAX их пропускает, а DENSE_RANK присваивает им ранг. В PostgreSQL при ORDER BY ... DESC NULL идут первыми и получат ранг 1, поэтому их отфильтровывают через WHERE salary IS NOT NULL.",
+              "common_mistake": "Писать ORDER BY salary DESC LIMIT 1 OFFSET 1 без DISTINCT. При повторе максимума запрос вернёт тот же максимум.",
+              "interview": {
+                "sample_answer": "Сначала уточню, что значит «второе»: второе уникальное значение или вторая строка. Обычно имеют в виду значение, поэтому пишу SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees). Для общего случая N-го значения использую DENSE_RANK() OVER (ORDER BY salary DESC) и фильтр по рангу. Отдельно говорю, что вернётся при отсутствии второго значения: NULL или пустой набор.",
+                "follow_up": "Чем DENSE_RANK отличается от RANK в этой задаче?",
+                "follow_up_answer": "RANK после двух первых мест даёт следующему значению ранг 3, а DENSE_RANK — 2. Поэтому для поиска N-го уникального значения нужен DENSE_RANK."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-window.html",
+                "https://www.postgresql.org/docs/current/queries-limit.html"
+              ]
+            },
+            {
+              "id": "concept-644",
+              "source_question_ids": [
+                644,
+                645
+              ],
+              "title": "Поиск и удаление дублей",
+              "explanation": "Дубли ищут группировкой: GROUP BY по полю и HAVING COUNT(*) > 1. Чтобы удалить лишние записи, решают, какую строку оставить, например с наименьшим id. Затем удаляют всё, что не является минимумом своей группы. После чистки добавляют уникальный индекс, иначе дубли появятся снова.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT)')\ndb.executemany(\n    'INSERT INTO users (email) VALUES (?)',\n    [('ann@x.io',), ('bob@x.io',), ('Ann@x.io',), ('ann@x.io',), ('eve@x.io',)],\n)\ndups = db.execute('''\n    SELECT lower(email) AS email, COUNT(*) AS cnt, MIN(id) AS keep_id\n    FROM users\n    GROUP BY lower(email)\n    HAVING COUNT(*) > 1\n''').fetchall()\nprint(dups)\ndeleted = db.execute('''\n    DELETE FROM users\n    WHERE id NOT IN (SELECT MIN(id) FROM users GROUP BY lower(email))\n''').rowcount\nprint(deleted, db.execute('SELECT id, email FROM users ORDER BY id').fetchall())\ndb.execute('CREATE UNIQUE INDEX users_email_uq ON users (lower(email))')\ntry:\n    db.execute(\"INSERT INTO users (email) VALUES ('ANN@x.io')\")\nexcept sqlite3.IntegrityError as exc:\n    print('IntegrityError:', exc)",
+                "output": "[('ann@x.io', 3, 1)]\n2 [(1, 'ann@x.io'), (2, 'bob@x.io'), (5, 'eve@x.io')]\nIntegrityError: UNIQUE constraint failed: index 'users_email_uq'",
+                "walkthrough": "GROUP BY lower(email) находит адрес с тремя записями и показывает id, который останется. DELETE удаляет строки, чей id не равен MIN(id) своей группы. Уникальный индекс по lower(email) затем отклоняет новую запись с другим регистром. В PostgreSQL то же делают индексом по выражению."
+              },
+              "details": "В PostgreSQL удобен вариант DELETE FROM users a USING users b WHERE a.email = b.email AND a.id > b.id. Он оставляет строку с наименьшим id. Альтернатива — ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) и удаление строк с номером больше 1. NOT IN с подзапросом здесь безопасен, только если подзапрос не возвращает NULL: MIN(id) по первичному ключу NULL не даёт. На больших таблицах удаление делают пачками и в транзакции, а перед удалением проверяют SELECT с тем же условием. Если нужна регистронезависимая уникальность, сравнивают lower(email) или используют тип citext.",
+              "common_mistake": "Удалить дубли и не добавить UNIQUE-ограничение. Конкурентные запросы снова создадут повторы, потому что проверка «есть ли такой email» в коде не атомарна.",
+              "interview": {
+                "sample_answer": "Дубли нахожу через SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1. Для удаления с сохранением наименьшего id в PostgreSQL пишу DELETE ... USING с самосоединением по email и условием a.id > b.id. Перед этим проверяю выборку тем же условием и делаю всё в транзакции. В конце добавляю уникальный индекс, чтобы база сама не допускала повторов.",
+                "follow_up": "Как учесть, что Ann@x.io и ann@x.io — один адрес?",
+                "follow_up_answer": "Группировать и строить уникальный индекс по lower(email) или хранить email в типе citext. Тогда сравнение будет регистронезависимым."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-delete.html",
+                "https://www.postgresql.org/docs/current/indexes-expressional.html"
+              ]
+            },
+            {
+              "id": "concept-646",
+              "source_question_ids": [
+                646
+              ],
+              "title": "Топ-N в каждой группе",
+              "explanation": "Обычный LIMIT ограничивает весь результат, а не каждую категорию. Для топ-N в группе нумеруют строки внутри группы оконной функцией. PARTITION BY задаёт группу, ORDER BY внутри OVER — порядок. Затем во внешнем запросе оставляют строки с номером не больше N.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE products (name TEXT, category TEXT, price INTEGER)')\ndb.executemany('INSERT INTO products VALUES (?, ?, ?)', [\n    ('A', 'books', 50), ('B', 'books', 40), ('C', 'books', 40),\n    ('D', 'books', 10), ('E', 'games', 70), ('F', 'games', 20),\n])\nquery = '''\nSELECT category, name, price FROM (\n    SELECT category, name, price,\n           ROW_NUMBER() OVER (\n               PARTITION BY category ORDER BY price DESC, name\n           ) AS rn\n    FROM products\n) AS ranked\nWHERE rn <= 3\nORDER BY category, rn\n'''\nfor row in db.execute(query):\n    print(row)",
+                "output": "('books', 'A', 50)\n('books', 'B', 40)\n('books', 'C', 40)\n('games', 'E', 70)\n('games', 'F', 20)",
+                "walkthrough": "ROW_NUMBER нумерует товары внутри категории от самого дорогого. Внешний запрос оставляет первые три. У books одинаковая цена у B и C, поэтому в ORDER BY добавлено name для стабильного порядка. В games всего два товара, и оба попадают в результат."
+              },
+              "table": {
+                "columns": [
+                  "Функция",
+                  "Цены 50, 40, 40, 10",
+                  "Результат при ≤ 3"
+                ],
+                "rows": [
+                  [
+                    "ROW_NUMBER",
+                    "1, 2, 3, 4",
+                    "ровно 3 строки"
+                  ],
+                  [
+                    "RANK",
+                    "1, 2, 2, 4",
+                    "3 строки, при равенстве может быть больше"
+                  ],
+                  [
+                    "DENSE_RANK",
+                    "1, 2, 2, 3",
+                    "все строки трёх верхних цен"
+                  ]
+                ]
+              },
+              "details": "Оконную функцию нельзя использовать в WHERE того же уровня, потому что окна вычисляются после WHERE и GROUP BY. Поэтому нужен подзапрос или CTE. В PostgreSQL есть альтернатива через LATERAL: для каждой категории выполняется подзапрос с ORDER BY price DESC LIMIT 3. При индексе (category_id, price DESC) и небольшом числе категорий LATERAL читает только нужные строки, а оконный вариант обрабатывает всю таблицу. Выбор функции зависит от требования к равенству цен.",
+              "common_mistake": "Написать WHERE ROW_NUMBER() OVER (...) <= 3. PostgreSQL вернёт ошибку: оконные функции в WHERE запрещены.",
+              "interview": {
+                "sample_answer": "Использую оконную функцию: ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) в подзапросе, а снаружи фильтр rn <= 3. Уточняю, что делать при одинаковой цене: если нужны все товары с ценой из топа, беру DENSE_RANK. Для больших таблиц с индексом по категории и цене рассматриваю LATERAL с LIMIT 3 на каждую категорию.",
+                "follow_up": "Почему нельзя просто добавить LIMIT 3 к запросу с GROUP BY category?",
+                "follow_up_answer": "LIMIT применяется ко всему итоговому набору, а не к группам. Он вернёт три строки на весь запрос."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-window.html",
+                "https://www.postgresql.org/docs/current/functions-window.html"
+              ]
+            },
+            {
+              "id": "concept-647",
+              "source_question_ids": [
+                647
+              ],
+              "title": "Накопительная сумма по дням",
+              "explanation": "Накопительная сумма — это сумма всех значений от начала периода до текущей строки. Сначала заказы группируют по дню, затем поверх дневных сумм применяют окно SUM(...) OVER (ORDER BY day). Окно не схлопывает строки, а добавляет к каждой результат расчёта.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, day TEXT, amount INTEGER)')\ndb.executemany('INSERT INTO orders (day, amount) VALUES (?, ?)', [\n    ('2024-05-01', 100), ('2024-05-01', 50),\n    ('2024-05-02', 30), ('2024-05-04', 20),\n])\nquery = '''\nSELECT day,\n       SUM(amount) AS daily,\n       SUM(SUM(amount)) OVER (ORDER BY day) AS running_total\nFROM orders\nGROUP BY day\nORDER BY day\n'''\nfor row in db.execute(query):\n    print(row)",
+                "output": "('2024-05-01', 150, 150)\n('2024-05-02', 30, 180)\n('2024-05-04', 20, 200)",
+                "walkthrough": "GROUP BY day даёт дневную сумму. Внешний SUM(...) OVER складывает дневные суммы по порядку дат. Вложенный SUM(SUM(amount)) допустим: окно вычисляется после группировки. Дня 2024-05-03 нет, потому что в нём не было заказов."
+              },
+              "details": "Если указан только ORDER BY, рамка окна по умолчанию — RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. При RANGE строки с одинаковым значением ORDER BY считаются вместе. Если считать окно по отдельным заказам без группировки, все заказы одного дня получат одинаковую итоговую сумму. Явная рамка ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW считает построчно. В PostgreSQL день из timestamp получают через created_at::date или date_trunc('day', created_at). Чтобы показать дни без заказов, добавляют generate_series и LEFT JOIN.",
+              "common_mistake": "Считать накопительную сумму коррелированным подзапросом для каждой строки. Это O(n²), а оконная функция делает один проход по отсортированным данным.",
+              "interview": {
+                "sample_answer": "Группирую заказы по дню и считаю SUM(amount). Поверх этого применяю оконную функцию SUM(SUM(amount)) OVER (ORDER BY day). Окно не уменьшает число строк и для каждого дня возвращает сумму с начала периода. Если нужен итог по каждому пользователю отдельно, добавляю PARTITION BY user_id.",
+                "follow_up": "Чем рамка ROWS отличается от RANGE в таком окне?",
+                "follow_up_answer": "ROWS считает физические строки до текущей. RANGE включает все строки с тем же значением ключа сортировки, поэтому одинаковые даты получают одну сумму."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-window.html",
+                "https://www.postgresql.org/docs/current/sql-expressions.html"
+              ]
+            },
+            {
+              "id": "concept-648",
+              "source_question_ids": [
+                648
+              ],
+              "title": "Фильтр по периоду и HAVING",
+              "explanation": "WHERE фильтрует строки до группировки, HAVING фильтрует группы после неё. Поэтому период задают в WHERE, а условие на число заказов — в HAVING COUNT(*) > 3. Сначала уточняют, что значит «последний месяц»: 30 дней назад от текущего момента или прошлый календарный месяц.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, created_at TEXT)')\nrows = [(1, '2024-05-02')] * 4 + [(2, '2024-05-10')] * 3 + [(2, '2024-03-01')] * 2\ndb.executemany('INSERT INTO orders (user_id, created_at) VALUES (?, ?)', rows)\nquery = '''\nSELECT user_id, COUNT(*) AS orders_count\nFROM orders\nWHERE created_at >= ? AND created_at < ?\nGROUP BY user_id\nHAVING COUNT(*) > 3\n'''\nprint(db.execute(query, ('2024-05-01', '2024-06-01')).fetchall())",
+                "output": "[(1, 4)]",
+                "walkthrough": "Границы периода переданы параметрами как полуоткрытый интервал [1 мая, 1 июня). У пользователя 1 четыре заказа в мае, он проходит HAVING. У пользователя 2 три заказа в мае и два в марте: мартовские отсекает WHERE, а трёх недостаточно."
+              },
+              "details": "В PostgreSQL скользящий месяц: WHERE created_at >= now() - interval '1 month'. Прошлый календарный месяц: created_at >= date_trunc('month', now()) - interval '1 month' AND created_at < date_trunc('month', now()). Для таких запросов полезен индекс (created_at) или (user_id, created_at). Полуоткрытый интервал >= и < не теряет события последнего дня и не зависит от точности времени. Если нужны данные пользователя, результат соединяют с users или используют подзапрос.",
+              "common_mistake": "Писать условие COUNT(*) > 3 в WHERE. Агрегаты в WHERE недопустимы, потому что группы ещё не построены.",
+              "interview": {
+                "sample_answer": "Уточняю период: скользящие 30 дней или прошлый календарный месяц. Затем пишу SELECT user_id, COUNT(*) FROM orders WHERE created_at >= now() - interval '1 month' GROUP BY user_id HAVING COUNT(*) > 3. WHERE сокращает строки до группировки, HAVING отбирает группы. Для скорости нужен индекс по created_at.",
+                "follow_up": "Можно ли условие на период перенести в HAVING?",
+                "follow_up_answer": "Технически только через агрегаты, и это хуже: база сначала сгруппирует все заказы. Фильтр строк должен стоять в WHERE."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/tutorial-agg.html",
+                "https://www.postgresql.org/docs/current/functions-datetime.html"
+              ]
+            },
+            {
+              "id": "concept-649",
+              "source_question_ids": [
+                649
+              ],
+              "title": "Отчёт по месяцам с пустыми месяцами",
+              "explanation": "GROUP BY по таблице заказов не создаст месяц, в котором нет ни одной строки. Поэтому сначала строят полный список месяцев, а затем присоединяют к нему заказы через LEFT JOIN. Считать нужно COUNT(o.id): COUNT(*) посчитал бы пустой месяц как 1.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, created_at TEXT)')\ndb.executemany('INSERT INTO orders (created_at) VALUES (?)', [\n    ('2024-01-15',), ('2024-01-20',), ('2024-03-05',),\n])\nquery = '''\nWITH RECURSIVE months(m) AS (\n    SELECT '2024-01-01'\n    UNION ALL\n    SELECT date(m, '+1 month') FROM months WHERE m < '2024-04-01'\n)\nSELECT strftime('%Y-%m', months.m) AS month, COUNT(o.id) AS orders_count\nFROM months\nLEFT JOIN orders AS o\n    ON o.created_at >= months.m AND o.created_at < date(months.m, '+1 month')\nGROUP BY months.m\nORDER BY months.m\n'''\nfor row in db.execute(query):\n    print(row)",
+                "output": "('2024-01', 2)\n('2024-02', 0)\n('2024-03', 1)\n('2024-04', 0)",
+                "walkthrough": "Рекурсивный CTE строит четыре месяца. LEFT JOIN сохраняет месяцы без заказов, а COUNT(o.id) не считает NULL. Февраль и апрель получают 0. В PostgreSQL список месяцев проще получить через generate_series(date '2024-01-01', date '2024-04-01', interval '1 month')."
+              },
+              "details": "В PostgreSQL типичный запрос: FROM generate_series(...) AS m(month) LEFT JOIN orders o ON o.created_at >= m.month AND o.created_at < m.month + interval '1 month'. Условие на диапазон лучше, чем date_trunc('month', o.created_at) = m.month: оно может использовать индекс по created_at. Фильтры по заказам, например статус, ставят в ON, а не в WHERE. Условие в WHERE на правую таблицу отбросит строки с NULL и превратит LEFT JOIN во внутреннее соединение.",
+              "common_mistake": "Добавить WHERE o.status = 'paid' после LEFT JOIN. Пустые месяцы исчезнут, потому что у них o.status равен NULL.",
+              "interview": {
+                "sample_answer": "Генерирую календарь месяцев через generate_series и присоединяю к нему заказы LEFT JOIN по диапазону дат. Группирую по месяцу и считаю COUNT(o.id), чтобы пустые месяцы дали 0. Дополнительные условия на заказы пишу в ON, иначе LEFT JOIN станет внутренним.",
+                "follow_up": "Почему COUNT(*) здесь даёт неверный результат?",
+                "follow_up_answer": "COUNT(*) считает строки, а LEFT JOIN оставляет для пустого месяца одну строку с NULL. COUNT(o.id) пропускает NULL и даёт 0."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-srf.html",
+                "https://www.postgresql.org/docs/current/queries-with.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-23-predicates",
+          "version": 1,
+          "title": "Предикаты и выражения: SELECT *, EXISTS, COALESCE, CASE",
+          "overview": "Здесь собраны конструкции, которые встречаются почти в каждом запросе backend-сервиса. Ошибки в них не падают с исключением, а тихо дают неверные данные: потерянные строки из-за NULL, лишние колонки, неверные отчёты.",
+          "practice": "Найди пользователей без оплаченных заказов через NOT EXISTS и выведи для каждого отображаемое имя через COALESCE и категорию активности через CASE.",
+          "concepts": [
+            {
+              "id": "concept-650",
+              "source_question_ids": [
+                650
+              ],
+              "title": "Почему SELECT * опасен в production",
+              "explanation": "SELECT * возвращает все колонки, которые есть в таблице сейчас. Код же обычно рассчитан на определённый набор полей. После миграции запрос может вернуть больше данных, чем нужно, включая секретные поля. Явный список колонок делает контракт запроса стабильным.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)')\ndb.execute(\"INSERT INTO users (name) VALUES ('Ann')\")\nuser_id, name = db.execute('SELECT * FROM users').fetchone()\nprint(user_id, name)\ndb.execute('ALTER TABLE users ADD COLUMN password_hash TEXT')\ntry:\n    user_id, name = db.execute('SELECT * FROM users').fetchone()\nexcept ValueError as exc:\n    print(type(exc).__name__)\nprint(db.execute('SELECT id, name FROM users').fetchone())",
+                "output": "1 Ann\nValueError\n(1, 'Ann')",
+                "walkthrough": "Код распаковывает две колонки. После ALTER TABLE в таблице три колонки, и та же строка кода падает с ValueError. Запрос с явным списком id, name продолжает работать и не тянет password_hash."
+              },
+              "details": "Лишние колонки увеличивают объём данных по сети и память приложения, особенно с большими text, jsonb и bytea. В PostgreSQL большие значения сжимаются и выносятся в отдельное TOAST-хранилище, когда строка превышает примерно 2 КБ; их чтение и распаковка стоят дополнительной работы. Явный список колонок позволяет Index Only Scan, если все нужные поля есть в индексе. В JOIN со * появляются одноимённые колонки, например два id. В ORM аналог — загрузка всей модели; в SQLAlchemy можно выбрать конкретные колонки через select(User.id, User.name) или отложить тяжёлые через deferred. Для ad-hoc запросов в консоли SELECT * допустим.",
+              "common_mistake": "Отдавать в API результат SELECT * напрямую. После добавления поля вроде password_hash оно может утечь клиенту.",
+              "interview": {
+                "sample_answer": "SELECT * делает запрос зависимым от текущей схемы таблицы. После миграции код может сломаться или начать отдавать лишние и даже секретные поля. Он тянет ненужные данные, в том числе большие колонки из TOAST, и мешает Index Only Scan. Поэтому в production я перечисляю нужные колонки явно, а * оставляю для отладки в консоли.",
+                "follow_up": "Есть ли случаи, когда SELECT * допустим?",
+                "follow_up_answer": "В интерактивной отладке и в EXISTS (SELECT * ...), где список колонок не важен. В коде приложения лучше явный список."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-select.html",
+                "https://www.postgresql.org/docs/current/indexes-index-only-scans.html"
+              ]
+            },
+            {
+              "id": "concept-651",
+              "source_question_ids": [
+                651,
+                652
+              ],
+              "title": "EXISTS, IN и anti-join через NOT EXISTS",
+              "explanation": "EXISTS проверяет, есть ли хотя бы одна подходящая строка, и может остановиться на первой. IN сравнивает значение со списком или результатом подзапроса. Для положительной проверки они обычно эквивалентны. Anti-join — это выбор строк, для которых пары в другой таблице нет, например пользователей без заказов. Его надёжно выражают через NOT EXISTS.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER)')\ndb.executemany('INSERT INTO users VALUES (?, ?)', [(1, 'Ann'), (2, 'Bob'), (3, 'Eve')])\ndb.executemany('INSERT INTO orders (user_id) VALUES (?)', [(1,), (1,), (None,)])\nsemi = '''SELECT name FROM users u\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)'''\nanti = '''SELECT name FROM users u\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)'''\nnot_in = 'SELECT name FROM users WHERE id NOT IN (SELECT user_id FROM orders)'\nprint(db.execute(semi).fetchall())\nprint(db.execute(anti).fetchall())\nprint(db.execute(not_in).fetchall())",
+                "output": "[('Ann',)]\n[('Bob',), ('Eve',)]\n[]",
+                "walkthrough": "EXISTS находит Ann, у которой есть заказы. NOT EXISTS корректно возвращает Bob и Eve. NOT IN возвращает пустой список: в orders есть user_id = NULL, а сравнение id <> NULL даёт UNKNOWN для каждой строки."
+              },
+              "table": {
+                "columns": [
+                  "Конструкция",
+                  "Есть NULL в подзапросе",
+                  "План в PostgreSQL"
+                ],
+                "rows": [
+                  [
+                    "EXISTS / IN (подзапрос)",
+                    "результат одинаков",
+                    "обычно semi-join"
+                  ],
+                  [
+                    "NOT EXISTS",
+                    "работает корректно",
+                    "anti-join"
+                  ],
+                  [
+                    "NOT IN (подзапрос)",
+                    "возвращает пусто",
+                    "часто hashed SubPlan, не anti-join"
+                  ],
+                  [
+                    "LEFT JOIN ... IS NULL",
+                    "работает корректно",
+                    "anti-join"
+                  ]
+                ]
+              },
+              "details": "Планировщик PostgreSQL превращает IN (подзапрос) и EXISTS в semi-join, а NOT EXISTS — в anti-join. Для них доступны Hash, Merge и Nested Loop. NOT IN нельзя так переписать из-за семантики NULL: если в подзапросе есть NULL, результат пуст. Поэтому NOT IN часто выполняется через hashed SubPlan, а при большом подзапросе, не помещающемся в work_mem, — повторным просмотром для каждой строки. Различия в плане проявляются и при коррелированных подзапросах, и при IN со списком литералов. Эквивалент anti-join — LEFT JOIN ... WHERE right.id IS NULL.",
+              "common_mistake": "Писать WHERE id NOT IN (SELECT user_id FROM orders), когда user_id допускает NULL. Одна такая строка обнуляет весь результат.",
+              "interview": {
+                "sample_answer": "EXISTS проверяет существование строки и прекращает поиск на первом совпадении. IN сравнивает значение с набором. Для положительной проверки PostgreSQL обычно строит одинаковый semi-join. Разница важна для отрицания: NOT IN при NULL в подзапросе возвращает пустой результат и плохо оптимизируется. Поэтому anti-join, например пользователей без заказов, я пишу через NOT EXISTS или LEFT JOIN ... IS NULL.",
+                "follow_up": "Почему NOT IN с NULL ничего не возвращает?",
+                "follow_up_answer": "x NOT IN (1, NULL) раскрывается в x <> 1 AND x <> NULL. Второе сравнение даёт UNKNOWN, поэтому всё условие не бывает TRUE."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-subquery.html",
+                "https://www.postgresql.org/docs/current/using-explain.html"
+              ]
+            },
+            {
+              "id": "concept-653",
+              "source_question_ids": [
+                653
+              ],
+              "title": "COALESCE и значения по умолчанию",
+              "explanation": "COALESCE(a, b, ...) возвращает первый аргумент, который не равен NULL. Если все аргументы NULL, результатом будет NULL. Его используют для значений по умолчанию: показать имя, если нет никнейма, или вернуть 0 вместо NULL в сумме. Это важно, потому что NULL заражает арифметику: 10 + NULL даёт NULL.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, nickname TEXT, name TEXT)')\ndb.execute('CREATE TABLE payments (user_id INTEGER, amount INTEGER)')\ndb.executemany('INSERT INTO users VALUES (?, ?, ?)', [(1, 'neo', 'Ann'), (2, None, 'Bob')])\ndb.execute('INSERT INTO payments VALUES (1, 70)')\nquery = '''\nSELECT COALESCE(u.nickname, u.name) AS display_name,\n       SUM(p.amount) AS raw_total,\n       COALESCE(SUM(p.amount), 0) AS total\nFROM users u\nLEFT JOIN payments p ON p.user_id = u.id\nGROUP BY u.id\nORDER BY u.id\n'''\nfor row in db.execute(query):\n    print(row)\nprint(db.execute('SELECT 10 + NULL, COALESCE(NULL, NULL, 5)').fetchone())",
+                "output": "('neo', 70, 70)\n('Bob', None, 0)\n(None, 5)",
+                "walkthrough": "У Bob нет никнейма, и COALESCE берёт name. У Bob нет платежей, поэтому SUM после LEFT JOIN возвращает NULL, а COALESCE превращает его в 0. Последняя строка показывает, что сложение с NULL даёт NULL."
+              },
+              "details": "COALESCE вычисляет аргументы слева направо и останавливается на первом не-NULL, поэтому следующие выражения могут не вычисляться. Все аргументы должны приводиться к общему типу: COALESCE(int_col, 'нет') вызовет ошибку в PostgreSQL. SUM, AVG, MAX по пустому набору возвращают NULL, а COUNT — 0. COALESCE(col, 0) в WHERE мешает использовать обычный индекс по col. NULLIF(a, b) делает обратное: возвращает NULL, если a = b, например для защиты от деления на ноль.",
+              "common_mistake": "Подставлять пустую строку или 0 через COALESCE там, где NULL означает «неизвестно». Отчёт начнёт выдавать отсутствие данных за реальный ноль.",
+              "interview": {
+                "sample_answer": "COALESCE возвращает первый не-NULL аргумент. Я использую его для значений по умолчанию: COALESCE(SUM(amount), 0) после LEFT JOIN, где у пользователя нет платежей, или COALESCE(nickname, name) для отображаемого имени. Аргументы должны быть совместимых типов. NULL заражает арифметику и сравнения, поэтому COALESCE нужен, когда отсутствие значения действительно означает значение по умолчанию.",
+                "follow_up": "Что вернёт SUM по пустому набору строк, а что COUNT?",
+                "follow_up_answer": "SUM вернёт NULL, COUNT — 0. Поэтому сумму часто оборачивают в COALESCE(..., 0)."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-conditional.html",
+                "https://www.postgresql.org/docs/current/functions-aggregate.html"
+              ]
+            },
+            {
+              "id": "concept-654",
+              "source_question_ids": [
+                654
+              ],
+              "title": "CASE WHEN для группировки по диапазонам",
+              "explanation": "CASE WHEN вычисляет значение по условиям, как if/elif/else. Если по нему группировать, получится распределение строк по корзинам: маленькие, средние и крупные заказы. Условия проверяются сверху вниз, и срабатывает первое истинное. ELSE задаёт значение, если ни одно условие не подошло; без ELSE результат будет NULL.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE orders (id INTEGER PRIMARY KEY, amount INTEGER)')\ndb.executemany('INSERT INTO orders (amount) VALUES (?)', [(5,), (50,), (99,), (100,), (700,), (None,)])\nquery = '''\nSELECT CASE\n           WHEN amount < 100 THEN 'small'\n           WHEN amount < 500 THEN 'medium'\n           WHEN amount >= 500 THEN 'large'\n           ELSE 'unknown'\n       END AS bucket,\n       COUNT(*) AS orders_count\nFROM orders\nGROUP BY bucket\nORDER BY MIN(amount) NULLS LAST\n'''\nfor row in db.execute(query):\n    print(row)",
+                "output": "('small', 3)\n('medium', 1)\n('large', 1)\n('unknown', 1)",
+                "walkthrough": "Каждый заказ попадает в первую подходящую ветку: 99 — в small, 100 — в medium. Сумма NULL не проходит ни одно сравнение и попадает в ELSE 'unknown'. GROUP BY bucket считает строки в каждой корзине, а ORDER BY MIN(amount) NULLS LAST упорядочивает корзины по возрастанию."
+              },
+              "details": "Границы удобно задавать полуоткрытыми: < 100, затем < 500. Благодаря порядку веток не нужно писать amount >= 100 AND amount < 500, и значения на границе не теряются. GROUP BY по псевдониму из SELECT поддерживают PostgreSQL и SQLite, но не стандарт; переносимо повторить выражение или GROUP BY 1. Для равных интервалов в PostgreSQL есть width_bucket. Через CASE внутри агрегата строят сводные колонки, но в PostgreSQL для этого лучше COUNT(*) FILTER (WHERE ...).",
+              "common_mistake": "Перекрывать диапазоны или пропускать границу: WHEN amount < 100 и WHEN amount > 100. Заказ ровно на 100 уйдёт в ELSE или станет NULL.",
+              "interview": {
+                "sample_answer": "Пишу CASE WHEN amount < 100 THEN 'small' WHEN amount < 500 THEN 'medium' ELSE 'large' END и группирую по этому выражению с COUNT(*). Ветки проверяются по порядку, поэтому границы получаются без перекрытий. Отдельно продумываю NULL: он не проходит сравнения и уходит в ELSE. Если нужны счётчики в колонках, использую COUNT(*) FILTER (WHERE ...).",
+                "follow_up": "Что вернёт CASE без ELSE, если ни одно условие не выполнено?",
+                "follow_up_answer": "NULL. Такие строки образуют отдельную группу с ключом NULL."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/functions-conditional.html",
+                "https://www.postgresql.org/docs/current/sql-select.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-23-time-and-writes",
+          "version": 1,
+          "title": "Время, UPSERT и массовые изменения",
+          "overview": "Даты и часовые пояса, повторные вставки, счётчики и массовые обновления — частые источники тихих багов и гонок в backend. Здесь разберём, как PostgreSQL сравнивает время, как атомарно писать данные одной командой и как обновлять тысячи строк без тысяч запросов.",
+          "practice": "Спроектируй таблицу счётчиков просмотров (post_id, day, views) и напиши одну команду, которая создаёт строку за день или увеличивает views на 1.",
+          "concepts": [
+            {
+              "id": "concept-655",
+              "source_question_ids": [
+                655
+              ],
+              "title": "Сравнение date и timestamp",
+              "explanation": "При сравнении date с timestamp PostgreSQL приводит дату к timestamp на полночь этого дня. Поэтому дата 2024-05-31 равна моменту 2024-05-31 00:00, а событие в 15:30 того же дня уже больше неё. Из-за этого фильтр created_at <= '2024-05-31' теряет почти весь последний день. Надёжный способ — полуоткрытый интервал: >= начала и < следующего дня.",
+              "example": {
+                "language": "sql",
+                "code": "SELECT DATE '2024-05-01' = TIMESTAMP '2024-05-01 00:00' AS midnight,\n       DATE '2024-05-01' = TIMESTAMP '2024-05-01 15:30' AS afternoon,\n       TIMESTAMP '2024-05-31 15:30' <= DATE '2024-05-31' AS in_range;\n\n-- Правильный фильтр за май:\n-- WHERE created_at >= DATE '2024-05-01' AND created_at < DATE '2024-06-01'",
+                "output": " midnight | afternoon | in_range\n----------+-----------+----------\n t        | f         | f\n(1 row)",
+                "walkthrough": "Дата превращается в полночь, поэтому равенство выполняется только для 00:00. Событие 31 мая в 15:30 не проходит условие <= DATE '2024-05-31'. Полуоткрытый интервал включает весь май при любой точности времени."
+              },
+              "table": {
+                "columns": [
+                  "Условие",
+                  "Что получится"
+                ],
+                "rows": [
+                  [
+                    "created_at = DATE '2024-05-01'",
+                    "только события ровно в 00:00"
+                  ],
+                  [
+                    "created_at <= DATE '2024-05-31'",
+                    "теряется 31 мая после полуночи"
+                  ],
+                  [
+                    "created_at::date = DATE '2024-05-01'",
+                    "верно, но обычный индекс по created_at не используется"
+                  ],
+                  [
+                    ">= DATE '2024-05-01' AND < DATE '2024-05-02'",
+                    "верно и использует индекс"
+                  ]
+                ]
+              },
+              "details": "Если колонка имеет тип timestamptz, дата приводится к полуночи в часовом поясе сессии (параметр TimeZone). Один и тот же запрос с разными настройками сессии вернёт разные строки. Приведение created_at::date делает условие выражением над колонкой, и B-tree индекс по created_at для него не подходит. Лучший выход — условие-диапазон; индекс по выражению возможен для timestamp, но не для timestamptz, потому что такое приведение зависит от пояса сессии и не является IMMUTABLE. BETWEEN включает обе границы, поэтому для времени он так же опасен, как <=.",
+              "common_mistake": "Писать WHERE created_at BETWEEN '2024-05-01' AND '2024-05-31'. Правая граница означает полночь 31 мая, и события этого дня пропадут.",
+              "interview": {
+                "sample_answer": "PostgreSQL приводит date к timestamp на полночь, и сравнение идёт уже как между моментами времени. Поэтому равенство timestamp с датой почти никогда не выполняется, а условие <= дата теряет последний день. Я фильтрую полуоткрытым интервалом: >= начала дня и < начала следующего. Так работает индекс и не важна точность времени. Для timestamptz учитываю, что полночь берётся в часовом поясе сессии.",
+                "follow_up": "Почему WHERE created_at::date = '2024-05-01' может быть медленным?",
+                "follow_up_answer": "Это условие по выражению, а не по колонке, поэтому индекс по created_at не используется. Лучше переписать его диапазоном >= '2024-05-01' AND < '2024-05-02'."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/datatype-datetime.html",
+                "https://www.postgresql.org/docs/current/functions-datetime.html"
+              ]
+            },
+            {
+              "id": "concept-656",
+              "source_question_ids": [
+                656
+              ],
+              "title": "timestamptz и timestamp без часового пояса",
+              "explanation": "timestamp without time zone хранит «время на настенных часах» без привязки к поясу. timestamp with time zone (timestamptz) хранит конкретный момент времени. При вводе он переводится в UTC, а при выводе показывается в часовом поясе сессии. Сам часовой пояс в колонке не хранится. Для событий вроде создания заказа нужен timestamptz.",
+              "example": {
+                "language": "sql",
+                "code": "SET TIME ZONE 'UTC';\nSELECT TIMESTAMPTZ '2024-03-10 12:00+03' AS with_tz,\n       TIMESTAMP   '2024-03-10 12:00+03' AS without_tz;\n\nSET TIME ZONE 'Europe/Moscow';\nSELECT TIMESTAMPTZ '2024-03-10 12:00+03' AS with_tz;",
+                "output": "SET\n        with_tz         |     without_tz\n------------------------+---------------------\n 2024-03-10 09:00:00+00 | 2024-03-10 12:00:00\n(1 row)\n\nSET\n        with_tz\n------------------------\n 2024-03-10 12:00:00+03\n(1 row)",
+                "walkthrough": "timestamptz перевёл 12:00 по +03 в момент 09:00 UTC и показал его в поясе сессии. timestamp молча отбросил смещение +03 и сохранил 12:00 как есть. После смены пояса сессии тот же момент выводится как 12:00+03: значение не изменилось, изменилось только отображение."
+              },
+              "table": {
+                "columns": [
+                  "Тип",
+                  "Что хранит",
+                  "Когда подходит"
+                ],
+                "rows": [
+                  [
+                    "timestamptz",
+                    "момент времени (внутри UTC)",
+                    "события: создание, оплата, логи"
+                  ],
+                  [
+                    "timestamp",
+                    "дату и время без пояса",
+                    "расписание «в 9:00 по местному времени»"
+                  ],
+                  [
+                    "date",
+                    "только дату",
+                    "день рождения, отчётный день"
+                  ]
+                ]
+              },
+              "details": "Оба типа занимают 8 байт и имеют точность до микросекунды. Смещение в литерале для timestamp without time zone игнорируется без ошибки. Приведение timestamp к timestamptz и обратно зависит от TimeZone сессии, поэтому смешивать типы опасно. Конструкция AT TIME ZONE переводит значение между типами для указанного пояса. В Python asyncpg и psycopg возвращают для timestamptz aware datetime, а для timestamp — naive; в SQLAlchemy это DateTime(timezone=True).",
+              "common_mistake": "Хранить время событий в timestamp и записывать туда локальное время серверов в разных поясах. Сравнение и сортировка таких значений дают неверный порядок.",
+              "interview": {
+                "sample_answer": "timestamptz хранит абсолютный момент: при записи значение переводится в UTC, при чтении показывается в поясе сессии. Сам пояс не сохраняется. timestamp хранит дату и время без привязки к поясу и игнорирует смещение во вводе. Для событий я использую timestamptz, а timestamp — только для локального времени вроде расписания, где важен именно «час на часах».",
+                "follow_up": "Хранит ли timestamptz исходный часовой пояс клиента?",
+                "follow_up_answer": "Нет. Хранится только момент в UTC. Если пояс клиента важен, его сохраняют отдельной колонкой."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/datatype-datetime.html",
+                "https://www.postgresql.org/docs/current/functions-datetime.html"
+              ]
+            },
+            {
+              "id": "concept-657",
+              "source_question_ids": [
+                657
+              ],
+              "title": "INSERT ... ON CONFLICT (UPSERT)",
+              "explanation": "ON CONFLICT задаёт, что делать, если вставка нарушает уникальное ограничение. DO NOTHING пропускает строку без ошибки. DO UPDATE обновляет существующую строку, а предложенные значения доступны через псевдотаблицу EXCLUDED. Всё выполняется одной атомарной командой.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE settings (user_id INTEGER, key TEXT, value TEXT, '\n           'PRIMARY KEY (user_id, key))')\nupsert = '''\nINSERT INTO settings (user_id, key, value) VALUES (?, ?, ?)\nON CONFLICT (user_id, key) DO UPDATE SET value = excluded.value\nRETURNING value\n'''\nprint(db.execute(upsert, (1, 'theme', 'light')).fetchone())\nprint(db.execute(upsert, (1, 'theme', 'dark')).fetchone())\nskip = '''\nINSERT INTO settings (user_id, key, value) VALUES (1, 'theme', 'blue')\nON CONFLICT DO NOTHING\n'''\nprint(db.execute(skip).rowcount)\nprint(db.execute('SELECT * FROM settings').fetchall())",
+                "output": "('light',)\n('dark',)\n0\n[(1, 'theme', 'dark')]",
+                "walkthrough": "Первая вставка создаёт настройку, вторая натыкается на первичный ключ и обновляет value из EXCLUDED. RETURNING возвращает итоговое значение. Вставка с DO NOTHING ничего не меняет, rowcount равен 0. Синтаксис UPSERT в SQLite повторяет PostgreSQL."
+              },
+              "details": "Цель конфликта задают колонками уникального индекса или ON CONSTRAINT имя. Без цели допустим только DO NOTHING. В отличие от схемы «SELECT, потом INSERT или UPDATE», ON CONFLICT в READ COMMITTED гарантирует результат «вставлено или обновлено» даже при конкурентных запросах. В DO UPDATE можно добавить WHERE, чтобы не перезаписывать строку без изменений. Одна команда не может затронуть одну строку дважды: дубли ключа внутри одного INSERT ... VALUES вызовут ошибку. Последовательность SERIAL/IDENTITY расходуется и при конфликте. В PostgreSQL 15+ есть также MERGE, но для простого UPSERT ON CONFLICT остаётся основным инструментом.",
+              "common_mistake": "Делать SELECT, а затем INSERT, если строки нет. Между командами другой запрос вставит ту же строку, и вторая вставка получит ошибку уникальности.",
+              "interview": {
+                "sample_answer": "ON CONFLICT — это UPSERT в PostgreSQL. Он перехватывает нарушение уникального ограничения: DO NOTHING пропускает строку, DO UPDATE обновляет существующую, используя EXCLUDED для новых значений. Это атомарно и безопасно при конкурентных запросах, в отличие от проверки через SELECT. Я использую его для идемпотентных вставок, синхронизации справочников и счётчиков.",
+                "follow_up": "Что такое EXCLUDED?",
+                "follow_up_answer": "Псевдотаблица со строкой, которую пытались вставить. Через неё в DO UPDATE берут новые значения: SET value = EXCLUDED.value."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-insert.html"
+              ]
+            },
+            {
+              "id": "concept-658",
+              "source_question_ids": [
+                658
+              ],
+              "title": "Атомарный инкремент счётчика",
+              "explanation": "Счётчик нельзя увеличивать в приложении схемой «прочитал, прибавил, записал». Два параллельных запроса прочитают одно значение, и одно увеличение потеряется. Правильно поручить вычисление базе: UPDATE ... SET views = views + 1. Строка блокируется на время обновления, и конкурентные обновления выполняются по очереди.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE posts (id INTEGER PRIMARY KEY, views INTEGER NOT NULL)')\ndb.execute('INSERT INTO posts VALUES (1, 0)')\n\n# Два обработчика сначала читают, потом пишут: классическая гонка.\nseen_by_a = db.execute('SELECT views FROM posts WHERE id = 1').fetchone()[0]\nseen_by_b = db.execute('SELECT views FROM posts WHERE id = 1').fetchone()[0]\ndb.execute('UPDATE posts SET views = ? WHERE id = 1', (seen_by_a + 1,))\ndb.execute('UPDATE posts SET views = ? WHERE id = 1', (seen_by_b + 1,))\nprint(db.execute('SELECT views FROM posts').fetchone())\n\n# Атомарный инкремент: чтение и запись внутри одной команды.\natomic = 'UPDATE posts SET views = views + 1 WHERE id = 1 RETURNING views'\nprint(db.execute(atomic).fetchone())\nprint(db.execute(atomic).fetchone())",
+                "output": "(1,)\n(2,)\n(3,)",
+                "walkthrough": "Два «обработчика» прочитали 0 и оба записали 1: одно увеличение потеряно. Атомарный UPDATE вычисляет новое значение из текущего внутри команды. RETURNING сразу возвращает результат без отдельного SELECT."
+              },
+              "details": "В PostgreSQL UPDATE берёт блокировку строки. Второй UPDATE в READ COMMITTED дождётся первой транзакции, перечитает актуальную версию строки и прибавит 1 к ней. Если строки может не быть, используют INSERT ... ON CONFLICT (id) DO UPDATE SET views = counters.views + 1. Для очень горячих счётчиков одна строка становится точкой конкуренции; тогда пишут приращения в отдельную таблицу и периодически агрегируют. В SQLAlchemy аналог — update(Post).values(views=Post.views + 1), в Django — F('views') + 1.",
+              "common_mistake": "Читать объект ORM, менять post.views += 1 в Python и сохранять. Это та же гонка «прочитал-изменил-записал», только скрытая за ORM.",
+              "interview": {
+                "sample_answer": "Пишу UPDATE posts SET views = views + 1 WHERE id = $1 RETURNING views. Новое значение вычисляется внутри базы из текущей версии строки под блокировкой, поэтому конкурентные увеличения не теряются. Если строки может не быть, использую INSERT ... ON CONFLICT DO UPDATE. В ORM применяю выражения вроде Post.views + 1 вместо изменения поля в Python.",
+                "follow_up": "Что произойдёт со вторым конкурентным UPDATE той же строки в READ COMMITTED?",
+                "follow_up_answer": "Он подождёт фиксации первой транзакции, затем перечитает свежую версию строки и применит своё увеличение к ней."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-update.html",
+                "https://www.postgresql.org/docs/current/transaction-iso.html"
+              ]
+            },
+            {
+              "id": "concept-659",
+              "source_question_ids": [
+                659
+              ],
+              "title": "Пакетное обновление тысяч строк",
+              "explanation": "Обновлять тысячи строк по одной команде на строку медленно: каждая команда — отдельный сетевой обмен и разбор запроса. Эффективнее отправить новые значения пачкой и обновить таблицу одной командой UPDATE ... FROM. Источником служат VALUES, массивы или временная таблица. Всё делают в одной транзакции или в нескольких крупных пачках.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE products (id INTEGER PRIMARY KEY, price INTEGER)')\ndb.executemany('INSERT INTO products VALUES (?, ?)', [(i, 100) for i in range(1, 5001)])\nnew_prices = [(i, 100 + i % 7) for i in range(1, 5001)]\n\nwith db:  # одна транзакция на пакет\n    db.execute('CREATE TEMP TABLE new_prices (id INTEGER PRIMARY KEY, price INTEGER)')\n    db.executemany('INSERT INTO new_prices VALUES (?, ?)', new_prices)\n    updated = db.execute('''\n        UPDATE products SET price = n.price\n        FROM new_prices AS n\n        WHERE products.id = n.id AND products.price <> n.price\n    ''').rowcount\nprint(updated)\nprint(db.execute('SELECT price FROM products WHERE id IN (6, 7) ORDER BY id').fetchall())",
+                "output": "4286\n[(106,), (100,)]",
+                "walkthrough": "Новые цены загружаются во временную таблицу одной executemany. Затем одна команда UPDATE ... FROM обновляет все совпавшие строки. Условие products.price <> n.price пропускает строки без изменений, поэтому обновлено 4286 из 5000. Синтаксис UPDATE ... FROM такой же в PostgreSQL."
+              },
+              "details": "В PostgreSQL популярны варианты: UPDATE t SET price = v.price FROM (VALUES (1, 10), (2, 20)) AS v(id, price) WHERE t.id = v.id или FROM unnest($1::int[], $2::int[]) AS v(id, price) с двумя массивами параметров. Для сотен тысяч строк данные грузят через COPY во временную таблицу. Очень большие обновления делят на пачки по несколько тысяч строк. Так короче блокировки строк и меньше нагрузка на WAL, а autovacuum успевает убирать старые версии: каждый UPDATE в MVCC создаёт новую версию строки. Пропуск строк без изменений экономит запись и WAL.",
+              "common_mistake": "Вызывать session.execute(update(...)) в цикле по одной строке с commit после каждой. Тысячи коммитов и обменов с сервером делают операцию на порядки медленнее.",
+              "interview": {
+                "sample_answer": "Не обновляю по строке. Передаю новые значения пачкой через VALUES, массивы с unnest или временную таблицу, загруженную через COPY, и выполняю один UPDATE ... FROM с соединением по ключу. Пропускаю строки, где значение не меняется. Если строк очень много, делю работу на пачки по несколько тысяч в отдельных транзакциях, чтобы не держать блокировки долго.",
+                "follow_up": "Зачем делить очень большое обновление на пачки?",
+                "follow_up_answer": "Одна огромная транзакция долго держит блокировки строк, создаёт много мёртвых версий и всплеск WAL. Пачки сокращают блокировки и дают autovacuum работать."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-update.html",
+                "https://www.postgresql.org/docs/current/populate.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-23-performance",
+          "version": 1,
+          "title": "Производительность: пагинация, планы, индексы, пул и MVCC",
+          "overview": "Медленный API часто упирается не в Python, а в базу: большой OFFSET, неиспользуемый индекс, лишние подключения. Этот урок учит читать план запроса и понимать, как PostgreSQL обслуживает много конкурентных транзакций.",
+          "practice": "Возьми медленный запрос из своего проекта, выполни EXPLAIN (ANALYZE, BUFFERS) и объясни, почему выбран такой узел сканирования и что изменит индекс.",
+          "concepts": [
+            {
+              "id": "concept-660",
+              "source_question_ids": [
+                660,
+                661
+              ],
+              "title": "OFFSET и keyset pagination",
+              "explanation": "Пагинация через OFFSET пропускает первые N строк результата и возвращает следующие. Keyset pagination запоминает ключ последней показанной строки и просит строки «после него»: WHERE id < last_id ORDER BY id DESC LIMIT 20. OFFSET прост и позволяет прыгнуть на страницу 50. Keyset быстрее на глубоких страницах и стабилен при вставках.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT)')\ndb.executemany('INSERT INTO posts VALUES (?, ?)', [(i, f'post {i}') for i in range(1, 7)])\nnewest_first = 'SELECT id FROM posts ORDER BY id DESC'\n\npage1 = db.execute(newest_first + ' LIMIT 3').fetchall()\ndb.execute(\"INSERT INTO posts VALUES (7, 'post 7')\")  # новый пост между запросами\noffset_page2 = db.execute(newest_first + ' LIMIT 3 OFFSET 3').fetchall()\nlast_id = page1[-1][0]\nkeyset_page2 = db.execute(\n    'SELECT id FROM posts WHERE id < ? ORDER BY id DESC LIMIT 3', (last_id,)\n).fetchall()\nprint(page1)\nprint(offset_page2)\nprint(keyset_page2)",
+                "output": "[(6,), (5,), (4,)]\n[(4,), (3,), (2,)]\n[(3,), (2,), (1,)]",
+                "walkthrough": "Первая страница — посты 6, 5, 4. Затем появляется пост 7. OFFSET 3 теперь начинается с поста 4, и он показывается второй раз. Keyset-запрос просит id меньше 4 и возвращает 3, 2, 1 без повторов."
+              },
+              "table": {
+                "columns": [
+                  "Свойство",
+                  "OFFSET",
+                  "Keyset"
+                ],
+                "rows": [
+                  [
+                    "Стоимость страницы N",
+                    "растёт с N: O(offset + limit)",
+                    "почти постоянная с индексом"
+                  ],
+                  [
+                    "Переход на произвольную страницу",
+                    "да",
+                    "нет, только вперёд или назад"
+                  ],
+                  [
+                    "Вставки между запросами",
+                    "повторы и пропуски",
+                    "стабильно"
+                  ],
+                  [
+                    "Требования",
+                    "любой ORDER BY",
+                    "уникальный упорядоченный ключ и индекс"
+                  ]
+                ]
+              },
+              "details": "При OFFSET 100000 база всё равно находит, сортирует или читает по индексу 100 020 строк и отбрасывает первые 100 000. Время ответа растёт линейно с номером страницы. Keyset с индексом по ключу сразу находит место в B-tree и читает только LIMIT строк. Ключ должен быть уникальным: при сортировке по created_at добавляют id и сравнивают кортежи (created_at, id) < ($1, $2) с индексом (created_at, id). Клиенту отдают непрозрачный курсор с этими значениями. Для keyset также нужна стабильная сортировка без NULL в ключе или с явными правилами для них.",
+              "common_mistake": "Сортировать keyset-страницы только по created_at. При одинаковом времени у нескольких строк часть из них будет пропущена или повторена.",
+              "interview": {
+                "sample_answer": "OFFSET пропускает N строк, но база всё равно их читает, поэтому глубокие страницы медленные, а вставки между запросами дают повторы и пропуски. Keyset передаёт ключ последней строки и выбирает строки после него по индексу, так что стоимость страницы не зависит от глубины. Минус keyset — нельзя прыгнуть на произвольную страницу. Для бесконечной ленты и API с курсорами выбираю keyset с уникальным составным ключом.",
+                "follow_up": "Как сделать keyset, если сортировка по created_at, а он не уникален?",
+                "follow_up_answer": "Добавить уникальный id как второй ключ: ORDER BY created_at DESC, id DESC и WHERE (created_at, id) < ($1, $2), с индексом по обеим колонкам."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-limit.html",
+                "https://www.postgresql.org/docs/current/functions-comparisons.html"
+              ]
+            },
+            {
+              "id": "concept-662",
+              "source_question_ids": [
+                662
+              ],
+              "title": "Почему индекс не используется",
+              "explanation": "Планировщик PostgreSQL выбирает план по оценке стоимости, а не по наличию индекса. Если условие выбирает большую долю таблицы, последовательное чтение дешевле. Индекс бесполезен и тогда, когда условие не совпадает с его формой: функция над колонкой, неподходящий тип, LIKE с ведущим %. Ещё одна причина — устаревшая статистика.",
+              "example": {
+                "language": "sql",
+                "code": "CREATE INDEX users_email_idx ON users (email);\n\nEXPLAIN (COSTS OFF) SELECT id FROM users WHERE email = 'ann@x.io';\nEXPLAIN (COSTS OFF) SELECT id FROM users WHERE lower(email) = 'ann@x.io';\n\nCREATE INDEX users_email_lower_idx ON users (lower(email));\nANALYZE users;\nEXPLAIN (COSTS OFF) SELECT id FROM users WHERE lower(email) = 'ann@x.io';",
+                "output": "                QUERY PLAN\n-------------------------------------------\n Index Scan using users_email_idx on users\n   Index Cond: (email = 'ann@x.io'::text)\n(2 rows)\n\n                 QUERY PLAN\n---------------------------------------------\n Seq Scan on users\n   Filter: (lower(email) = 'ann@x.io'::text)\n(2 rows)\n\n                   QUERY PLAN\n-------------------------------------------------\n Index Scan using users_email_lower_idx on users\n   Index Cond: (lower(email) = 'ann@x.io'::text)\n(2 rows)",
+                "walkthrough": "Вывод показан для таблицы среднего размера, где email почти уникален; на очень большой таблице без подходящего индекса планировщик может выбрать Gather с Parallel Seq Scan. Условие по колонке использует индекс. Условие lower(email) — это другое выражение, и индекс по email к нему не подходит. После создания индекса по выражению lower(email) планировщик снова выбирает Index Scan."
+              },
+              "table": {
+                "columns": [
+                  "Причина",
+                  "Что делать"
+                ],
+                "rows": [
+                  [
+                    "Функция над колонкой",
+                    "индекс по выражению или переписать условие"
+                  ],
+                  [
+                    "Условие выбирает большую долю строк",
+                    "это нормально: Seq Scan дешевле"
+                  ],
+                  [
+                    "LIKE '%abc'",
+                    "pg_trgm с GIN-индексом"
+                  ],
+                  [
+                    "Составной индекс без первой колонки",
+                    "индекс с другим порядком колонок"
+                  ],
+                  [
+                    "Устаревшая статистика",
+                    "ANALYZE"
+                  ],
+                  [
+                    "Несовпадение типов параметра и колонки",
+                    "передавать параметр нужного типа"
+                  ]
+                ]
+              },
+              "details": "Стоимость оценивается по статистике из pg_statistic, которую собирают ANALYZE и autovacuum. Индексный доступ к большой доле строк порождает случайные чтения страниц, и Seq Scan выигрывает; порог зависит от random_page_cost, корреляции и размера таблицы. На маленьких таблицах Seq Scan почти всегда дешевле. Составной B-tree индекс (a, b) эффективен для условий по a или по a и b, но обычно не для условия только по b. Условия через OR по разным колонкам могут потребовать BitmapOr или отдельных индексов. Причину проверяют через EXPLAIN ANALYZE, сравнивая оценку строк rows с фактической.",
+              "common_mistake": "Пытаться «заставить» PostgreSQL использовать индекс. В нём нет хинтов, и Seq Scan часто действительно дешевле. Сначала смотри EXPLAIN ANALYZE и точность оценок.",
+              "interview": {
+                "sample_answer": "Планировщик выбирает самый дешёвый по оценке план. Индекс не используется, если условие выбирает большую часть таблицы, таблица маленькая, статистика устарела или условие не совпадает с индексом: функция над колонкой, ведущий % в LIKE, условие не по первой колонке составного индекса, другой тип. Я смотрю EXPLAIN ANALYZE, сравниваю оценку строк с фактом, при необходимости делаю ANALYZE или индекс по выражению.",
+                "follow_up": "Почему для условия, которое выбирает 60% строк, Seq Scan может быть быстрее индекса?",
+                "follow_up_answer": "Индекс дал бы много случайных чтений страниц таблицы, часто одних и тех же. Последовательное чтение всей таблицы обходится дешевле."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/indexes-expressional.html",
+                "https://www.postgresql.org/docs/current/planner-stats.html",
+                "https://www.postgresql.org/docs/current/using-explain.html"
+              ]
+            },
+            {
+              "id": "concept-663",
+              "source_question_ids": [
+                663
+              ],
+              "title": "Seq Scan и Index Scan в плане",
+              "explanation": "План запроса показывает, как PostgreSQL достаёт строки. Seq Scan читает таблицу целиком подряд и проверяет условие для каждой строки. Index Scan находит подходящие записи в индексе и по ним читает строки таблицы. Ни один из них не «плохой» сам по себе: важно, сколько строк реально нужно.",
+              "example": {
+                "language": "sql",
+                "code": "EXPLAIN (COSTS OFF) SELECT id, total FROM orders WHERE id = 42;\nEXPLAIN (COSTS OFF) SELECT id, total FROM orders WHERE status = 'delivered';",
+                "output": "               QUERY PLAN\n----------------------------------------\n Index Scan using orders_pkey on orders\n   Index Cond: (id = 42)\n(2 rows)\n\n              QUERY PLAN\n----------------------------------------\n Seq Scan on orders\n   Filter: (status = 'delivered'::text)\n(2 rows)",
+                "walkthrough": "Поиск по первичному ключу находит одну строку через индекс orders_pkey: Index Cond показывает условие, проверенное по индексу. Большинство заказов доставлено, поэтому для status = 'delivered' выгоднее прочитать таблицу целиком; Filter показывает условие, проверяемое на каждой строке."
+              },
+              "table": {
+                "columns": [
+                  "Узел",
+                  "Как читает",
+                  "Когда выгоден"
+                ],
+                "rows": [
+                  [
+                    "Seq Scan",
+                    "все страницы таблицы подряд",
+                    "большая доля строк или маленькая таблица"
+                  ],
+                  [
+                    "Index Scan",
+                    "индекс, затем строки таблицы",
+                    "мало строк или нужен порядок индекса"
+                  ],
+                  [
+                    "Index Only Scan",
+                    "только индекс и карта видимости",
+                    "все колонки есть в индексе"
+                  ],
+                  [
+                    "Bitmap Heap Scan",
+                    "битовая карта страниц, затем чтение по порядку",
+                    "средняя доля строк, комбинация индексов"
+                  ]
+                ]
+              },
+              "details": "EXPLAIN показывает план с оценками cost, rows и width. EXPLAIN ANALYZE реально выполняет запрос и добавляет фактическое время и число строк; для INSERT, UPDATE, DELETE его запускают в транзакции с ROLLBACK. Опция BUFFERS показывает прочитанные страницы. Большая разница между оценкой rows и фактом говорит о плохой статистике. Строка Rows Removed by Filter показывает, сколько строк прочитано зря. Index Only Scan избегает чтения таблицы, только если страницы отмечены как полностью видимые в visibility map, а её обновляет VACUUM.",
+              "common_mistake": "Считать любой Seq Scan проблемой и добавлять индекс на каждую колонку. Лишние индексы замедляют INSERT и UPDATE и занимают место, а план может не измениться.",
+              "interview": {
+                "sample_answer": "Seq Scan — последовательное чтение всей таблицы с фильтрацией каждой строки. Index Scan — поиск по индексу с последующим чтением найденных строк таблицы. Первый выгоден, когда нужна большая часть таблицы, второй — когда строк мало. Ещё есть Index Only Scan без обращения к таблице и Bitmap Heap Scan для средней выборки. Для диагностики запускаю EXPLAIN (ANALYZE, BUFFERS) и сравниваю оценки с фактом.",
+                "follow_up": "Чем EXPLAIN отличается от EXPLAIN ANALYZE?",
+                "follow_up_answer": "EXPLAIN только строит план с оценками. EXPLAIN ANALYZE выполняет запрос и показывает фактические время и число строк, поэтому изменяющие запросы запускают внутри транзакции с откатом."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/using-explain.html",
+                "https://www.postgresql.org/docs/current/sql-explain.html"
+              ]
+            },
+            {
+              "id": "concept-664",
+              "source_question_ids": [
+                664
+              ],
+              "title": "Частичный индекс",
+              "explanation": "Частичный индекс строится только по строкам, которые удовлетворяют условию WHERE в CREATE INDEX. Например, по заказам со статусом pending, которых мало, а запрашивают их часто. Такой индекс меньше, быстрее обновляется и лучше помещается в память. Частичный уникальный индекс задаёт уникальность только среди части строк.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, deleted_at TEXT)')\ndb.execute('''CREATE UNIQUE INDEX users_active_email_uq\n              ON users (email) WHERE deleted_at IS NULL''')\ndb.execute(\"INSERT INTO users (email, deleted_at) VALUES ('ann@x.io', '2024-01-01')\")\ndb.execute(\"INSERT INTO users (email) VALUES ('ann@x.io')\")\nprint(db.execute('SELECT COUNT(*) FROM users').fetchone())\ntry:\n    db.execute(\"INSERT INTO users (email) VALUES ('ann@x.io')\")\nexcept sqlite3.IntegrityError:\n    print('IntegrityError: активный email уже занят')",
+                "output": "(2,)\nIntegrityError: активный email уже занят",
+                "walkthrough": "Уникальность email действует только для строк с deleted_at IS NULL. Удалённый и активный пользователь с одним адресом сосуществуют. Вторая активная запись с тем же email отклоняется. SQLite поддерживает частичные индексы с тем же синтаксисом, что и PostgreSQL."
+              },
+              "details": "Типичные применения: CREATE INDEX ON orders (created_at) WHERE status = 'pending' для очереди задач и CREATE UNIQUE INDEX ON users (email) WHERE deleted_at IS NULL для мягкого удаления. Планировщик использует частичный индекс, только если может доказать, что условие запроса влечёт условие индекса. Поэтому WHERE запроса должен содержать то же условие, а параметр вместо константы в prepared statement с generic-планом этому помешает. Строки вне условия при вставке и обновлении индекс не трогают, что снижает накладные расходы на запись.",
+              "common_mistake": "Создать индекс WHERE status = 'pending' и искать WHERE status = $1 с параметром. При generic-плане планировщик не докажет совпадение условий и выберет другой индекс или Seq Scan.",
+              "interview": {
+                "sample_answer": "Частичный индекс содержит только строки, удовлетворяющие условию в его определении. Он меньше, дешевле в обслуживании и полезен, когда запросы почти всегда фильтруют по одному значению, например активные или ожидающие обработки записи. Частичный уникальный индекс решает задачу уникальности email среди неудалённых пользователей. Важно, чтобы условие запроса совпадало с условием индекса, иначе планировщик его не возьмёт.",
+                "follow_up": "Как обеспечить уникальность email только среди активных пользователей?",
+                "follow_up_answer": "CREATE UNIQUE INDEX ON users (email) WHERE deleted_at IS NULL. Обычное ограничение UNIQUE так не умеет."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/indexes-partial.html",
+                "https://www.postgresql.org/docs/current/sql-createindex.html"
+              ]
+            },
+            {
+              "id": "concept-665",
+              "source_question_ids": [
+                665
+              ],
+              "title": "Пул соединений",
+              "explanation": "Открыть соединение с PostgreSQL дорого: TCP, часто TLS, аутентификация и отдельный серверный процесс на каждое подключение. Пул заранее держит несколько открытых соединений и выдаёт их запросам на время работы. После использования соединение возвращается в пул, а не закрывается. Пул также ограничивает число одновременных подключений к базе.",
+              "example": {
+                "language": "python",
+                "code": "import sqlite3\n\nfrom sqlalchemy import create_engine, text\nfrom sqlalchemy.pool import QueuePool\n\nengine = create_engine(\n    'sqlite://',\n    poolclass=QueuePool,\n    pool_size=2,\n    max_overflow=0,\n    creator=lambda: sqlite3.connect(':memory:', check_same_thread=False),\n)\nwith engine.connect() as conn:\n    first = conn.connection.dbapi_connection\n    print(conn.execute(text('SELECT 1')).scalar(), engine.pool.checkedout())\nprint(engine.pool.checkedout(), engine.pool.checkedin())\nwith engine.connect() as conn:\n    print(conn.connection.dbapi_connection is first)",
+                "output": "1 1\n0 1\nTrue",
+                "walkthrough": "QueuePool держит до двух соединений. Внутри блока одно соединение выдано. После выхода из блока оно вернулось в пул, а не закрылось. Второй блок получает тот же DBAPI-объект соединения. Для примера использован sqlite3, в реальном проекте это create_async_engine с asyncpg."
+              },
+              "details": "PostgreSQL создаёт отдельный процесс на каждое соединение, а max_connections по умолчанию равен 100. Сотни соединений съедают память и ухудшают производительность. В приложении пул обычно даёт SQLAlchemy: pool_size, max_overflow, pool_timeout, pool_pre_ping для проверки «мёртвых» соединений, pool_recycle. Суммарный размер пулов всех процессов и реплик должен помещаться в лимит сервера. Когда процессов много, ставят внешний пулер PgBouncer; в режиме transaction pooling соединение выдаётся на транзакцию, и нужно учитывать ограничения для сессионного состояния и подготовленных выражений.",
+              "common_mistake": "Открывать новое соединение на каждый HTTP-запрос или держать соединение из пула всё время работы фонового цикла. В первом случае растёт задержка, во втором пул быстро истощается.",
+              "interview": {
+                "sample_answer": "Установка соединения с PostgreSQL дорогая, а каждое соединение — отдельный серверный процесс. Пул переиспользует уже открытые соединения и ограничивает их число. В FastAPI я создаю один async engine SQLAlchemy на процесс с настроенными pool_size и max_overflow и беру сессию на время запроса. Слежу, чтобы сумма пулов всех воркеров не превышала max_connections. При большом числе экземпляров ставлю PgBouncer.",
+                "follow_up": "Что будет, если все соединения пула заняты?",
+                "follow_up_answer": "Новый запрос ждёт освобождения соединения до pool_timeout, после чего получает ошибку TimeoutError. Это сигнал, что соединения держатся слишком долго или пул мал."
+              },
+              "references": [
+                "https://docs.sqlalchemy.org/en/20/core/pooling.html",
+                "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+              ]
+            },
+            {
+              "id": "concept-666",
+              "source_question_ids": [
+                666
+              ],
+              "title": "MVCC и конкурентные транзакции",
+              "explanation": "MVCC (Multi-Version Concurrency Control) — механизм, при котором база хранит несколько версий строки. Каждая транзакция видит снимок данных на определённый момент. Поэтому чтение не блокирует запись, а запись не блокирует чтение. Конфликтуют только параллельные записи одной и той же строки.",
+              "example": {
+                "language": "sql",
+                "code": "-- Сессия A\nBEGIN ISOLATION LEVEL REPEATABLE READ;\nSELECT balance FROM accounts WHERE id = 1;\n\n-- Сессия B (autocommit), не ждёт сессию A\nUPDATE accounts SET balance = 50 WHERE id = 1;\n\n-- Сессия A: снимок не изменился\nSELECT balance FROM accounts WHERE id = 1;\nUPDATE accounts SET balance = balance - 10 WHERE id = 1;",
+                "output": "BEGIN\n balance\n---------\n     100\n(1 row)\n\nUPDATE 1\n\n balance\n---------\n     100\n(1 row)\n\nERROR:  could not serialize access due to concurrent update",
+                "walkthrough": "Сессия B обновляет строку, хотя A её читает: чтение не блокирует запись. A продолжает видеть 100 из своего снимка. Попытка A изменить строку, которую после начала её снимка изменила другая транзакция, в REPEATABLE READ завершается ошибкой сериализации, и транзакцию нужно повторить."
+              },
+              "table": {
+                "columns": [
+                  "Уровень",
+                  "Когда берётся снимок",
+                  "Конкурентное изменение той же строки"
+                ],
+                "rows": [
+                  [
+                    "READ COMMITTED",
+                    "для каждой команды",
+                    "ждёт и перечитывает свежую версию"
+                  ],
+                  [
+                    "REPEATABLE READ",
+                    "один раз на транзакцию",
+                    "ошибка сериализации"
+                  ],
+                  [
+                    "SERIALIZABLE",
+                    "один раз на транзакцию",
+                    "ошибка сериализации, плюс проверка зависимостей"
+                  ]
+                ]
+              },
+              "details": "В PostgreSQL UPDATE не перезаписывает строку на месте, а создаёт новую версию. Старая помечается номером удалившей транзакции в поле xmax, у новой xmin — номер создавшей. Видимость версии определяется снимком транзакции. Мёртвые версии убирает VACUUM, поэтому долгие транзакции мешают очистке и раздувают таблицы. По умолчанию уровень READ COMMITTED. Ошибки сериализации на REPEATABLE READ и SERIALIZABLE — штатная ситуация: приложение должно повторять транзакцию.",
+              "common_mistake": "Думать, что MVCC защищает от потерянных обновлений в READ COMMITTED. Схема «прочитать, посчитать в приложении, записать» всё равно теряет изменения; нужен атомарный UPDATE, SELECT ... FOR UPDATE или более строгий уровень.",
+              "interview": {
+                "sample_answer": "MVCC — многоверсионность: при изменении строки PostgreSQL создаёт её новую версию, а каждая транзакция видит согласованный снимок. Благодаря этому читатели и писатели не блокируют друг друга, блокируются только конкурентные записи одной строки. В READ COMMITTED снимок берётся на каждую команду, в REPEATABLE READ — на всю транзакцию, и конфликт записи даёт ошибку сериализации, которую приложение повторяет. Цена MVCC — мёртвые версии, которые убирает VACUUM.",
+                "follow_up": "Чем опасна транзакция, которая долго остаётся открытой?",
+                "follow_up_answer": "VACUUM не может удалить версии строк, которые она ещё может видеть. Таблицы и индексы раздуваются, запросы замедляются."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/mvcc-intro.html",
+                "https://www.postgresql.org/docs/current/transaction-iso.html",
+                "https://www.postgresql.org/docs/current/routine-vacuuming.html"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

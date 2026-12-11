@@ -1,0 +1,31 @@
+# interviewed. (telegram_interview_app). Обновления зависимостей: раз в неделю, сгруппированно, без автослияния.
+# Каждый PR проходит CI; мажорные версии приходят отдельными PR для ручной оценки.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /telegram_interview_app
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      python-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /telegram_interview_app/frontend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      npm-runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      npm-dev:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /telegram_interview_app
+    schedule: { interval: monthly }

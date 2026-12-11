@@ -1,0 +1,924 @@
+{
+  "subject_id": "coding",
+  "questions": [
+    {
+      "id": "bank-533",
+      "version": 1,
+      "source_question_id": 533,
+      "lesson_id": "coding-19-python-basics",
+      "concept_id": "concept-533",
+      "type": "single_choice",
+      "prompt": "Какая реализация функции unique(numbers) возвращает уникальные значения в порядке первого появления за O(n)?",
+      "adaptation_reason": "Исходная задача просит написать функцию; для выбора одного ответа добавлены требования к порядку и сложности.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "return sorted(set(numbers))",
+          "explanation": "Значения уникальны, но упорядочены по возрастанию, а не по первому появлению. Сортировка добавляет O(n log n)."
+        },
+        {
+          "id": "b",
+          "text": "return list(dict.fromkeys(numbers))",
+          "explanation": "Верно. dict сохраняет порядок вставки и не добавляет повторный ключ. Проход занимает O(n)."
+        },
+        {
+          "id": "c",
+          "text": "return [x for x in numbers if numbers.count(x) == 1]",
+          "explanation": "Так остаются только значения, встретившиеся ровно один раз, а повторы теряются полностью. Кроме того, count делает решение O(n²)."
+        },
+        {
+          "id": "d",
+          "text": "return list(set(numbers))",
+          "explanation": "Дубликаты удалятся, но порядок обхода set язык не гарантирует."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-534",
+      "version": 1,
+      "source_question_id": 534,
+      "lesson_id": "coding-19-python-basics",
+      "concept_id": "concept-534",
+      "type": "single_choice",
+      "prompt": "Частоту слов считают как Counter(text.lower().split()). Что вернётся для text = \"Да, да и нет\"?",
+      "adaptation_reason": "Исходная задача просит написать функцию; вопрос проверяет типичную ошибку наивной реализации.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Counter({'да': 2, 'и': 1, 'нет': 1})",
+          "explanation": "Такой результат дал бы разбор через re.findall(r\"\\w+\", ...). split() делит только по пробелам и оставляет запятую в слове."
+        },
+        {
+          "id": "b",
+          "text": "Counter({'да,': 2, 'и': 1, 'нет': 1})",
+          "explanation": "split() не убирает запятую, поэтому «да,» и «да» — разные строки и разные ключи."
+        },
+        {
+          "id": "c",
+          "text": "Counter({'да,': 1, 'да': 1, 'и': 1, 'нет': 1})",
+          "explanation": "Верно. Регистр приведён, но запятая осталась частью первого слова, и «да,» посчитано отдельно."
+        },
+        {
+          "id": "d",
+          "text": "Counter({' ': 3, 'д': 2, 'а': 2, ',': 1, ...})",
+          "explanation": "Так Counter посчитал бы символы, если передать строку без split()."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-535",
+      "version": 1,
+      "source_question_id": 535,
+      "lesson_id": "coding-19-python-basics",
+      "concept_id": "concept-535",
+      "type": "single_choice",
+      "prompt": "Какая проверка вернёт True для фразы s = \"А роза упала на лапу Азора\"?",
+      "adaptation_reason": "Исходная задача просит написать функцию; вопрос проверяет нормализацию строки перед сравнением.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "t = [c for c in s.casefold() if c.isalnum()]; t == t[::-1]",
+          "explanation": "Верно. Пробелы отброшены, регистр приведён, и последовательность букв совпадает с разворотом."
+        },
+        {
+          "id": "b",
+          "text": "s.replace(\" \", \"\") == \"\".join(reversed(s.replace(\" \", \"\")))",
+          "explanation": "Пробелы убраны, но регистр учитывается: «А» в начале не равна «а» в конце, результат False."
+        },
+        {
+          "id": "c",
+          "text": "s.lower() == s.lower()[::-1]",
+          "explanation": "Регистр приведён, но пробелы стоят на других позициях после разворота, поэтому результат False."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-536",
+      "version": 1,
+      "source_question_id": 536,
+      "lesson_id": "coding-19-python-basics",
+      "concept_id": "concept-536",
+      "type": "single_choice",
+      "prompt": "Как отсортировать список словарей users по полю \"age\" по возрастанию?",
+      "adaptation_reason": "Исходная задача просит написать функцию; для выбора одного ответа даны варианты вызова сортировки.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "users.sort(\"age\")",
+          "explanation": "У list.sort нет позиционных аргументов: будет TypeError. Ключ передают через key=."
+        },
+        {
+          "id": "b",
+          "text": "sorted(users)",
+          "explanation": "Словари не поддерживают оператор <, поэтому будет TypeError."
+        },
+        {
+          "id": "c",
+          "text": "sorted(users.items(), key=itemgetter(1))",
+          "explanation": "У списка нет метода items: будет AttributeError."
+        },
+        {
+          "id": "d",
+          "text": "sorted(users, key=itemgetter(\"age\"))",
+          "explanation": "Верно. Ключ достаёт возраст из каждого словаря, сортировка стабильна и работает за O(n log n)."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-537",
+      "version": 1,
+      "source_question_id": 537,
+      "lesson_id": "coding-19-python-semantics",
+      "concept_id": "concept-537",
+      "type": "single_choice",
+      "prompt": "Объясни, какой результат даст этот код и почему.",
+      "code": {
+        "language": "python",
+        "code": "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "[1, 2, 3], потому что b = a создаёт копию списка",
+          "explanation": "Присваивание не копирует объект, а связывает второе имя с тем же списком."
+        },
+        {
+          "id": "b",
+          "text": "[4], потому что append перезаписывает список через b",
+          "explanation": "append добавляет элемент в конец и не удаляет существующие."
+        },
+        {
+          "id": "c",
+          "text": "[1, 2, 3, 4], потому что a и b — один и тот же список",
+          "explanation": "Верно. Оба имени ссылаются на один объект, и изменение на месте видно через a."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-538",
+      "version": 1,
+      "source_question_id": 538,
+      "lesson_id": "coding-19-python-semantics",
+      "concept_id": "concept-538",
+      "type": "single_choice",
+      "prompt": "Объясни результат выполнения кода с изменяемым значением аргумента по умолчанию.",
+      "code": {
+        "language": "python",
+        "code": "def add_item(item, items=[]):\n    items.append(item)\n    return items\n\nprint(add_item(1))\nprint(add_item(2))"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "[1] и [2]: при каждом вызове создаётся новый пустой список",
+          "explanation": "Значение по умолчанию вычисляется один раз при def, а не при каждом вызове."
+        },
+        {
+          "id": "b",
+          "text": "[1] и [1, 2]: список по умолчанию создан один раз при def",
+          "explanation": "Верно. Оба вызова используют один и тот же список из __defaults__ функции."
+        },
+        {
+          "id": "c",
+          "text": "[1] и TypeError: значение по умолчанию нельзя изменять",
+          "explanation": "Изменять такой список можно, ошибки не будет. Проблема именно в том, что изменения накапливаются."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-539",
+      "version": 1,
+      "source_question_id": 539,
+      "lesson_id": "coding-19-python-semantics",
+      "concept_id": "concept-539",
+      "type": "single_choice",
+      "prompt": "Объясни, что выведет программа при сравнении списков с == и is.",
+      "code": {
+        "language": "python",
+        "code": "a = [1, 2, 3]\nb = [1, 2, 3]\n\nprint(a == b)\nprint(a is b)"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "True и False: значения равны, но это два разных объекта",
+          "explanation": "Верно. == сравнивает элементы, is проверяет идентичность, а каждый литерал создал новый список."
+        },
+        {
+          "id": "b",
+          "text": "True и True: одинаковые списки переиспользуются интерпретатором",
+          "explanation": "Изменяемые списки не переиспользуются: каждый литерал создаёт новый объект."
+        },
+        {
+          "id": "c",
+          "text": "False и False: == для списков сравнивает идентичность",
+          "explanation": "== для списков сравнивает содержимое поэлементно, поэтому даёт True."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-540",
+      "version": 1,
+      "source_question_id": 540,
+      "lesson_id": "coding-19-python-tools",
+      "concept_id": "concept-540",
+      "type": "single_choice",
+      "prompt": "Какое выражение лениво выдаёт чётные числа от 0 до n включительно?",
+      "adaptation_reason": "Исходная задача просит написать генератор; варианты проверяют ленивость и границу диапазона.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "[i for i in range(0, n + 1, 2)]",
+          "explanation": "Числа верные, но это списковое включение: весь список создаётся сразу и занимает O(n) памяти."
+        },
+        {
+          "id": "b",
+          "text": "(i for i in range(0, n, 2))",
+          "explanation": "range не включает верхнюю границу, поэтому чётное n не попадёт в результат."
+        },
+        {
+          "id": "c",
+          "text": "(i for i in range(n + 1) if i % 2)",
+          "explanation": "Условие i % 2 истинно для нечётных чисел, поэтому выдаются 1, 3, 5 и так далее."
+        },
+        {
+          "id": "d",
+          "text": "(i for i in range(0, n + 1, 2))",
+          "explanation": "Верно. Генераторное выражение выдаёт значения по одному, а n + 1 включает n в диапазон."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-541",
+      "version": 1,
+      "source_question_id": 541,
+      "lesson_id": "coding-19-python-tools",
+      "concept_id": "concept-541",
+      "type": "single_choice",
+      "prompt": "В классе User метод __str__ возвращает \"Анна (#7)\", а __repr__ возвращает \"User(user_id=7, name='Анна')\". Что выведет print([user])?",
+      "adaptation_reason": "Исходная задача просит написать класс; вопрос проверяет, когда используется __str__, а когда __repr__.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "[Анна (#7)]",
+          "explanation": "print вызывает str() для списка, а список показывает элементы через __repr__, не через __str__."
+        },
+        {
+          "id": "b",
+          "text": "[User(user_id=7, name='Анна')]",
+          "explanation": "Верно. Контейнеры строят своё представление из __repr__ элементов."
+        },
+        {
+          "id": "c",
+          "text": "[<__main__.User object at 0x...>]",
+          "explanation": "Такой вид бывает, только если __repr__ не определён. Здесь он определён."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-542",
+      "version": 1,
+      "source_question_id": 542,
+      "lesson_id": "coding-19-python-tools",
+      "concept_id": "concept-542",
+      "type": "single_choice",
+      "prompt": "Какое устройство декоратора для замера времени выполнения функции корректно?",
+      "adaptation_reason": "Исходная задача просит написать декоратор; варианты описывают реализации, из которых верна одна.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Обёртка замеряет time.time() и возвращает длительность вместо результата функции",
+          "explanation": "Декоратор ломает контракт функции: вызывающий код теряет результат. time.time() к тому же зависит от перевода системных часов."
+        },
+        {
+          "id": "b",
+          "text": "Декоратор один раз вызывает функцию при декорировании и сохраняет длительность",
+          "explanation": "Так замеряется только один пробный вызов при импорте, а реальные вызовы не измеряются."
+        },
+        {
+          "id": "c",
+          "text": "Обёртка с wraps берёт perf_counter() до вызова, в finally печатает разницу, возвращает результат",
+          "explanation": "Верно. perf_counter монотонный, finally срабатывает и при исключении, результат функции не меняется."
+        },
+        {
+          "id": "d",
+          "text": "Обёртка замеряет time.process_time(), чтобы учесть и ожидание ответа сети",
+          "explanation": "process_time считает только процессорное время процесса и не учитывает ожидание ввода-вывода и sleep."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-543",
+      "version": 1,
+      "source_question_id": 543,
+      "lesson_id": "coding-19-python-tools",
+      "concept_id": "concept-543",
+      "type": "single_choice",
+      "prompt": "Декоратор печатает repr позиционных аргументов и пары имя=значение из **kwargs. Что он выведет при вызове create_order(8, item=\"ручка\"), если у функции есть параметр quantity=1?",
+      "adaptation_reason": "Исходная задача просит написать декоратор; вопрос проверяет, что именно попадает в *args и **kwargs.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "create_order(8, item='ручка')",
+          "explanation": "Верно. 8 попал в args, item в kwargs. Значение по умолчанию quantity не передавалось и в kwargs не попадает."
+        },
+        {
+          "id": "b",
+          "text": "create_order(8, 'ручка', quantity=1)",
+          "explanation": "Обёртка не видит значения по умолчанию и не превращает именованный аргумент в позиционный. Для этого нужен inspect.signature."
+        },
+        {
+          "id": "c",
+          "text": "create_order(args=(8,), kwargs={'item': 'ручка'})",
+          "explanation": "Декоратор собирает строку из элементов, а не печатает сами кортеж и словарь."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-544",
+      "version": 1,
+      "source_question_id": 544,
+      "lesson_id": "coding-19-python-tools",
+      "concept_id": "concept-544",
+      "type": "single_choice",
+      "prompt": "Свой контекстный менеджер реализован классом. Что произойдёт, если в блоке with возникнет исключение, а __exit__ вернёт False?",
+      "adaptation_reason": "Исходная задача просит написать контекстный менеджер; вопрос проверяет ключевое поведение __exit__.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "__exit__ не вызовется, и ресурс останется открытым",
+          "explanation": "__exit__ вызывается при любом выходе из блока, в том числе при исключении."
+        },
+        {
+          "id": "b",
+          "text": "Исключение подавится, и выполнение продолжится после with",
+          "explanation": "Подавление происходит, только если __exit__ вернёт истинное значение."
+        },
+        {
+          "id": "c",
+          "text": "__exit__ вызовется дважды: при ошибке и при выходе",
+          "explanation": "__exit__ вызывается ровно один раз на выход из блока."
+        },
+        {
+          "id": "d",
+          "text": "__exit__ получит исключение, освободит ресурс, и ошибка пойдёт дальше",
+          "explanation": "Верно. При ложном возврате исключение пробрасывается за пределы with после очистки."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-545",
+      "version": 1,
+      "source_question_id": 545,
+      "lesson_id": "coding-19-sql",
+      "concept_id": "concept-545",
+      "type": "single_choice",
+      "prompt": "Какой запрос корректно находит пять пользователей с наибольшим числом заказов?",
+      "adaptation_reason": "Исходная задача просит написать запрос; для выбора одного ответа даны варианты запроса.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT u.id, COUNT(o.id) AS n FROM users u JOIN orders o ON o.user_id = u.id GROUP BY u.id ORDER BY n DESC LIMIT 5",
+          "explanation": "Верно. Группировка по пользователю, подсчёт заказов, сортировка по убыванию и ограничение пятью строками."
+        },
+        {
+          "id": "b",
+          "text": "SELECT o.user_id, COUNT(*) AS n FROM orders o ORDER BY n DESC LIMIT 5",
+          "explanation": "Нет GROUP BY. PostgreSQL ответит ошибкой: user_id должен входить в GROUP BY или агрегат."
+        },
+        {
+          "id": "c",
+          "text": "SELECT u.id, COUNT(o.id) AS n FROM users u JOIN orders o ON o.user_id = u.id GROUP BY u.id ORDER BY n LIMIT 5",
+          "explanation": "Сортировка по умолчанию идёт по возрастанию, поэтому вернутся пользователи с наименьшим числом заказов."
+        },
+        {
+          "id": "d",
+          "text": "SELECT u.id, COUNT(o.id) AS n FROM users u JOIN orders o ON o.user_id = u.id WHERE COUNT(o.id) > 0 GROUP BY u.id LIMIT 5",
+          "explanation": "Агрегатные функции в WHERE запрещены, PostgreSQL вернёт ошибку. К тому же нет сортировки."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-546",
+      "version": 1,
+      "source_question_id": 546,
+      "lesson_id": "coding-19-sql",
+      "concept_id": "concept-546",
+      "type": "single_choice",
+      "prompt": "Что вернёт запрос SELECT ... FROM users u INNER JOIN orders o ON o.user_id = u.id?",
+      "adaptation_reason": "Исходная задача просит написать запрос; вопрос проверяет понимание результата INNER JOIN.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Всех пользователей, а у пользователей без заказов — NULL в колонках заказа",
+          "explanation": "Так работает LEFT JOIN. INNER JOIN не сохраняет строки без пары."
+        },
+        {
+          "id": "b",
+          "text": "Только совпавшие пары: строка на каждый заказ, без пользователей без заказов",
+          "explanation": "Верно. INNER JOIN оставляет пары, для которых выполнено условие ON."
+        },
+        {
+          "id": "c",
+          "text": "Каждого пользователя ровно один раз, даже если у него несколько заказов",
+          "explanation": "Пользователь повторяется столько раз, сколько у него заказов."
+        },
+        {
+          "id": "d",
+          "text": "Все сочетания пользователей и заказов, пока не добавлен DISTINCT",
+          "explanation": "Все сочетания даёт CROSS JOIN. Условие ON ограничивает пары, а DISTINCT тут ни при чём."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-547",
+      "version": 1,
+      "source_question_id": 547,
+      "lesson_id": "coding-19-sql",
+      "concept_id": "concept-547",
+      "type": "single_choice",
+      "prompt": "Напиши SQL-запрос, который находит пользователей без заказов.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT u.* FROM users u JOIN orders o ON o.user_id = u.id WHERE o.id IS NULL",
+          "explanation": "INNER JOIN не создаёт строк без пары, поэтому o.id никогда не NULL и результат пуст."
+        },
+        {
+          "id": "b",
+          "text": "SELECT u.* FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE o.user_id <> u.id",
+          "explanation": "У пользователей без заказов o.user_id равен NULL, а сравнение с NULL не даёт TRUE. Результат пуст."
+        },
+        {
+          "id": "c",
+          "text": "SELECT u.* FROM users u WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)",
+          "explanation": "Верно. Это анти-соединение: остаются пользователи, для которых не нашлось ни одного заказа."
+        },
+        {
+          "id": "d",
+          "text": "SELECT u.* FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id HAVING COUNT(*) = 0",
+          "explanation": "COUNT(*) считает и строку с NULL, поэтому у пользователя без заказов он равен 1. Нужно COUNT(o.id)."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-548",
+      "version": 1,
+      "source_question_id": 548,
+      "lesson_id": "coding-19-sql",
+      "concept_id": "concept-548",
+      "type": "single_choice",
+      "prompt": "Напиши SQL-запрос с GROUP BY и HAVING для поиска клиентов с суммой заказов больше 1000.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "... JOIN orders o ON o.user_id = u.id WHERE SUM(o.amount) > 1000 GROUP BY u.id",
+          "explanation": "Агрегатные функции в WHERE запрещены: WHERE работает до группировки."
+        },
+        {
+          "id": "b",
+          "text": "... JOIN orders o ON o.user_id = u.id GROUP BY u.id HAVING o.amount > 1000",
+          "explanation": "o.amount не входит в GROUP BY и не агрегирован, PostgreSQL вернёт ошибку."
+        },
+        {
+          "id": "c",
+          "text": "... JOIN orders o ON o.user_id = u.id WHERE o.amount > 1000 GROUP BY u.id",
+          "explanation": "Фильтруются отдельные заказы больше 1000. Клиент с тремя заказами по 400 потеряется."
+        },
+        {
+          "id": "d",
+          "text": "... JOIN orders o ON o.user_id = u.id GROUP BY u.id HAVING SUM(o.amount) > 1000",
+          "explanation": "Верно. HAVING фильтрует группы по агрегату после GROUP BY."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-549",
+      "version": 1,
+      "source_question_id": 549,
+      "lesson_id": "coding-19-django-orm",
+      "concept_id": "concept-549",
+      "type": "single_choice",
+      "prompt": "Напиши Django ORM-запрос, который выбирает книги дороже £100.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Book.objects.filter(price__gt=100)",
+          "explanation": "Верно. Lookup gt даёт строгое условие price > 100."
+        },
+        {
+          "id": "b",
+          "text": "Book.objects.filter(price__gte=100)",
+          "explanation": "gte означает «больше или равно» и включит книгу ровно за 100."
+        },
+        {
+          "id": "c",
+          "text": "Book.objects.filter(price > 100)",
+          "explanation": "Это обычное Python-выражение с неопределённым именем price: будет NameError, а не SQL-условие."
+        },
+        {
+          "id": "d",
+          "text": "Book.objects.get(price__gt=100)",
+          "explanation": "get ожидает ровно один объект. При нескольких книгах будет MultipleObjectsReturned."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-550",
+      "version": 1,
+      "source_question_id": 550,
+      "lesson_id": "coding-19-django-orm",
+      "concept_id": "concept-550",
+      "type": "single_choice",
+      "prompt": "Какой запрос через Q находит книги, у которых в названии есть «python» или автор — Иванов?",
+      "adaptation_reason": "Исходная задача просит написать запрос с Q; условие конкретизировано, чтобы был один верный вариант.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Book.objects.filter(Q(title__icontains=\"python\") or Q(author__name=\"Иванов\"))",
+          "explanation": "Python-оператор or вернёт первый непустой Q. Условие по автору молча потеряется."
+        },
+        {
+          "id": "b",
+          "text": "Book.objects.filter(Q(title__icontains=\"python\") | Q(author__name=\"Иванов\"))",
+          "explanation": "Верно. Оператор | объединяет Q-объекты через SQL OR."
+        },
+        {
+          "id": "c",
+          "text": "Book.objects.filter(title__icontains=\"python\", author__name=\"Иванов\")",
+          "explanation": "Именованные аргументы объединяются через AND, а нужен OR."
+        },
+        {
+          "id": "d",
+          "text": "Book.objects.filter(author__name=\"Иванов\", Q(title__icontains=\"python\"))",
+          "explanation": "Позиционный аргумент после именованного — SyntaxError. И это было бы AND, а не OR."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-551",
+      "version": 1,
+      "source_question_id": 551,
+      "lesson_id": "coding-19-django-orm",
+      "concept_id": "concept-551",
+      "type": "single_choice",
+      "prompt": "Какой код увеличивает цену всех товаров на 10% одним атомарным UPDATE через F?",
+      "adaptation_reason": "Исходная задача просит написать запрос; для выбора одного ответа добавлены требования к атомарности.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "for p in Product.objects.all(): p.price *= Decimal(\"1.1\"); p.save()",
+          "explanation": "Это N запросов UPDATE после чтения. Параллельное изменение цены между чтением и записью будет потеряно."
+        },
+        {
+          "id": "b",
+          "text": "Product.objects.update(price=F(\"price\") + 10)",
+          "explanation": "Цена увеличится на 10 единиц, а не на 10%."
+        },
+        {
+          "id": "c",
+          "text": "Product.objects.update(price=F(\"price\") * Decimal(\"1.1\"))",
+          "explanation": "Верно. База сама умножает текущее значение в одном UPDATE."
+        },
+        {
+          "id": "d",
+          "text": "Product.objects.all().price = F(\"price\") * Decimal(\"1.1\")",
+          "explanation": "Это присваивание атрибута объекту QuerySet в Python. Запрос к базе не выполняется."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-552",
+      "version": 1,
+      "source_question_id": 552,
+      "lesson_id": "coding-19-django-orm",
+      "concept_id": "concept-552",
+      "type": "single_choice",
+      "prompt": "Напиши Django ORM-запрос, который подсчитывает число книг в каждой категории через annotate.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Category.objects.aggregate(book_count=Count(\"book\"))",
+          "explanation": "aggregate возвращает один словарь с общим числом книг, а не число для каждой категории."
+        },
+        {
+          "id": "b",
+          "text": "Book.objects.annotate(book_count=Count(\"category\"))",
+          "explanation": "У каждой книги одна категория, поэтому у всех книг будет 1."
+        },
+        {
+          "id": "c",
+          "text": "Category.objects.annotate(book_count=Count(\"id\"))",
+          "explanation": "Считается id самой категории в группе, поэтому у каждой будет 1."
+        },
+        {
+          "id": "d",
+          "text": "Category.objects.annotate(book_count=Count(\"book\"))",
+          "explanation": "Верно. Count по обратной связи book даёт число книг каждой категории, пустые получат 0."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-553",
+      "version": 1,
+      "source_question_id": 553,
+      "lesson_id": "coding-19-django-performance",
+      "concept_id": "concept-553",
+      "type": "single_choice",
+      "prompt": "Какой QuerySet загрузит книги вместе с их категориями одним SQL-запросом с JOIN, если у Book есть ForeignKey category?",
+      "adaptation_reason": "Исходная задача просит показать оптимизацию; для выбора одного ответа даны варианты QuerySet.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Book.objects.select_related(\"category\")",
+          "explanation": "Верно. select_related добавляет JOIN для связи ForeignKey и убирает N + 1."
+        },
+        {
+          "id": "b",
+          "text": "Category.objects.select_related(\"book_set\")",
+          "explanation": "select_related не поддерживает обратные связи «ко многим»: Django бросит FieldError."
+        },
+        {
+          "id": "c",
+          "text": "Book.objects.only(\"category\")",
+          "explanation": "only ограничивает загружаемые колонки книги, но category.name по-прежнему грузится отдельным запросом."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-554",
+      "version": 1,
+      "source_question_id": 554,
+      "lesson_id": "coding-19-django-performance",
+      "concept_id": "concept-554",
+      "type": "single_choice",
+      "prompt": "У Book есть ForeignKey author с related_name=\"books\". Какой QuerySet загрузит авторов и все их книги за два запроса?",
+      "adaptation_reason": "Исходная задача просит показать оптимизацию; уточнена модель, чтобы был один верный вариант.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Author.objects.select_related(\"books\")",
+          "explanation": "select_related работает только для связей «к одному». Для обратного ForeignKey будет FieldError."
+        },
+        {
+          "id": "b",
+          "text": "Author.objects.prefetch_related(\"books\")",
+          "explanation": "Верно. Первый запрос загружает авторов, второй — их книги через author_id IN (...)."
+        },
+        {
+          "id": "c",
+          "text": "Author.objects.all() и author.books.all() в цикле",
+          "explanation": "Это проблема N + 1: на каждого автора отдельный запрос книг."
+        },
+        {
+          "id": "d",
+          "text": "Author.objects.prefetch_related(\"book_set\")",
+          "explanation": "При related_name=\"books\" имени book_set нет. Django бросит AttributeError о неверном параметре prefetch_related."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-555",
+      "version": 1,
+      "source_question_id": 555,
+      "lesson_id": "coding-19-django-performance",
+      "concept_id": "concept-555",
+      "type": "single_choice",
+      "prompt": "Напиши код атомарного перевода денег между двумя счетами в Django.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Два save() без транзакции: сначала списать у отправителя, затем зачислить получателю",
+          "explanation": "Если сбой случится между save(), деньги спишутся, но не зачислятся."
+        },
+        {
+          "id": "b",
+          "text": "transaction.atomic(), баланс прочитать без блокировки и сохранить посчитанное в Python",
+          "explanation": "Атомарность есть, но два параллельных перевода прочитают один баланс и перезапишут друг друга."
+        },
+        {
+          "id": "c",
+          "text": "transaction.atomic(), select_for_update() обоих счетов по pk, проверка и update с F()",
+          "explanation": "Верно. Изменения фиксируются вместе, а блокировка строк исключает гонку параллельных переводов."
+        },
+        {
+          "id": "d",
+          "text": "Списать без транзакции, а при ошибке зачисления вернуть сумму в блоке except",
+          "explanation": "Падение процесса между операциями не попадёт в except, и компенсация не выполнится."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-556",
+      "version": 1,
+      "source_question_id": 556,
+      "lesson_id": "coding-19-fastapi-concurrency",
+      "concept_id": "concept-556",
+      "type": "single_choice",
+      "prompt": "Endpoint объявлен как @app.get(\"/users/{user_id}\") с параметром user_id: int. Что получит клиент на запрос GET /users/abc?",
+      "adaptation_reason": "Исходная задача просит написать endpoint; вопрос проверяет, как FastAPI обрабатывает типизированный параметр пути.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "404 Not Found, потому что пользователя с ID abc нет",
+          "explanation": "До поиска пользователя дело не доходит: обработчик не вызывается."
+        },
+        {
+          "id": "b",
+          "text": "500 Internal Server Error из-за ValueError в int(\"abc\")",
+          "explanation": "Преобразование выполняет FastAPI до вызова обработчика и превращает ошибку в ответ клиенту, а не в 500."
+        },
+        {
+          "id": "c",
+          "text": "200 OK с телом null, так как user_id стал None",
+          "explanation": "Параметр пути обязателен и не подменяется на None."
+        },
+        {
+          "id": "d",
+          "text": "422 с ошибкой int_parsing, а обработчик не вызывается",
+          "explanation": "Верно. FastAPI проверяет тип параметра пути и возвращает 422 при ошибке."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-557",
+      "version": 1,
+      "source_question_id": 557,
+      "lesson_id": "coding-19-fastapi-concurrency",
+      "concept_id": "concept-557",
+      "type": "single_choice",
+      "prompt": "POST endpoint принимает тело как модель Pydantic с полем age: int = Field(ge=18). Что произойдёт при запросе с телом {\"name\": \"Анна\", \"age\": 16}?",
+      "adaptation_reason": "Исходная задача просит написать endpoint; вопрос проверяет поведение валидации Pydantic в FastAPI.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Ответ 422 с ошибкой поля age, обработчик не будет вызван",
+          "explanation": "Верно. FastAPI валидирует тело до вызова обработчика и возвращает список ошибок."
+        },
+        {
+          "id": "b",
+          "text": "Обработчик получит age = 18 после автоматической коррекции",
+          "explanation": "Pydantic не исправляет значения под ограничение, а сообщает об ошибке."
+        },
+        {
+          "id": "c",
+          "text": "Ответ 500, потому что ValidationError не обработан",
+          "explanation": "FastAPI сам перехватывает ошибку валидации запроса и превращает её в 422."
+        },
+        {
+          "id": "d",
+          "text": "Ответ 201: Field(ge=18) влияет только на документацию",
+          "explanation": "Ограничения Field проверяются при валидации, а не только описываются в OpenAPI."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-558",
+      "version": 1,
+      "source_question_id": 558,
+      "lesson_id": "coding-19-fastapi-concurrency",
+      "concept_id": "concept-558",
+      "type": "single_choice",
+      "prompt": "Какая реализация FastAPI dependency для проверки API-ключа правильная?",
+      "adaptation_reason": "Исходная задача просит написать зависимость; варианты описывают реализации, из которых верна одна.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Брать ключ из query-параметра ?api_key= и сравнивать через ==",
+          "explanation": "URL с ключом попадает в логи прокси и историю, а == уязвимо к атаке по времени."
+        },
+        {
+          "id": "b",
+          "text": "Брать X-API-Key через APIKeyHeader, сверять compare_digest, иначе 401",
+          "explanation": "Верно. Заголовок не попадает в URL, сравнение за постоянное время, обработчик не выполнится."
+        },
+        {
+          "id": "c",
+          "text": "При неверном ключе возвращать 200 и тело {\"error\": \"forbidden\"}",
+          "explanation": "Код 200 означает успех; клиенты и мониторинг не увидят отказ. Нужен 401."
+        },
+        {
+          "id": "d",
+          "text": "Проверять ключ в обработчике после выполнения бизнес-логики",
+          "explanation": "Действие уже выполнится до отказа. Проверка должна идти до обработчика."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-559",
+      "version": 1,
+      "source_question_id": 559,
+      "lesson_id": "coding-19-fastapi-concurrency",
+      "concept_id": "concept-559",
+      "type": "single_choice",
+      "prompt": "В async-функции нужно выполнить три независимых запроса через httpx.AsyncClient, каждый отвечает за 1 секунду. Какой вариант займёт около 1 секунды?",
+      "adaptation_reason": "Исходная задача просит написать функцию; варианты проверяют, какой код действительно выполняет запросы одновременно.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "for url in urls: results.append(await client.get(url))",
+          "explanation": "Каждый await ждёт завершения запроса перед следующим: около 3 секунд."
+        },
+        {
+          "id": "b",
+          "text": "results = [client.get(url) for url in urls]",
+          "explanation": "Создаются объекты корутин, но запросы не выполняются без await."
+        },
+        {
+          "id": "c",
+          "text": "results = await asyncio.gather(*(client.get(u) for u in urls))",
+          "explanation": "Верно. gather запускает корутины конкурентно и ждёт все, время близко к самому долгому запросу."
+        },
+        {
+          "id": "d",
+          "text": "results = [requests.get(url) for url in urls]",
+          "explanation": "Синхронные запросы идут по очереди, около 3 секунд, и блокируют цикл событий."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-560",
+      "version": 1,
+      "source_question_id": 560,
+      "lesson_id": "coding-19-fastapi-concurrency",
+      "concept_id": "concept-560",
+      "type": "single_choice",
+      "prompt": "Два потока списывают деньги со счёта по схеме «прочитать баланс, проверить, записать». Как устранить race condition с помощью Lock?",
+      "adaptation_reason": "Исходная задача просит показать пример и исправление; вопрос проверяет правильную границу критической секции.",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Обойтись без Lock: GIL делает каждую такую операцию атомарной",
+          "explanation": "GIL защищает внутренние структуры интерпретатора, но поток может переключиться между чтением и записью."
+        },
+        {
+          "id": "b",
+          "text": "Захватить Lock только на чтение баланса, а записывать без него",
+          "explanation": "Оба потока могут прочитать одно значение по очереди и затем оба записать устаревший результат."
+        },
+        {
+          "id": "c",
+          "text": "Создавать новый threading.Lock() внутри метода при каждом вызове",
+          "explanation": "У каждого вызова свой замок, поэтому потоки не ждут друг друга."
+        },
+        {
+          "id": "d",
+          "text": "Выполнять чтение, проверку и запись внутри одного with lock:",
+          "explanation": "Верно. Вся последовательность становится критической секцией, и второй поток увидит уже новый баланс."
+        }
+      ],
+      "correct_option_id": "d"
+    }
+  ],
+  "extra_practice": []
+}

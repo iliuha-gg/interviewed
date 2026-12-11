@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block body %}
+  <h1>{{ title }}</h1>
+  <section class="card">
+    <form class="filters">
+      <label>
+        Имя или Telegram ID<input type="search" name="q" value="{{ q }}">
+      </label>
+      <label>
+        Статус<select name="state">
+        {% for k,v in [('','Все'),('active','Активные'),('blocked','Заблокированные')] %}
+          <option value="{{ k }}" {% if k==state %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+        </select>
+      </label>
+      <button>Найти</button>
+    </form>
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Профиль</th>
+          <th>Регистрация / вход (UTC)</th>
+          <th>Обучение</th>
+          <th>Доступ</th>
+        </tr>
+        {% for u in rows %}
+          <tr>
+            <td>
+              <b>{{ u.first_name or '' }} {{ u.last_name or '' }}</b>
+              <small>{{ u.username or '—' }} · {{ u.telegram_id }} · {{ u.language_code or '—' }}</small>
+            </td>
+            <td>
+              {{ u.created_at.strftime("%d.%m.%Y") }}<small>{{ u.last_login_at.strftime("%d.%m.%Y %H:%M") }}</small>
+            </td>
+            <td>
+              {{ u.lessons }} уроков · {{ u.tests }} тестов<small>Точность {{(u.accuracy|string+'%') if u.accuracy is not none else '—'}}</small>
+            </td>
+            <td>
+              {{ badge('active' if u.is_active else 'blocked') }}
+              <form method="post" action="/admin/users/{{ u.id }}" class="inline">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button class="link"
+                        name="action"
+                        value="{{'block' if u.is_active else 'unblock'}}"
+                        data-confirm="Изменить доступ пользователя?">{{'Блокировать' if u.is_active else 'Разблокировать'}}</button>
+                <button class="link"
+                        name="action"
+                        value="revoke"
+                        data-confirm="Завершить все сессии пользователя?">Отозвать сессии</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4">Пользователи не найдены</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {{ pager() }}
+  </section>
+{% endblock %}

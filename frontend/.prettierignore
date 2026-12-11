@@ -1,0 +1,6 @@
+.tools/
+node_modules/
+dist/
+test-results/
+screenshots/
+src/api/contracts.ts

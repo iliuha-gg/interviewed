@@ -1,0 +1,713 @@
+{
+  "subject_id": "ci-cd",
+  "chapters": [
+    {
+      "id": "chapter-17",
+      "source_section_id": 17,
+      "title": "CI/CD и автоматизация",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "ci-cd-17-basics",
+          "version": 1,
+          "title": "CI/CD: непрерывная интеграция и доставка",
+          "overview": "Backend-команда выпускает изменения часто, и каждое из них может сломать API или базу. CI/CD превращает проверку и выпуск кода в повторяемый автоматический процесс. Разберёмся, что означают CI, Continuous Delivery и Continuous Deployment и из каких этапов состоит pipeline.",
+          "practice": "Опиши pipeline для своего FastAPI-проекта: какие этапы он запускает на pull request, какие после слияния в main и где нужен ручной шаг.",
+          "concepts": [
+            {
+              "id": "concept-466",
+              "source_question_ids": [
+                466,
+                470
+              ],
+              "title": "Что такое CI/CD и зачем нужен pipeline",
+              "explanation": "CI/CD — практика, при которой каждое изменение кода автоматически проверяется, собирается и готовится к выпуску. CI отвечает за частую интеграцию и проверку, CD — за доставку и развёртывание. Pipeline — это описанная в репозитории цепочка этапов, которую запускает CI-система при push или pull request. Каждый этап либо проходит, либо останавливает цепочку. Так ошибка обнаруживается за минуты, а не после релиза.",
+              "example": {
+                "language": "python",
+                "code": "def lint() -> bool:\n    return True\n\n\ndef tests() -> bool:\n    return False\n\n\ndef build() -> bool:\n    return True\n\n\nstages = [(\"lint\", lint), (\"test\", tests), (\"build\", build)]\nfor name, run in stages:\n    ok = run()\n    print(f\"{name}: {'ok' if ok else 'failed'}\")\n    if not ok:\n        print(\"deploy: skipped\")\n        break",
+                "output": "lint: ok\ntest: failed\ndeploy: skipped",
+                "walkthrough": "Модель показывает главное свойство pipeline: этапы идут по порядку, и первый провал останавливает цепочку. Тесты упали, поэтому сборка и деплой не запускаются. Настоящая CI-система делает то же по коду возврата команды: ненулевой код означает провал шага."
+              },
+              "table": {
+                "columns": [
+                  "Без pipeline",
+                  "С pipeline"
+                ],
+                "rows": [
+                  [
+                    "Тесты запускают вручную, иногда забывают",
+                    "Тесты запускаются на каждый push и PR"
+                  ],
+                  [
+                    "Деплой — набор команд в голове одного человека",
+                    "Деплой описан в YAML и повторяем"
+                  ],
+                  [
+                    "Ошибку находят пользователи",
+                    "Ошибку находит проверка до слияния"
+                  ],
+                  [
+                    "Сборка зависит от ноутбука разработчика",
+                    "Сборка идёт в чистом окружении"
+                  ]
+                ]
+              },
+              "details": "Pipeline описывается кодом в репозитории: .github/workflows/*.yml в GitHub Actions или .gitlab-ci.yml в GitLab CI. Поэтому его меняют через review, как обычный код. Каждый запуск идёт в чистом окружении runner, что убирает эффект «у меня работает». Главные метрики — время обратной связи и доля успешных запусков: медленный или нестабильный pipeline начинают обходить. Pipeline также фиксирует, какой коммит и какой артефакт попали в production, что упрощает расследование и откат.",
+              "common_mistake": "Считать CI/CD просто «скриптом деплоя». Без автоматических проверок перед выпуском это лишь быстрый способ доставить ошибку в production.",
+              "interview": {
+                "sample_answer": "CI/CD — это автоматизация пути кода от коммита до production. CI на каждый push и pull request запускает линтеры, тесты и сборку, чтобы ошибка находилась сразу. CD берёт проверенный артефакт, например Docker image, и доставляет его в окружения. Pipeline описан в репозитории и выполняется в чистом окружении, поэтому результат повторяем. В итоге релизы становятся частыми, маленькими и предсказуемыми, а откат — простым.",
+                "follow_up": "Почему pipeline хранят в репозитории, а не настраивают кликами в интерфейсе?",
+                "follow_up_answer": "Так он версионируется вместе с кодом, проходит review и воспроизводится для любого коммита. Изменение pipeline видно в истории Git."
+              },
+              "references": [
+                "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+                "https://docs.gitlab.com/ee/ci/"
+              ]
+            },
+            {
+              "id": "concept-467",
+              "source_question_ids": [
+                467
+              ],
+              "title": "Continuous Integration",
+              "explanation": "Continuous Integration — практика частого слияния изменений в общую ветку, при которой каждое изменение автоматически проверяется. Разработчики делают небольшие ветки и pull request. CI-сервер запускает линтеры и тесты на каждом коммите. Если проверка красная, изменение не сливают. Так main всегда остаётся в рабочем состоянии.",
+              "example": {
+                "language": "yaml",
+                "code": "name: CI\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements.txt\n      - run: ruff check .\n      - run: pytest",
+                "output": "Pull request #42: All checks have passed\n  CI / test (pull_request) — Successful in 1m 12s",
+                "walkthrough": "Workflow запускается на каждый pull request и на push в main. Job test берёт код, ставит Python 3.12, зависимости, затем запускает ruff и pytest. Результат отображается как статус проверки в pull request. Если включить защиту ветки с обязательной проверкой, красный статус блокирует слияние."
+              },
+              "details": "Ключевая идея — интегрировать часто и маленькими порциями: чем дольше живёт ветка, тем болезненнее конфликт и тем сложнее найти причину поломки. CI без защиты ветки (branch protection с required status checks) лишь советует, но не запрещает слияние. Pull request в GitHub Actions проверяется на merge-коммите с целевой веткой, поэтому видна совместимость с актуальным main. Хороший CI даёт ответ за минуты: для этого используют кеш зависимостей и параллельные jobs.",
+              "common_mistake": "Держать долгоживущую feature-ветку неделями и называть это CI, потому что в ней запускаются тесты. Интеграция с основной веткой при этом происходит редко.",
+              "interview": {
+                "sample_answer": "Continuous Integration — это когда разработчики часто сливают небольшие изменения в общую ветку, а каждое изменение автоматически проверяется. На каждый pull request CI запускает линтер, тесты и иногда сборку. Красная проверка блокирует слияние через защиту ветки. Цель — чтобы main всегда был рабочим и ошибка находилась в момент её появления, пока изменение маленькое и контекст свежий.",
+                "follow_up": "Что делает CI обязательным, а не рекомендательным?",
+                "follow_up_answer": "Защита ветки с обязательными статус-проверками: без зелёной проверки GitHub или GitLab не даст слить pull request."
+              },
+              "references": [
+                "https://docs.github.com/en/actions/automating-builds-and-tests/about-continuous-integration",
+                "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+              ]
+            },
+            {
+              "id": "concept-468",
+              "source_question_ids": [
+                468,
+                469
+              ],
+              "title": "Continuous Delivery и Continuous Deployment",
+              "explanation": "Continuous Delivery означает, что каждое изменение после проверок автоматически доводится до состояния, готового к выпуску. Артефакт собран, протестирован и может быть выкачен в production в любой момент. Сам выпуск запускает человек, например кнопкой подтверждения. Continuous Deployment идёт дальше: каждое изменение, прошедшее pipeline, уходит в production автоматически, без ручного шага.",
+              "example": {
+                "scenario": "Команда собирает образ после слияния в main и сразу выкатывает его на staging. На production образ попадает после того, как дежурный нажимает «Approve» в окружении production. Через полгода команда доверяет тестам и мониторингу и убирает ручное подтверждение.",
+                "outcome": "Сначала у команды был Continuous Delivery: готовый к выпуску артефакт и ручное решение о релизе. После удаления ручного шага это стал Continuous Deployment.",
+                "walkthrough": "Отличие не в инструментах, а в наличии ручного решения перед production. В обоих случаях сборка, тесты и доставка на staging автоматизированы."
+              },
+              "table": {
+                "columns": [
+                  "Практика",
+                  "Что автоматизировано",
+                  "Выпуск в production"
+                ],
+                "rows": [
+                  [
+                    "Continuous Integration",
+                    "Слияние и проверки",
+                    "Не затрагивает"
+                  ],
+                  [
+                    "Continuous Delivery",
+                    "Проверки, сборка, доставка до готовности",
+                    "Ручное решение"
+                  ],
+                  [
+                    "Continuous Deployment",
+                    "Весь путь до production",
+                    "Автоматически"
+                  ]
+                ]
+              },
+              "details": "Continuous Deployment требует сильной страховки: хорошего покрытия тестами, мониторинга, автоматического отката и часто feature flags, чтобы отделить выкладку кода от включения функции. Continuous Delivery уместен там, где выпуск нужно согласовать с бизнесом или регулятором. В GitHub Actions ручной шаг реализуют через environment с required reviewers, в GitLab — через when: manual. Аббревиатура CD без уточнения неоднозначна, поэтому на собеседовании стоит сразу назвать, о какой из двух практик речь.",
+              "common_mistake": "Считать, что Continuous Delivery означает автоматический деплой в production. Автоматический выпуск без ручного шага — это Continuous Deployment.",
+              "interview": {
+                "sample_answer": "Continuous Delivery — это когда любое изменение после pipeline готово к выпуску: образ собран, тесты прошли, staging обновлён. Решение выкатить в production принимает человек. Continuous Deployment убирает этот ручной шаг: всё, что прошло pipeline, автоматически уходит в production. Для него нужны надёжные тесты, мониторинг и быстрый откат. Я бы начинал с Delivery и переходил к Deployment, когда команда доверяет проверкам.",
+                "follow_up": "Как сделать ручное подтверждение деплоя в GitHub Actions?",
+                "follow_up_answer": "Указать в job environment: production и настроить для этого окружения required reviewers. Job будет ждать одобрения перед запуском."
+              },
+              "references": [
+                "https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment",
+                "https://docs.gitlab.com/ee/ci/environments/"
+              ]
+            },
+            {
+              "id": "concept-471",
+              "source_question_ids": [
+                471
+              ],
+              "title": "Этапы pipeline backend-приложения",
+              "explanation": "Типичный pipeline backend-приложения идёт от дешёвых проверок к дорогим. Сначала линтер и проверка форматирования, затем тесты с настоящей базой данных. После этого собирается Docker image и публикуется в registry. В конце идёт деплой: сначала staging, потом production, с применением миграций и проверкой здоровья приложения.",
+              "example": {
+                "language": "yaml",
+                "code": "stages:\n  - lint\n  - test\n  - build\n  - deploy\n\nlint:\n  stage: lint\n  image: python:3.12-slim\n  script:\n    - pip install ruff\n    - ruff check .\n    - ruff format --check .\n\ntest:\n  stage: test\n  image: python:3.12-slim\n  services:\n    - postgres:16\n  variables:\n    POSTGRES_DB: app_test\n    POSTGRES_USER: app\n    POSTGRES_PASSWORD: app\n    DATABASE_URL: postgresql+asyncpg://app:app@postgres:5432/app_test\n  script:\n    - pip install -r requirements.txt\n    - alembic upgrade head\n    - pytest\n\nbuild:\n  stage: build\n  image: docker:27\n  services:\n    - docker:27-dind\n  script:\n    - echo \"$CI_REGISTRY_PASSWORD\" | docker login -u \"$CI_REGISTRY_USER\" --password-stdin \"$CI_REGISTRY\"\n    - docker build -t \"$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA\" .\n    - docker push \"$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA\"\n\ndeploy:\n  stage: deploy\n  script:\n    - ./deploy.sh \"$CI_COMMIT_SHA\"\n  environment: production\n  rules:\n    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH\n      when: manual",
+                "output": "Pipeline #1287 passed\n  lint: passed\n  test: passed\n  build: passed\n  deploy: manual (ожидает запуска)",
+                "walkthrough": "Это .gitlab-ci.yml. Стадии выполняются по порядку, провал любой останавливает следующие. Тесты используют сервис postgres:16, доступный по имени хоста postgres, и сначала применяют миграции. Образ помечается SHA коммита, чтобы точно знать, что выкатывается. Деплой доступен только для основной ветки и запускается вручную."
+              },
+              "table": {
+                "columns": [
+                  "Этап",
+                  "Что проверяет",
+                  "Инструменты"
+                ],
+                "rows": [
+                  [
+                    "Lint",
+                    "Стиль, ошибки статического анализа",
+                    "Ruff, mypy"
+                  ],
+                  [
+                    "Test",
+                    "Поведение кода и миграции",
+                    "pytest, PostgreSQL в контейнере"
+                  ],
+                  [
+                    "Build",
+                    "Сборку артефакта",
+                    "docker build"
+                  ],
+                  [
+                    "Publish",
+                    "Публикацию артефакта",
+                    "docker push в registry"
+                  ],
+                  [
+                    "Deploy",
+                    "Выкладку и здоровье",
+                    "Миграции, health check"
+                  ]
+                ]
+              },
+              "details": "Порядок «от дешёвого к дорогому» даёт быструю обратную связь: линтер падает за секунды, и не нужно ждать тестов. Независимые jobs одной стадии выполняются параллельно. Тестировать стоит на той же СУБД, что и в production: поведение SQLite и PostgreSQL различается. Тег образа по SHA коммита, а не latest, делает деплой воспроизводимым и упрощает откат. Сюда же часто добавляют проверку уязвимостей зависимостей и образа.",
+              "common_mistake": "Собирать образ заново на этапе деплоя каждого окружения. Тогда в production попадает не тот артефакт, который прошёл тесты. Собирают один раз и продвигают один и тот же образ.",
+              "interview": {
+                "sample_answer": "Я строю pipeline от быстрых проверок к медленным. Сначала Ruff и проверка форматирования, затем pytest с PostgreSQL в сервисном контейнере и прогоном миграций. Потом сборка Docker image с тегом по SHA коммита и push в registry. Деплой берёт именно этот образ: сначала staging, затем production, с миграциями и health check. Любой красный этап останавливает цепочку.",
+                "follow_up": "Почему не стоит тегировать образ для деплоя только как latest?",
+                "follow_up_answer": "latest перезаписывается и не говорит, какой коммит внутри. Тег по SHA однозначен, позволяет воспроизвести деплой и откатиться на конкретную версию."
+              },
+              "references": [
+                "https://docs.gitlab.com/ee/ci/yaml/",
+                "https://docs.gitlab.com/ee/ci/services/postgres.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ci-cd-17-quality",
+          "version": 1,
+          "title": "Линтеры, форматтеры и тесты в pipeline",
+          "overview": "Автоматические проверки — главная ценность CI. Линтер ловит ошибки без запуска кода, форматтер убирает споры о стиле, тесты подтверждают поведение. Разберёмся, что делает каждый инструмент и как реагировать на красную проверку.",
+          "practice": "Настрой в своём проекте ruff check, ruff format --check и pytest так, чтобы одна команда локально повторяла проверки CI.",
+          "concepts": [
+            {
+              "id": "concept-472",
+              "source_question_ids": [
+                472,
+                473
+              ],
+              "title": "Линтер: Ruff, Flake8, Pylint",
+              "explanation": "Линтер — инструмент статического анализа: он читает исходный код, не запуская его, и ищет ошибки и подозрительные места. Например, неиспользуемые импорты, неопределённые имена, слишком сложные функции или нарушения PEP 8. Flake8 и Pylint — классические линтеры Python. Ruff — быстрый линтер на Rust, который реализует правила Flake8, isort, pyupgrade и многих плагинов в одном инструменте. В CI линтер падает с ненулевым кодом, если нашёл нарушения.",
+              "example": {
+                "language": "python",
+                "code": "import ast\n\nsource = \"import os\\nimport json\\n\\nprint(json.dumps({}))\\n\"\ntree = ast.parse(source)\nimported = {\n    alias.asname or alias.name\n    for node in ast.walk(tree)\n    if isinstance(node, ast.Import)\n    for alias in node.names\n}\nused = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}\nfor name in sorted(imported - used):\n    print(f\"F401 unused import: {name}\")",
+                "output": "F401 unused import: os",
+                "walkthrough": "Это упрощённая версия правила F401. Код разбирается в синтаксическое дерево, но не выполняется. Множество импортированных имён сравнивается с использованными. Настоящий линтер учитывает гораздо больше случаев, например __all__ и импорты для побочных эффектов."
+              },
+              "table": {
+                "columns": [
+                  "Инструмент",
+                  "Особенность"
+                ],
+                "rows": [
+                  [
+                    "Flake8",
+                    "pycodestyle + pyflakes + плагины, быстрый и простой"
+                  ],
+                  [
+                    "Pylint",
+                    "Глубокий анализ, много правил, медленнее, больше шума"
+                  ],
+                  [
+                    "Ruff",
+                    "Очень быстрый, заменяет Flake8, isort и многие плагины, умеет --fix"
+                  ],
+                  [
+                    "mypy",
+                    "Не линтер стиля, а проверка типов по аннотациям"
+                  ]
+                ]
+              },
+              "details": "Линтер ловит класс ошибок дешевле тестов: опечатка в имени переменной в редкой ветке кода видна сразу. Правила включают выборочно (в Ruff — select в pyproject.toml), а точечные исключения помечают комментарием # noqa: КОД с конкретным кодом правила. Ruff анализирует большие проекты за доли секунды, поэтому его запускают и в pre-commit, и в CI. Линтер не доказывает корректность логики и не заменяет тесты и проверку типов.",
+              "common_mistake": "Глушить предупреждения голым # noqa без кода правила или отключать правило для всего проекта. Так вместе с ложным срабатыванием прячутся и настоящие ошибки.",
+              "interview": {
+                "sample_answer": "Линтер — это статический анализатор: он проверяет код без запуска и находит неиспользуемые импорты, неопределённые имена, опасные конструкции и нарушения стиля. Flake8 и Pylint — традиционные варианты, Pylint глубже, но медленнее. Сейчас я обычно беру Ruff: он на порядки быстрее и заменяет Flake8, isort и многие плагины. В CI линтер идёт первым этапом и падает с ненулевым кодом при нарушениях.",
+                "follow_up": "Чем линтер отличается от mypy?",
+                "follow_up_answer": "Линтер ищет ошибки и нарушения стиля по правилам. mypy проверяет согласованность типов по аннотациям, например передачу str туда, где ожидается int."
+              },
+              "references": [
+                "https://docs.astral.sh/ruff/linter/",
+                "https://flake8.pycqa.org/en/latest/",
+                "https://pylint.readthedocs.io/en/stable/"
+              ]
+            },
+            {
+              "id": "concept-474",
+              "source_question_ids": [
+                474,
+                475
+              ],
+              "title": "Форматтер кода и Black",
+              "explanation": "Форматтер автоматически переписывает оформление кода: отступы, переносы, кавычки, пробелы. Логика программы при этом не меняется. Black — популярный «бескомпромиссный» форматтер Python с минимумом настроек. Команда принимает его стиль и перестаёт спорить об оформлении на review. В CI запускают black --check: он ничего не меняет, а только падает, если файл не отформатирован.",
+              "example": {
+                "language": "bash",
+                "code": "black --check app/",
+                "output": "would reformat app/main.py\n\nOh no! 💥 💔 💥\n1 file would be reformatted, 2 files would be left unchanged.",
+                "walkthrough": "Режим --check возвращает код 1, если хотя бы один файл нужно переформатировать, и CI-этап становится красным. Разработчик запускает black app/ локально, коммитит результат, и проверка проходит. Флаг --diff дополнительно показывает, что именно изменится."
+              },
+              "table": {
+                "columns": [
+                  "Инструмент",
+                  "Что делает",
+                  "Меняет ли логику"
+                ],
+                "rows": [
+                  [
+                    "Форматтер (Black, ruff format)",
+                    "Приводит оформление к единому виду",
+                    "Нет"
+                  ],
+                  [
+                    "Линтер (Ruff, Flake8)",
+                    "Сообщает о проблемах и иногда исправляет",
+                    "Автоисправления могут менять код"
+                  ]
+                ]
+              },
+              "details": "Black проверяет, что отформатированный код даёт эквивалентное синтаксическое дерево, поэтому форматирование безопасно. Настроек мало: длина строки (по умолчанию 88) и целевые версии Python. ruff format — совместимый с Black по стилю и более быстрый форматтер, многие проекты используют его вместо Black. Форматтер стоит запускать в pre-commit, чтобы CI не падал из-за оформления.",
+              "common_mistake": "Запускать в CI black без --check. Тогда CI переформатирует копию кода в runner и завершится успешно, а репозиторий останется неотформатированным.",
+              "interview": {
+                "sample_answer": "Форматтер приводит оформление кода к единому стилю автоматически и не меняет поведение. Black — стандартный форматтер Python с минимумом настроек, поэтому спорить о стиле на review больше не нужно. Локально его запускают через pre-commit, а в CI — black --check, который падает, если код не отформатирован. Сейчас вместо Black часто используют ruff format: стиль почти тот же, но работает быстрее.",
+                "follow_up": "Почему Black специально делают почти ненастраиваемым?",
+                "follow_up_answer": "Чтобы во всех проектах был одинаковый стиль и не было споров о настройках. Ценность в единообразии, а не в конкретных правилах."
+              },
+              "references": [
+                "https://black.readthedocs.io/en/stable/",
+                "https://docs.astral.sh/ruff/formatter/"
+              ]
+            },
+            {
+              "id": "concept-476",
+              "source_question_ids": [
+                476,
+                477
+              ],
+              "title": "Тесты как ворота перед деплоем",
+              "explanation": "Автоматические тесты перед деплоем проверяют, что новое изменение не сломало существующее поведение. Это регрессионная защита: ошибку находит pipeline, а не пользователи. Если хоть один тест упал, pipeline останавливается и деплоя нет. Дальше разработчик читает лог, воспроизводит падение локально и исправляет код или тест. Перезапускать pipeline до зелёного или отключать тест — неправильная реакция.",
+              "example": {
+                "language": "python",
+                "code": "def apply_discount(price: int, percent: int) -> int:\n    return price * percent // 100\n\n\ndef test_discount() -> None:\n    assert apply_discount(1000, 10) == 900\n\n\ntry:\n    test_discount()\n    print(\"tests passed, deploy allowed\")\nexcept AssertionError:\n    print(\"tests failed, deploy blocked\")",
+                "output": "tests failed, deploy blocked",
+                "walkthrough": "Функция по ошибке возвращает размер скидки, а не итоговую цену. Тест ожидает 900, получает 100 и падает. В CI это ненулевой код возврата pytest, и этап деплоя не запускается. Ошибка остаётся в pull request, а не в production."
+              },
+              "table": {
+                "columns": [
+                  "Причина падения",
+                  "Правильная реакция"
+                ],
+                "rows": [
+                  [
+                    "Ошибка в коде",
+                    "Исправить код, добавить или уточнить тест"
+                  ],
+                  [
+                    "Тест устарел после осознанного изменения поведения",
+                    "Обновить тест в том же pull request"
+                  ],
+                  [
+                    "Нестабильный (flaky) тест",
+                    "Найти причину: время, порядок, общие данные; временно пометить и завести задачу"
+                  ],
+                  [
+                    "Проблема окружения CI",
+                    "Починить конфигурацию, а не код"
+                  ]
+                ]
+              },
+              "details": "Тесты дешевле всего запускать до слияния: в pull request изменение маленькое, и причину легко найти. Для backend важны интеграционные тесты с настоящим PostgreSQL и миграциями, потому что многие ошибки возникают на стыке ORM и SQL. Флаг pytest -x останавливается на первом падении, а --lf перезапускает только упавшие тесты. Flaky-тест опасен: команда привыкает к красному статусу и перестаёт ему верить, поэтому его чинят или изолируют с задачей, а не игнорируют.",
+              "common_mistake": "Перезапускать pipeline, пока он случайно не станет зелёным, или ставить skip на упавший тест ради релиза. Так в production уходит непроверенный код, а настоящая ошибка остаётся.",
+              "interview": {
+                "sample_answer": "Тесты перед деплоем — это ворота: они подтверждают, что изменение не сломало существующее поведение, и ошибка находится до пользователей. Если тест упал, деплой не идёт. Я открываю лог, воспроизвожу падение локально и выясняю причину: баг в коде, устаревший тест, flaky-тест или окружение. Затем исправляю в том же pull request. Отключать тест или перезапускать до зелёного без разбора нельзя.",
+                "follow_up": "Что делать с тестом, который падает случайно раз в десять запусков?",
+                "follow_up_answer": "Найти источник недетерминизма: время, порядок тестов, общее состояние базы, сеть. Если быстро не получается, изолировать тест с задачей и сроком, а не игнорировать падения."
+              },
+              "references": [
+                "https://docs.pytest.org/en/stable/how-to/usage.html",
+                "https://docs.pytest.org/en/stable/explanation/flaky.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ci-cd-17-github-actions",
+          "version": 1,
+          "title": "GitHub Actions: workflow, файлы и секреты",
+          "overview": "GitHub Actions — самый частый CI/CD-инструмент в проектах на GitHub. Нужно уметь прочитать и написать workflow, понимать, как он запускается, и безопасно передавать в него ключи и токены.",
+          "practice": "Напиши .github/workflows/ci.yml, который на pull request запускает Ruff и pytest с PostgreSQL 16 в сервисном контейнере.",
+          "concepts": [
+            {
+              "id": "concept-482",
+              "source_question_ids": [
+                482,
+                483
+              ],
+              "title": "GitHub Actions и workflow",
+              "explanation": "GitHub Actions — встроенная в GitHub платформа CI/CD и автоматизации. Workflow — настраиваемый автоматический процесс, описанный в YAML-файле. Он запускается событием: push, pull request, расписание или ручной запуск. Workflow состоит из jobs, каждая job выполняется на runner — виртуальной машине или контейнере. Job — это последовательность steps: shell-команды (run) или готовые actions (uses).",
+              "example": {
+                "language": "yaml",
+                "code": "name: CI\n\non:\n  pull_request:\n  push:\n    branches: [main]\n\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install ruff\n      - run: ruff check .\n\n  test:\n    needs: lint\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n          cache: pip\n      - run: pip install -r requirements.txt\n      - run: pytest",
+                "output": "CI #318: Success\n  lint — 14s\n  test — 1m 3s",
+                "walkthrough": "Ключ on задаёт события запуска. В jobs две задачи. По умолчанию jobs идут параллельно, но needs: lint заставляет test ждать успешного lint. Каждая job получает чистый runner, поэтому код заново забирается через actions/checkout. Шаги с uses вызывают готовые actions, шаги с run выполняют команды shell."
+              },
+              "table": {
+                "columns": [
+                  "Понятие",
+                  "Что это"
+                ],
+                "rows": [
+                  [
+                    "Workflow",
+                    "YAML-процесс в .github/workflows, запускаемый событием"
+                  ],
+                  [
+                    "Event",
+                    "Триггер: push, pull_request, schedule, workflow_dispatch"
+                  ],
+                  [
+                    "Job",
+                    "Набор шагов на одном runner"
+                  ],
+                  [
+                    "Step",
+                    "Команда run или вызов action через uses"
+                  ],
+                  [
+                    "Action",
+                    "Переиспользуемый шаг, например actions/checkout"
+                  ],
+                  [
+                    "Runner",
+                    "Машина, которая выполняет job"
+                  ]
+                ]
+              },
+              "details": "Jobs одного workflow по умолчанию выполняются параллельно на разных runners и не делят файловую систему; передать файлы между ними можно через artifacts. Шаги внутри job идут последовательно и видят общую рабочую директорию. Сторонние actions — это чужой код с доступом к токену workflow, поэтому их версии фиксируют тегом, а для повышенной безопасности — полным SHA коммита. Стратегия matrix запускает одну job для нескольких версий Python. Для публичных репозиториев стандартные runners бесплатны, для приватных действует лимит минут.",
+              "common_mistake": "Ожидать, что файлы, созданные в одной job, будут доступны в другой. Каждая job стартует на чистом runner, нужны artifacts или повторная сборка.",
+              "interview": {
+                "sample_answer": "GitHub Actions — это CI/CD-платформа внутри GitHub. Автоматизация описывается workflow: YAML-файлом в .github/workflows. Workflow запускается событием, например pull request, и состоит из jobs. Каждая job выполняется на отдельном runner и содержит steps: команды или готовые actions. Jobs по умолчанию параллельны, зависимость задаётся через needs. Так я запускаю линтер, тесты, сборку образа и деплой.",
+                "follow_up": "Как прогнать тесты сразу на Python 3.12 и 3.13?",
+                "follow_up_answer": "Через strategy.matrix с python-version: [\"3.12\", \"3.13\"]. GitHub создаст по job на каждую версию."
+              },
+              "references": [
+                "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+                "https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions"
+              ]
+            },
+            {
+              "id": "concept-484",
+              "source_question_ids": [
+                484
+              ],
+              "title": "Файлы .github/workflows/*.yml",
+              "explanation": "GitHub ищет workflow-файлы в каталоге .github/workflows репозитория. Каждый файл с расширением .yml или .yaml — отдельный workflow. В нём описано, когда запускаться (on), с какими правами (permissions) и что выполнять (jobs). Файлы хранятся в Git, поэтому изменения pipeline проходят review и видны в истории. Обычно делают несколько файлов: ci.yml для проверок, deploy.yml для выкладки.",
+              "example": {
+                "language": "yaml",
+                "code": "# .github/workflows/nightly.yml\nname: Nightly checks\n\non:\n  schedule:\n    - cron: \"0 3 * * *\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install pip-audit\n      - run: pip-audit -r requirements.txt",
+                "output": "No known vulnerabilities found",
+                "walkthrough": "Этот workflow живёт рядом с ci.yml и запускается каждую ночь в 03:00 UTC, а также вручную кнопкой Run workflow благодаря workflow_dispatch. permissions ограничивает токен чтением кода. Job проверяет зависимости на известные уязвимости."
+              },
+              "details": "Файлы должны лежать именно в .github/workflows: подкаталоги не поддерживаются. Расписание schedule использует синтаксис cron в UTC и выполняется на последнем коммите ветки по умолчанию. Блок permissions сужает права встроенного GITHUB_TOKEN по принципу наименьших привилегий. Для повторяющихся частей используют переиспользуемые workflows (on: workflow_call) или составные actions. Синтаксическую ошибку в YAML GitHub показывает на вкладке Actions, и workflow не запускается.",
+              "common_mistake": "Положить workflow в корень репозитория или в .github/workflow без s. GitHub такой файл не увидит, и проверки молча не запустятся.",
+              "interview": {
+                "sample_answer": "В .github/workflows лежат YAML-описания workflow GitHub Actions. Каждый файл — отдельный процесс: в нём указаны события запуска, права токена и jobs со шагами. GitHub находит их автоматически. Поскольку это файлы в Git, изменения CI проходят review и версионируются вместе с кодом. Обычно я разделяю ci.yml для проверок на pull request и deploy.yml для выкладки из main.",
+                "follow_up": "Как запустить workflow вручную из интерфейса GitHub?",
+                "follow_up_answer": "Добавить событие workflow_dispatch в блок on. Тогда на вкладке Actions появится кнопка Run workflow, можно задать и входные параметры через inputs."
+              },
+              "references": [
+                "https://docs.github.com/en/actions/using-workflows/about-workflows",
+                "https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows"
+              ]
+            },
+            {
+              "id": "concept-485",
+              "source_question_ids": [
+                485
+              ],
+              "title": "Secrets в GitHub Actions",
+              "explanation": "Secrets — зашифрованные переменные, которые хранятся в настройках репозитория, окружения или организации. В workflow они доступны через контекст secrets, например ${{ secrets.DEPLOY_TOKEN }}. Значение нельзя прочитать обратно через интерфейс, а в логах GitHub заменяет его на ***. Так токены, пароли и SSH-ключи не попадают в код и историю Git.",
+              "example": {
+                "language": "yaml",
+                "code": "name: Deploy\n\non:\n  push:\n    branches: [main]\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    environment: production\n    steps:\n      - name: Trigger deploy hook\n        env:\n          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\n        run: |\n          curl -fsS -X POST \\\n            -H \"Authorization: Bearer $DEPLOY_TOKEN\" \\\n            https://deploy.example.com/hooks/api",
+                "output": "Run curl -fsS -X POST \\\n  env:\n    DEPLOY_TOKEN: ***\n{\"status\":\"accepted\"}",
+                "walkthrough": "Секрет передаётся в шаг через переменную окружения, а не подставляется прямо в текст команды. В логе значение замаскировано как ***. Job привязана к environment production, поэтому может использовать секреты этого окружения и требовать одобрения ревьюера."
+              },
+              "table": {
+                "columns": [
+                  "Уровень",
+                  "Кому доступен"
+                ],
+                "rows": [
+                  [
+                    "Repository",
+                    "Всем workflow репозитория"
+                  ],
+                  [
+                    "Environment",
+                    "Только jobs с указанным environment, можно с одобрением"
+                  ],
+                  [
+                    "Organization",
+                    "Выбранным репозиториям организации"
+                  ]
+                ]
+              },
+              "details": "Секреты шифруются на стороне клиента и расшифровываются только на runner во время выполнения. Маскировка работает по точному значению: если секрет преобразовать, например закодировать в base64, лог может показать его в открытом виде. Workflow, запущенные событием pull_request из форка, секреты не получают, иначе любой мог бы украсть их через свой PR. Встроенный GITHUB_TOKEN создаётся автоматически на каждый запуск, его права сужают через permissions. Для облаков лучше использовать OIDC вместо долгоживущих ключей.",
+              "common_mistake": "Печатать секрет в лог для отладки или записывать его в артефакт. Маскировка не защищает от преобразованных значений, а скачанный артефакт её не имеет вовсе.",
+              "interview": {
+                "sample_answer": "Secrets в GitHub Actions — это зашифрованные значения на уровне репозитория, окружения или организации. В workflow я обращаюсь к ним через secrets.ИМЯ и передаю в шаг через env. GitHub маскирует их в логах, а прочитать значение обратно нельзя. Для production использую секреты окружения с обязательным одобрением. Важно помнить, что PR из форков секреты не получают, а маскировка не спасает, если секрет вывести в изменённом виде.",
+                "follow_up": "Почему секреты не передаются в workflow для pull request из форка?",
+                "follow_up_answer": "Автор форка контролирует код workflow и тестов. Если бы секреты передавались, он мог бы отправить их на свой сервер."
+              },
+              "references": [
+                "https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions",
+                "https://docs.github.com/en/actions/security-guides/automatic-token-authentication"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ci-cd-17-delivery",
+          "version": 1,
+          "title": "Docker-образы, деплой и откат",
+          "overview": "Последняя часть pipeline — доставка. Проверенный код упаковывается в Docker image, публикуется в registry и запускается на сервере. Нужно также уметь быстро вернуть рабочую версию, если релиз сломал production.",
+          "practice": "Опиши для своего сервиса пошаговый план деплоя образа с тегом по SHA и план отката, включая поведение миграций базы.",
+          "concepts": [
+            {
+              "id": "concept-478",
+              "source_question_ids": [
+                478
+              ],
+              "title": "Сборка Docker image в CI/CD",
+              "explanation": "Docker image — неизменяемый артефакт: в нём код, зависимости и среда выполнения. Сборка в CI гарантирует, что образ собран из конкретного коммита в чистом окружении, а не на ноутбуке разработчика. Один и тот же образ проходит тесты, staging и production. Тег по SHA коммита связывает работающую версию с кодом и делает откат простым.",
+              "example": {
+                "language": "yaml",
+                "code": "name: Image\n\non:\n  push:\n    branches: [main]\n\njobs:\n  image:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      packages: write\n    steps:\n      - uses: actions/checkout@v4\n      - uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - id: meta\n        uses: docker/metadata-action@v5\n        with:\n          images: ghcr.io/${{ github.repository }}\n          tags: type=sha,format=long\n      - uses: docker/build-push-action@v6\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          labels: ${{ steps.meta.outputs.labels }}",
+                "output": "#12 pushing manifest for ghcr.io/acme/api:sha-3f2c1ab9e0d4c5b6a7f8e9d0c1b2a3f4e5d6c7b8 0.6s done",
+                "walkthrough": "Job получает право packages: write, чтобы встроенный GITHUB_TOKEN мог публиковать в GitHub Container Registry. metadata-action формирует тег sha-<полный SHA> и приводит имя образа к нижнему регистру, как требует registry. build-push-action собирает образ по Dockerfile и отправляет его в registry."
+              },
+              "details": "Без сборки в CI на сервер попадает то, что собрали локально: с другими версиями зависимостей и незакоммиченными файлами. Кеш слоёв (например, cache-from/cache-to с type=gha) ускоряет повторные сборки. Многоэтапный Dockerfile уменьшает образ и убирает из него компиляторы. Стоит собирать образ один раз и продвигать его между окружениями по тегу или digest, а не пересобирать: иначе в production может попасть не то, что тестировали. Секреты не передают через ARG, потому что они остаются в истории образа; для этого есть build secrets.",
+              "common_mistake": "Деплоить только тег latest. Он перезаписывается при каждой сборке, поэтому нельзя понять, какой код работает, и трудно откатиться.",
+              "interview": {
+                "sample_answer": "Docker image собирают в CI, чтобы получить один неизменяемый артефакт из конкретного коммита в чистом окружении. Этот образ проходит тесты и без пересборки выкатывается на staging и production, так что везде работает одно и то же. Тег по SHA коммита показывает, какой код запущен, и позволяет откатиться на предыдущий образ. Сборку ускоряю кешем слоёв и многоэтапным Dockerfile.",
+                "follow_up": "Чем digest образа надёжнее тега?",
+                "follow_up_answer": "Тег можно перезаписать, а digest sha256 вычисляется из содержимого манифеста и однозначно указывает на конкретный образ."
+              },
+              "references": [
+                "https://docs.docker.com/build/ci/github-actions/",
+                "https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry"
+              ]
+            },
+            {
+              "id": "concept-479",
+              "source_question_ids": [
+                479,
+                480
+              ],
+              "title": "Docker Registry и куда публиковать образы",
+              "explanation": "Docker Registry — сервис, который хранит и раздаёт Docker images. Образы в нём сгруппированы по репозиториям и помечены тегами, например ghcr.io/acme/api:sha-3f2c1ab. CI делает docker push, а сервер — docker pull. Публичные registry: Docker Hub, GitHub Container Registry, GitLab Container Registry, а также облачные Amazon ECR, Google Artifact Registry и Azure Container Registry. Registry можно развернуть и у себя.",
+              "example": {
+                "language": "bash",
+                "code": "docker tag api:local ghcr.io/acme/api:sha-3f2c1ab\ndocker push ghcr.io/acme/api:sha-3f2c1ab",
+                "output": "The push refers to repository [ghcr.io/acme/api]\n5f70bf18a086: Pushed\nc3a8e1d2b4f6: Pushed\nsha-3f2c1ab: digest: sha256:7d2f0c8e5b1a9f3d6c4e2b8a0f1d3c5e7a9b2d4f6e8c0a1b3d5f7e9c2a4b6d8f size: 1574",
+                "walkthrough": "docker tag добавляет образу имя с адресом registry. docker push отправляет слои, которых ещё нет в registry, и печатает digest — хеш манифеста, однозначно идентифицирующий образ. Перед push нужен docker login с токеном, у которого есть право на запись."
+              },
+              "table": {
+                "columns": [
+                  "Registry",
+                  "Когда удобен"
+                ],
+                "rows": [
+                  [
+                    "Docker Hub",
+                    "Публичные образы, официальные базовые образы"
+                  ],
+                  [
+                    "GitHub Container Registry (ghcr.io)",
+                    "Код и CI в GitHub, доступ через GITHUB_TOKEN"
+                  ],
+                  [
+                    "GitLab Container Registry",
+                    "Код и CI в GitLab, встроенные переменные CI_REGISTRY"
+                  ],
+                  [
+                    "Amazon ECR, Google Artifact Registry",
+                    "Приложение работает в этом облаке"
+                  ],
+                  [
+                    "Свой registry",
+                    "Закрытая сеть, требования к хранению данных"
+                  ]
+                ]
+              },
+              "details": "Адрес образа состоит из хоста registry, пути репозитория и тега или digest. Если хост не указан, Docker использует Docker Hub. Приватные образы требуют аутентификации и для push, и для pull, поэтому серверу нужен токен только на чтение. Registry хранит слои с дедупликацией: одинаковые слои разных образов загружаются один раз. Старые теги стоит чистить политикой хранения, но оставлять несколько последних для отката. У бесплатных тарифов есть лимиты на хранение и число pull-запросов.",
+              "common_mistake": "Публиковать образ backend-сервиса в публичный репозиторий Docker Hub. Вместе с образом становятся доступны код, а иногда и случайно попавшие внутрь секреты.",
+              "interview": {
+                "sample_answer": "Docker Registry — это хранилище образов: CI отправляет туда собранный образ через docker push, сервер забирает его через docker pull. Образ адресуется именем репозитория и тегом или digest. Выбор зависит от инфраструктуры: Docker Hub для публичных образов, GHCR или GitLab Registry, если CI там же, ECR или Artifact Registry, если приложение в облаке. Для backend-сервиса образ делаю приватным, а серверу выдаю токен только на чтение.",
+                "follow_up": "Что произойдёт при docker pull nginx без указания registry?",
+                "follow_up_answer": "Docker обратится к Docker Hub и скачает docker.io/library/nginx:latest."
+              },
+              "references": [
+                "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-registry/",
+                "https://docs.docker.com/docker-hub/",
+                "https://docs.gitlab.com/ee/user/packages/container_registry/"
+              ]
+            },
+            {
+              "id": "concept-481",
+              "source_question_ids": [
+                481
+              ],
+              "title": "Обновление приложения на сервере",
+              "explanation": "После успешного pipeline сервер должен запустить новую версию образа. В простом варианте с Docker Compose job деплоя подключается к серверу по SSH, указывает новый тег, скачивает образ, применяет миграции и перезапускает контейнер. Затем проверяется health check. В Kubernetes вместо этого обновляют образ в Deployment, и кластер сам выполняет rolling update.",
+              "example": {
+                "language": "bash",
+                "code": "#!/usr/bin/env bash\nset -euo pipefail\nexport IMAGE_TAG=\"$1\"\ncd /srv/api\ndocker compose pull api\ndocker compose run --rm api alembic upgrade head\ndocker compose up -d --wait api\ncurl -fsS https://api.example.com/health",
+                "output": "[+] Pulling 1/1\n ✔ api Pulled\nINFO  [alembic.runtime.migration] Running upgrade 9c1d2e3f4a5b -> 1a2b3c4d5e6f, add orders.status\n[+] Running 1/1\n ✔ Container api-api-1  Healthy\n{\"status\":\"ok\"}",
+                "walkthrough": "Скрипт запускается job деплоя по SSH с тегом образа в аргументе. compose.yaml ссылается на image: ghcr.io/acme/api:${IMAGE_TAG}. set -euo pipefail прерывает деплой на первой ошибке. Миграции применяются до запуска нового кода, флаг --wait ждёт статуса healthy, а curl -f падает, если health check не отвечает 2xx."
+              },
+              "details": "Docker Compose перезапускает контейнер, поэтому на одном сервере возможен короткий простой. Без простоя работают rolling update в Kubernetes или схема blue-green за обратным прокси. Миграции должны быть совместимы со старой версией кода, которая ещё работает во время выкладки: сначала добавляют столбец, потом начинают его использовать, и только в следующем релизе удаляют старое. SSH-ключ для деплоя хранят в секретах окружения и дают ему минимальные права на сервере. Параллельные деплои блокируют, например через concurrency в GitHub Actions.",
+              "common_mistake": "Деплоить через git pull и сборку на production-сервере. На сервер попадает не тот артефакт, что прошёл тесты, а сборка нагружает production и может упасть посреди выкладки.",
+              "interview": {
+                "sample_answer": "После зелёного pipeline job деплоя запускает на сервере новую версию уже собранного образа. С Docker Compose это SSH, установка тега по SHA, docker compose pull, применение миграций Alembic и docker compose up -d с ожиданием health check. Если проверка не прошла, деплой считается проваленным и запускается откат. В Kubernetes я обновляю образ в Deployment, и rolling update меняет поды без простоя. Миграции делаю обратно совместимыми.",
+                "follow_up": "Как не допустить два деплоя одновременно в GitHub Actions?",
+                "follow_up_answer": "Указать concurrency с общей группой, например deploy-production. Новый запуск будет ждать завершения текущего."
+              },
+              "references": [
+                "https://docs.docker.com/reference/cli/docker/compose/up/",
+                "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+                "https://alembic.sqlalchemy.org/en/latest/tutorial.html"
+              ]
+            },
+            {
+              "id": "concept-486",
+              "source_question_ids": [
+                486
+              ],
+              "title": "Если после деплоя приложение перестало работать",
+              "explanation": "Первая задача — восстановить сервис, а не найти виноватую строку. Если сбой начался сразу после релиза, самый быстрый путь — откатиться на предыдущую рабочую версию. Параллельно сохраняют логи, метрики и ID релиза, чтобы потом разобраться. Причину ищут после стабилизации, исправление выпускают обычным pipeline с тестом на найденную ошибку.",
+              "example": {
+                "scenario": "После выкладки версии sha-9e41 доля ответов 500 на /orders выросла с 0,1% до 30%. Дежурный видит в логах ошибку UndefinedColumnError. Он не правит код на сервере, а запускает деплой предыдущего образа sha-3f2c. Через три минуты ошибки исчезают. Затем команда выясняет, что миграция переименовала столбец, а старые инстансы продолжали обращаться к нему по старому имени.",
+                "outcome": "Сервис восстановлен откатом за минуты. Разбор без поиска виноватых привёл к правилу: переименование столбца делится на несколько обратно совместимых релизов, и в CI добавлена проверка миграций.",
+                "walkthrough": "Порядок действий: заметить по мониторингу, связать со свежим релизом, откатиться, подтвердить восстановление метриками, затем найти первопричину и закрыть её тестом или правилом процесса. На собеседовании такой ответ удобно строить по STAR."
+              },
+              "table": {
+                "columns": [
+                  "Шаг",
+                  "Действие"
+                ],
+                "rows": [
+                  [
+                    "Обнаружить",
+                    "Алерт по ошибкам, задержкам или health check"
+                  ],
+                  [
+                    "Стабилизировать",
+                    "Откат релиза или выключение feature flag"
+                  ],
+                  [
+                    "Подтвердить",
+                    "Метрики вернулись к норме"
+                  ],
+                  [
+                    "Разобрать",
+                    "Логи, трейсы, diff релиза, миграции"
+                  ],
+                  [
+                    "Исправить",
+                    "Тест на ошибку и фикс через обычный pipeline"
+                  ]
+                ]
+              },
+              "details": "Откат быстрее исправления вперёд, если предыдущая версия совместима с текущей схемой базы. Если миграция уже необратимо изменила данные, откат кода может не помочь, и тогда выпускают быстрый фикс. Feature flags позволяют выключить сломанную функцию без деплоя. Автоматический откат по проваленному health check или росту ошибок сокращает время восстановления. Ручные правки на production-сервере опасны: их нет в Git, и следующий деплой их сотрёт.",
+              "common_mistake": "Чинить код прямо на production-сервере или долго отлаживать при работающем сбое. Пользователи всё это время получают ошибки, а правка не проходит тесты.",
+              "interview": {
+                "sample_answer": "Сначала восстанавливаю сервис. Если сбой совпал с релизом, откатываюсь на предыдущий образ, а не ищу ошибку под нагрузкой. Сохраняю логи и метрики, сообщаю команде статус. После стабилизации разбираю причину: diff релиза, миграции, логи. Исправление выпускаю через обычный pipeline с тестом, который ловит эту ошибку. В конце — разбор без поиска виноватых и изменения в процессе, чтобы ошибка не повторилась.",
+                "follow_up": "Когда откат кода не поможет?",
+                "follow_up_answer": "Когда миграция необратимо изменила схему или данные, и старая версия с ними несовместима. Поэтому миграции делают обратно совместимыми."
+              },
+              "references": [
+                "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+                "https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment"
+              ]
+            },
+            {
+              "id": "concept-487",
+              "source_question_ids": [
+                487
+              ],
+              "title": "Rollback на предыдущую версию",
+              "explanation": "Rollback — возврат на последнюю рабочую версию приложения. Если каждый релиз — неизменяемый образ с тегом по SHA, откат сводится к повторному деплою предыдущего тега. В Kubernetes Deployment хранит историю ревизий, и команда kubectl rollout undo возвращает прошлую. Чтобы откат был безопасным, миграции базы должны быть обратно совместимы со старым кодом.",
+              "example": {
+                "language": "bash",
+                "code": "kubectl rollout history deployment/api\nkubectl rollout undo deployment/api\nkubectl rollout status deployment/api",
+                "output": "deployment.apps/api\nREVISION  CHANGE-CAUSE\n41        <none>\n42        <none>\n\ndeployment.apps/api rolled back\ndeployment \"api\" successfully rolled out",
+                "walkthrough": "history показывает ревизии Deployment. undo без --to-revision возвращает предыдущую ревизию, то есть шаблон пода с прошлым образом. status ждёт, пока новые поды станут готовыми. С Docker Compose аналог — запустить скрипт деплоя с предыдущим тегом образа."
+              },
+              "table": {
+                "columns": [
+                  "Платформа",
+                  "Как откатиться"
+                ],
+                "rows": [
+                  [
+                    "Docker Compose",
+                    "Деплой с предыдущим IMAGE_TAG"
+                  ],
+                  [
+                    "Kubernetes",
+                    "kubectl rollout undo deployment/api"
+                  ],
+                  [
+                    "GitHub Actions",
+                    "Повторный запуск deploy-workflow прошлого успешного коммита"
+                  ],
+                  [
+                    "Feature flag",
+                    "Выключить функцию без деплоя"
+                  ]
+                ]
+              },
+              "details": "Откат возможен, только если предыдущий артефакт сохранился: старые теги нельзя сразу удалять из registry. Миграции планируют по схеме expand/contract: новый релиз добавляет столбцы и не удаляет старые, поэтому прошлая версия кода продолжает работать. Откат схемы через alembic downgrade рискован, так как может потерять данные, записанные новой версией, и его применяют осознанно. Откат тоже нужно периодически проверять, иначе он подведёт в момент инцидента. git revert с новым деплоем — это исправление вперёд, оно медленнее, так как требует полного pipeline.",
+              "common_mistake": "Автоматически запускать alembic downgrade при каждом откате. Это может удалить столбцы с уже записанными данными. Обычно откатывают только код, а схема остаётся совместимой.",
+              "interview": {
+                "sample_answer": "Я делаю релизы неизменяемыми: образ с тегом по SHA хранится в registry. Тогда откат — это деплой предыдущего тега, а в Kubernetes — kubectl rollout undo. Ключевое условие — обратно совместимые миграции по схеме expand/contract: новая версия только добавляет изменения в схему, и старый код с ней работает. Downgrade миграций применяю осознанно, потому что он может потерять данные. Процедуру отката проверяю заранее.",
+                "follow_up": "Чем rollback отличается от roll forward?",
+                "follow_up_answer": "Rollback возвращает прошлую рабочую версию. Roll forward выпускает новую версию с исправлением через полный pipeline, это медленнее, но иногда единственный вариант."
+              },
+              "references": [
+                "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+                "https://alembic.sqlalchemy.org/en/latest/tutorial.html"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

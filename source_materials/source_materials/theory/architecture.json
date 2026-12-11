@@ -1,0 +1,1826 @@
+{
+  "subject_id": "architecture",
+  "chapters": [
+    {
+      "id": "chapter-18",
+      "source_section_id": 18,
+      "title": "Проектирование на практике",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "architecture-18-api-design",
+          "version": 1,
+          "title": "Проектирование HTTP API: регистрация, вход, CRUD",
+          "overview": "На собеседовании «как бы ты это сделал?» проверяют не знание одного фреймворка, а умение разложить задачу: контракт, валидация, хранение, ошибки, безопасность. Урок даёт каркас ответа для типовых endpoint'ов и структуры проекта.",
+          "practice": "Опиши контракт endpoint'а POST /orders: тело запроса, коды ответа для успеха, ошибки валидации, отсутствия товара и неавторизованного пользователя.",
+          "concepts": [
+            {
+              "id": "concept-488",
+              "source_question_ids": [
+                488
+              ],
+              "title": "API регистрации пользователя",
+              "explanation": "Регистрация принимает email и пароль, проверяет их и создаёт пользователя. Пароль никогда не хранят в открытом виде: в базу пишут только медленный хеш с солью. Уникальность email гарантирует ограничение в базе, а не одна проверка в коде. В ответе возвращают публичные поля, без пароля и хеша.",
+              "example": {
+                "language": "python",
+                "code": "from pydantic import BaseModel, Field, ValidationError\n\n\nclass UserCreate(BaseModel):\n    email: str = Field(pattern=r\"^[^@\\s]+@[^@\\s]+$\", max_length=254)\n    password: str = Field(min_length=12, max_length=128)\n\n\nclass UserOut(BaseModel):\n    id: int\n    email: str\n\n\nusers: dict[str, int] = {}\n\n\ndef register(payload: dict) -> tuple[int, dict]:\n    try:\n        data = UserCreate.model_validate(payload)\n    except ValidationError as exc:\n        return 422, {\"errors\": len(exc.errors())}\n    email = data.email.strip().lower()\n    if email in users:\n        return 409, {\"detail\": \"email уже занят\"}\n    users[email] = len(users) + 1\n    return 201, UserOut(id=users[email], email=email).model_dump()\n\n\nprint(register({\"email\": \"Ann@Example.com\", \"password\": \"correct-horse-1\"}))\nprint(register({\"email\": \"ann@example.com\", \"password\": \"another-pass-2\"}))\nprint(register({\"email\": \"bad\", \"password\": \"123\"}))",
+                "output": "(201, {'id': 1, 'email': 'ann@example.com'})\n(409, {'detail': 'email уже занят'})\n(422, {'errors': 2})",
+                "walkthrough": "Входная схема UserCreate отделена от выходной UserOut, поэтому пароль не может попасть в ответ. Email нормализуется к нижнему регистру, и второй запрос с тем же адресом получает 409. Некорректные данные дают 422 с двумя ошибками. Словарь users здесь лишь заменяет таблицу: в реальном коде проверка «есть ли email» без UNIQUE-ограничения в базе даёт гонку."
+              },
+              "table": {
+                "columns": [
+                  "Шаг",
+                  "Что сделать"
+                ],
+                "rows": [
+                  [
+                    "Валидация",
+                    "Схема входа: формат email, длина пароля"
+                  ],
+                  [
+                    "Нормализация",
+                    "trim и lower для email"
+                  ],
+                  [
+                    "Хеш пароля",
+                    "Argon2, bcrypt или PBKDF2 с солью"
+                  ],
+                  [
+                    "Сохранение",
+                    "INSERT, при нарушении UNIQUE — 409"
+                  ],
+                  [
+                    "Ответ",
+                    "201 и публичные поля пользователя"
+                  ]
+                ]
+              },
+              "details": "Для хеширования берут специализированные медленные функции: Argon2id, bcrypt, scrypt или PBKDF2 (по умолчанию в Django). Быстрые sha256 и md5 для паролей не подходят: их легко перебирать. Гонку двух одинаковых регистраций закрывает уникальный индекс, а приложение ловит IntegrityError и превращает его в 409. Подтверждение email и приветственное письмо отправляют после коммита, лучше фоновой задачей. На endpoint ставят ограничение частоты запросов, чтобы затруднить массовое создание аккаунтов. Сообщение об ошибке не должно лишний раз подтверждать, что адрес уже зарегистрирован, если это важно для приватности.",
+              "common_mistake": "Возвращать ORM-модель пользователя целиком. Вместе с ней в JSON может уйти password_hash или служебные флаги.",
+              "interview": {
+                "sample_answer": "Я бы сделал POST /users с отдельной входной схемой: email и пароль с ограничениями длины. Email нормализую, пароль хеширую Argon2 или bcrypt через проверенную библиотеку или встроенный механизм Django. Уникальность email держит UNIQUE-индекс в PostgreSQL, нарушение превращаю в 409. Возвращаю 201 и только публичные поля. Письмо подтверждения отправляю после коммита в фоне, а сам endpoint защищаю rate limit.",
+                "follow_up": "Почему недостаточно проверить в коде, что email свободен, перед INSERT?",
+                "follow_up_answer": "Два параллельных запроса могут одновременно увидеть, что адрес свободен, и оба выполнить INSERT. Атомарно это решает только уникальное ограничение в базе."
+              },
+              "references": [
+                "https://docs.djangoproject.com/en/5.1/topics/auth/passwords/",
+                "https://docs.pydantic.dev/latest/concepts/models/",
+                "https://www.postgresql.org/docs/current/ddl-constraints.html"
+              ]
+            },
+            {
+              "id": "concept-489",
+              "source_question_ids": [
+                489,
+                530
+              ],
+              "title": "Аутентификация и защита приватных endpoint'ов",
+              "explanation": "Аутентификация отвечает на вопрос «кто ты», авторизация — «что тебе можно». После входа клиент получает подписанный токен или сессионную cookie. Каждый приватный endpoint проверяет их на сервере через общую зависимость или middleware. Если проверка не прошла, сервер отвечает 401, а если пользователь известен, но прав нет, — 403.",
+              "example": {
+                "language": "python",
+                "code": "import hashlib\nimport hmac\n\nSECRET = b\"demo-secret-from-env\"\n\n\ndef mac_for(body: str) -> str:\n    return hmac.new(SECRET, body.encode(), hashlib.sha256).hexdigest()\n\n\ndef sign(user_id: int, expires_at: int) -> str:\n    body = f\"{user_id}.{expires_at}\"\n    return f\"{body}.{mac_for(body)}\"\n\n\ndef current_user(token: str, now: int) -> int:\n    user_id, expires_at, mac = token.split(\".\")\n    if not hmac.compare_digest(mac, mac_for(f\"{user_id}.{expires_at}\")):\n        raise PermissionError(\"401: подпись неверна\")\n    if now >= int(expires_at):\n        raise PermissionError(\"401: токен истёк\")\n    return int(user_id)\n\n\ntoken = sign(7, expires_at=1000)\nprint(current_user(token, now=900))\nfor bad, now in [(token.replace(\"7.\", \"8.\", 1), 900), (token, 1000)]:\n    try:\n        current_user(bad, now)\n    except PermissionError as exc:\n        print(exc)",
+                "output": "7\n401: подпись неверна\n401: токен истёк",
+                "walkthrough": "Токен содержит ID пользователя, срок действия и HMAC-подпись. Подмена ID ломает подпись, а истёкший срок отклоняется. compare_digest сравнивает строки за постоянное время. Это учебная модель: в проекте берут готовый механизм сессий фреймворка или проверенную JWT-библиотеку, а секрет читают из окружения."
+              },
+              "table": {
+                "columns": [
+                  "Ситуация",
+                  "Код ответа"
+                ],
+                "rows": [
+                  [
+                    "Нет токена или он неверный",
+                    "401 Unauthorized"
+                  ],
+                  [
+                    "Пользователь известен, прав нет",
+                    "403 Forbidden"
+                  ],
+                  [
+                    "Чужой ресурс, факт существования скрываем",
+                    "404 Not Found"
+                  ],
+                  [
+                    "Слишком много попыток входа",
+                    "429 Too Many Requests"
+                  ]
+                ]
+              },
+              "details": "Вход: POST с логином и паролем, проверка хеша, выдача короткоживущего access-токена и, при необходимости, refresh-токена с возможностью отзыва. Для браузера часто проще серверная сессия в HttpOnly Secure cookie с SameSite и защитой от CSRF. Защиту приватного endpoint'а делают декларативно: Depends(get_current_user) в FastAPI, permission_classes в DRF, LoginRequiredMixin в Django. Идентичность берут только из проверенного токена, а не из user_id в теле запроса. Проверку владения объектом делают в запросе: WHERE owner_id = :current_user. Попытки входа ограничивают по частоте, а токены и пароли не пишут в логи.",
+              "common_mistake": "Проверять права только на фронтенде или доверять полю user_id из JSON. Любой клиент может отправить запрос напрямую.",
+              "interview": {
+                "sample_answer": "Логин принимает учётные данные, сверяет хеш пароля и выдаёт либо сессию в HttpOnly cookie, либо короткий access-токен. Все приватные endpoint'ы получают пользователя через одну зависимость, которая проверяет подпись и срок действия и отвечает 401. Права и владение ресурсом проверяю отдельно, с ответом 403 или 404. Для входа добавляю rate limit, а секрет подписи храню в переменных окружения.",
+                "follow_up": "Почему JWT сложно отозвать досрочно?",
+                "follow_up_answer": "Сервер проверяет только подпись и срок, не обращаясь к хранилищу. Для отзыва нужен короткий срок жизни плюс refresh-токены в базе или список отозванных идентификаторов."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/security/",
+                "https://www.rfc-editor.org/rfc/rfc7519",
+                "https://docs.python.org/3/library/hmac.html"
+              ]
+            },
+            {
+              "id": "concept-490",
+              "source_question_ids": [
+                490,
+                497
+              ],
+              "title": "CRUD ресурса и единая обработка ошибок",
+              "explanation": "CRUD — это создание, чтение, изменение и удаление ресурса. В REST они ложатся на POST, GET, PUT или PATCH и DELETE по путям /products и /products/{id}. Каждый метод возвращает предсказуемый код ответа и тело в одном формате. Ошибки тоже должны иметь единый формат, чтобы клиент обрабатывал их одним кодом.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\n\nclass ProductIn(BaseModel):\n    name: str = Field(min_length=1, max_length=200)\n    price_cents: int = Field(ge=0)\n\n\napp = FastAPI()\ndb: dict[int, dict] = {}\n\n\n@app.post(\"/products\", status_code=201)\ndef create_product(product: ProductIn) -> dict:\n    new_id = len(db) + 1\n    db[new_id] = {\"id\": new_id, **product.model_dump()}\n    return db[new_id]\n\n\n@app.get(\"/products/{product_id}\")\ndef read_product(product_id: int) -> dict:\n    if product_id not in db:\n        raise HTTPException(status_code=404, detail=\"Товар не найден\")\n    return db[product_id]\n\n\n@app.delete(\"/products/{product_id}\", status_code=204)\ndef delete_product(product_id: int) -> None:\n    if db.pop(product_id, None) is None:\n        raise HTTPException(status_code=404, detail=\"Товар не найден\")\n\n\nclient = TestClient(app)\nprint(client.post(\"/products\", json={\"name\": \"Кофе\", \"price_cents\": 45000}).status_code)\nprint(client.get(\"/products/1\").json())\nprint(client.post(\"/products\", json={\"name\": \"\", \"price_cents\": -1}).status_code)\nprint(client.delete(\"/products/1\").status_code)\nprint(client.get(\"/products/1\").json())",
+                "output": "201\n{'id': 1, 'name': 'Кофе', 'price_cents': 45000}\n422\n204\n{'detail': 'Товар не найден'}",
+                "walkthrough": "Создание возвращает 201, некорректное тело — 422 от валидации Pydantic. Удаление даёт 204 без тела, повторное чтение — 404 в формате {\"detail\": ...}. Цена хранится целым числом копеек, чтобы не ловить ошибки округления float. Словарь db здесь заменяет репозиторий с базой данных."
+              },
+              "table": {
+                "columns": [
+                  "Операция",
+                  "Метод и путь",
+                  "Успех"
+                ],
+                "rows": [
+                  [
+                    "Создать",
+                    "POST /products",
+                    "201 + объект"
+                  ],
+                  [
+                    "Список",
+                    "GET /products?limit=20",
+                    "200 + страница"
+                  ],
+                  [
+                    "Прочитать",
+                    "GET /products/{id}",
+                    "200 или 404"
+                  ],
+                  [
+                    "Частично изменить",
+                    "PATCH /products/{id}",
+                    "200 + объект"
+                  ],
+                  [
+                    "Удалить",
+                    "DELETE /products/{id}",
+                    "204"
+                  ]
+                ]
+              },
+              "details": "Слои держат раздельно: роутер разбирает HTTP, сервис выполняет бизнес-правила, репозиторий работает с базой. Изменять и удалять товары может только роль администратора. Для списка сразу нужны пагинация и фильтры, иначе ответ растёт вместе с таблицей. Ошибки делят на ожидаемые (валидация 422, не найдено 404, конфликт 409) и неожиданные (500). Доменные исключения превращают в HTTP-ответы в одном обработчике, например через exception_handler в FastAPI или EXCEPTION_HANDLER в DRF. Для формата тела ошибки есть стандарт Problem Details (RFC 9457). Наружу при 500 не отдают трассировку и SQL: их пишут в лог вместе с request_id.",
+              "common_mistake": "Возвращать 200 с полем {\"error\": ...} в теле или отдавать клиенту трассировку исключения. Первое ломает клиентов и мониторинг, второе раскрывает внутренности.",
+              "interview": {
+                "sample_answer": "Я бы сделал ресурс /products с POST, GET списка с пагинацией, GET по id, PATCH и DELETE. Входные и выходные схемы раздельные, цена в копейках или Decimal. Запись разрешена только администраторам. Бизнес-логика в сервисе, доступ к базе в репозитории. Ошибки описываю доменными исключениями и в одном обработчике превращаю их в 404, 409, 422 с единым JSON-форматом, а неожиданные — в 500 без деталей, но с request_id в логе.",
+                "follow_up": "Чем PUT отличается от PATCH?",
+                "follow_up_answer": "PUT заменяет ресурс целиком переданным представлением, PATCH меняет только указанные поля. Оба удобно делать идемпотентными, но PATCH по стандарту не обязан быть идемпотентным."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://www.rfc-editor.org/rfc/rfc9457"
+              ]
+            },
+            {
+              "id": "concept-491",
+              "source_question_ids": [
+                491,
+                492
+              ],
+              "title": "Структура Django- и FastAPI-проекта",
+              "explanation": "Проект делят по предметным областям, а не по типам файлов. В Django это отдельные приложения: catalog, orders, users, payments. В FastAPI — пакеты доменов со своими роутерами, схемами, сервисами и моделями. Общая конфигурация и подключение к базе лежат отдельно.",
+              "example": {
+                "scenario": "Команда начинает FastAPI-сервис с десятью endpoint'ами: товары, корзина, заказы и профиль. Нужно разложить код так, чтобы через полгода новый разработчик быстро нашёл логику заказов.",
+                "outcome": "Структура app/core (настройки, безопасность), app/db (сессия, базовая модель), app/modules/catalog, app/modules/orders, app/modules/users — в каждом router.py, schemas.py, service.py, repository.py, models.py. main.py только собирает приложение и подключает роутеры через include_router. Миграции Alembic и тесты лежат рядом с пакетом app.",
+                "walkthrough": "Деление по доменам держит связанный код рядом: изменение логики заказов затрагивает один пакет. Роутер знает только HTTP, сервис не зависит от Request и тестируется без сервера. Для Django-магазина аналог — приложения catalog, cart, orders, users, payments внутри одного проекта с настройками в config/settings и секретами из окружения."
+              },
+              "details": "В Django приложение должно иметь узкую ответственность: модели, admin, views или viewsets, serializers, urls, services и tests. Межприложенческие зависимости держат однонаправленными: orders может ссылаться на catalog, но не наоборот. Настройки часто делят на base, local и production или читают из окружения. В FastAPI роутеры объединяют через APIRouter с prefix и tags, зависимости (сессия БД, текущий пользователь) объявляют один раз. Десять endpoint'ов ещё не повод для микросервисов: модульный монолит проще развернуть и отладить. Перегруженная структура со слоями «на вырост» тоже вредит, если слоёв больше, чем логики.",
+              "common_mistake": "Складывать все модели в models.py, все схемы в schemas.py и все роутеры в один файл. С ростом проекта такие файлы становятся свалкой с циклическими импортами.",
+              "interview": {
+                "sample_answer": "Я делю проект по доменам. В Django — приложения catalog, orders, users, payments с моделями, сериализаторами, представлениями и тестами внутри. В FastAPI — пакеты modules/<домен> с router, schemas, service, repository и models, плюс core для настроек и безопасности и db для сессии. main.py только подключает роутеры. Так изменения локальны, сервисы тестируются без HTTP, а зависимости между доменами видны явно.",
+                "follow_up": "Когда стоит выделить отдельный сервис из монолита?",
+                "follow_up_answer": "Когда у части системы подтверждённо другая нагрузка, команда или цикл релизов. Без таких причин микросервисы добавляют сетевые ошибки и сложность развёртывания."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+                "https://docs.djangoproject.com/en/5.1/ref/applications/"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-18-queries",
+          "version": 1,
+          "title": "Списки, поиск и производительность запросов",
+          "overview": "Большинство медленных endpoint'ов медленны из-за базы: лишние запросы, полный просмотр таблицы, огромный OFFSET. Урок показывает, как строить поиск, фильтры и пагинацию и как искать узкое место по измерениям, а не догадкам.",
+          "practice": "Возьми свой список заказов и посчитай, сколько SQL-запросов выполняется на одну страницу. Затем посмотри план самого дорогого запроса через EXPLAIN ANALYZE.",
+          "concepts": [
+            {
+              "id": "concept-493",
+              "source_question_ids": [
+                493,
+                494
+              ],
+              "title": "Поиск, фильтрация и сортировка через параметры запроса",
+              "explanation": "Поиск и фильтры передают в query-параметрах: ?q=кофе&min_price=10000&sort=-price. Сервер собирает SQL-запрос только из разрешённых условий. Поля сортировки берут из белого списка, иначе клиент сможет сортировать по чему угодно. Значения передаются параметрами, а не склейкой строк.",
+              "example": {
+                "language": "python",
+                "code": "from sqlalchemy import String, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Product(Base):\n    __tablename__ = \"products\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(String(200))\n    price_cents: Mapped[int]\n\n\nSORTS = {\n    \"name\": Product.name,\n    \"price\": Product.price_cents,\n    \"-price\": Product.price_cents.desc(),\n}\n\n\ndef build(q=None, min_price=None, max_price=None, sort=\"name\"):\n    if sort not in SORTS:\n        raise ValueError(f\"Недопустимая сортировка: {sort}\")\n    stmt = select(Product.id, Product.name, Product.price_cents)\n    if q:\n        stmt = stmt.where(Product.name.icontains(q, autoescape=True))\n    if min_price is not None:\n        stmt = stmt.where(Product.price_cents >= min_price)\n    if max_price is not None:\n        stmt = stmt.where(Product.price_cents <= max_price)\n    return stmt.order_by(SORTS[sort], Product.id).limit(20)\n\n\nprint(build(\"кофе\", min_price=10000, sort=\"-price\"))\ntry:\n    build(sort=\"password\")\nexcept ValueError as exc:\n    print(exc)",
+                "output": "SELECT products.id, products.name, products.price_cents \nFROM products \nWHERE (lower(products.name) LIKE '%' || lower(:name_1) || '%' ESCAPE '/') AND products.price_cents >= :price_cents_1 ORDER BY products.price_cents DESC, products.id\n LIMIT :param_1\nНедопустимая сортировка: password",
+                "walkthrough": "Условия добавляются только для переданных параметров, значения уходят как связанные параметры :name_1 и :price_cents_1. autoescape экранирует % и _ во вводе пользователя. Неизвестная сортировка отклоняется до построения запроса. Дополнительная сортировка по id делает порядок стабильным при одинаковых ценах."
+              },
+              "details": "Подстрочный поиск LIKE '%кофе%' не использует обычный B-tree индекс и на большой таблице превращается в полный просмотр. В PostgreSQL для него подходит GIN-индекс с расширением pg_trgm, а для поиска по словам с морфологией — полнотекстовый поиск tsvector. Для диапазона цен работает B-tree индекс по price_cents. Если поиск требует релевантности, опечаток и фасетов на миллионах документов, рассматривают отдельный поисковый движок, но только после измерений. В DRF фильтры удобно описывать через django-filter и OrderingFilter с явным ordering_fields. Ввод проверяют: min_price не больше max_price, limit ограничен сверху.",
+              "common_mistake": "Подставлять поле сортировки из запроса прямо в ORDER BY или строить SQL через f-строку. Это открывает SQL-инъекцию и сортировку по закрытым полям.",
+              "interview": {
+                "sample_answer": "Я бы сделал GET /products с параметрами q, min_price, max_price, sort и пагинацией. Параметры валидирую схемой, сортировку беру из белого списка и добавляю id для стабильного порядка. Запрос строю через ORM с параметрами. Для подстрочного поиска по названию в PostgreSQL ставлю trigram GIN-индекс, для цены — B-tree. Отдельный поисковый движок добавляю, только если измерения показывают, что PostgreSQL не справляется.",
+                "follow_up": "Почему индекс по name не помогает запросу LIKE '%кофе%'?",
+                "follow_up_answer": "B-tree упорядочен по началу строки и помогает только поиску по префиксу. Шаблон с % в начале требует trigram-индекса или полного просмотра."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/pgtrgm.html",
+                "https://www.postgresql.org/docs/current/indexes-types.html",
+                "https://docs.sqlalchemy.org/en/20/core/sqlelement.html"
+              ]
+            },
+            {
+              "id": "concept-495",
+              "source_question_ids": [
+                495
+              ],
+              "title": "Пагинация большого списка: OFFSET против курсора",
+              "explanation": "Отдавать миллион строк одним ответом нельзя: страдают база, сеть и клиент. Простая пагинация LIMIT/OFFSET удобна, но на дальних страницах база всё равно читает и отбрасывает все пропущенные строки. Курсорная (keyset) пагинация продолжает с последней показанной записи и работает одинаково быстро на любой глубине.",
+              "example": {
+                "language": "sql",
+                "code": "-- курсор из прошлой страницы: последняя строка (created_at, id)\nSELECT id, name, price_cents\nFROM products\nWHERE (created_at, id) < ('2026-03-01 10:00:00+00', 981204)\nORDER BY created_at DESC, id DESC\nLIMIT 3;",
+                "output": "   id   |    name     | price_cents\n--------+-------------+-------------\n 981203 | Чайник      |      349000\n 981199 | Кофемолка   |      529000\n 981180 | Френч-пресс |      189000\n(3 rows)",
+                "walkthrough": "Условие по паре (created_at, id) продолжает список сразу после последней показанной строки. При индексе по (created_at DESC, id DESC) база читает только три нужные строки. Клиент получает непрозрачный курсор, например закодированную пару значений, и передаёт его в следующем запросе."
+              },
+              "table": {
+                "columns": [
+                  "Свойство",
+                  "LIMIT/OFFSET",
+                  "Keyset"
+                ],
+                "rows": [
+                  [
+                    "Скорость глубоких страниц",
+                    "Падает с ростом OFFSET",
+                    "Стабильная"
+                  ],
+                  [
+                    "Переход на страницу N",
+                    "Есть",
+                    "Нет"
+                  ],
+                  [
+                    "Вставки во время листания",
+                    "Сдвиг и дубли",
+                    "Без дублей"
+                  ],
+                  [
+                    "Требования",
+                    "Любая сортировка",
+                    "Уникальный порядок и индекс"
+                  ]
+                ]
+              },
+              "details": "OFFSET 900000 заставляет базу пройти 900 тысяч строк, даже если вернутся 20. Keyset требует детерминированного порядка: к неуникальному полю добавляют id. Точный COUNT(*) по миллиону строк тоже дорог; вместо него возвращают признак «есть следующая страница» (запрашивают limit + 1) или приблизительную оценку. Размер страницы ограничивают сверху, например 100. В DRF есть CursorPagination, в собственном API курсор кодируют в base64 и не дают клиенту подменять в нём произвольный SQL.",
+              "common_mistake": "Считать общее число страниц точным COUNT(*) на каждый запрос. На больших таблицах подсчёт бывает дороже самой страницы.",
+              "interview": {
+                "sample_answer": "Для миллиона товаров я бы использовал курсорную пагинацию: сортировка по created_at и id, индекс под этот порядок, курсор — значения последней строки. Запрос выбирает limit + 1 строк, чтобы понять, есть ли продолжение, без COUNT. Размер страницы ограничен. OFFSET оставил бы для админки с небольшими объёмами, где нужен переход на конкретную страницу.",
+                "follow_up": "Почему при OFFSET-пагинации пользователь может увидеть один товар дважды?",
+                "follow_up_answer": "Если между запросами в начало списка вставили запись, все строки сдвигаются, и последний товар прошлой страницы попадает в начало следующей."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/queries-limit.html",
+                "https://www.django-rest-framework.org/api-guide/pagination/"
+              ]
+            },
+            {
+              "id": "concept-496",
+              "source_question_ids": [
+                496,
+                506,
+                507
+              ],
+              "title": "Медленный endpoint и медленный SQL: сначала измерить",
+              "explanation": "Если endpoint внезапно замедлился, сначала выясняют, где теряется время: в базе, во внешнем вызове или в коде. Для этого смотрят метрики, логи медленных запросов и трассировку. Когда виноват SQL, его план показывает EXPLAIN ANALYZE. Индекс добавляют, если план показывает полный просмотр большой таблицы ради малой доли строк.",
+              "example": {
+                "language": "sql",
+                "code": "EXPLAIN ANALYZE\nSELECT id, total_cents\nFROM orders\nWHERE user_id = 42\nORDER BY created_at DESC\nLIMIT 20;",
+                "output": "Limit  (cost=208335.21..208335.26 rows=20 width=24) (actual time=812.402..812.407 rows=20 loops=1)\n  ->  Sort  (cost=208335.21..208335.45 rows=95 width=24) (actual time=812.400..812.403 rows=20 loops=1)\n        Sort Key: created_at DESC\n        Sort Method: top-N heapsort  Memory: 26kB\n        ->  Seq Scan on orders  (cost=0.00..208332.68 rows=95 width=24) (actual time=0.051..811.902 rows=103 loops=1)\n              Filter: (user_id = 42)\n              Rows Removed by Filter: 4999897\nPlanning Time: 0.210 ms\nExecution Time: 812.630 ms",
+                "walkthrough": "Seq Scan прочитал пять миллионов строк, чтобы найти 103, и отбросил остальные фильтром. Это прямой сигнал для индекса по (user_id, created_at DESC): он отдаст нужные строки уже в порядке сортировки. После CREATE INDEX CONCURRENTLY план меняется на Index Scan, а время падает до долей миллисекунды. Важно сравнивать actual rows с оценкой rows: сильное расхождение указывает на устаревшую статистику. Время и стоимость в плане иллюстративны: на вашей базе числа будут другими, важна форма плана."
+              },
+              "table": {
+                "columns": [
+                  "Шаг",
+                  "Инструмент"
+                ],
+                "rows": [
+                  [
+                    "Что изменилось",
+                    "Деплой, рост данных, нагрузка"
+                  ],
+                  [
+                    "Где время",
+                    "APM-трассировка, метрики p95"
+                  ],
+                  [
+                    "Какой SQL",
+                    "pg_stat_statements, лог медленных запросов"
+                  ],
+                  [
+                    "Почему медленно",
+                    "EXPLAIN (ANALYZE, BUFFERS)"
+                  ],
+                  [
+                    "Проверка исправления",
+                    "Повторное измерение на тех же данных"
+                  ]
+                ]
+              },
+              "details": "Типичные причины внезапного замедления: новый деплой с N+1, рост таблицы, отсутствующий индекс, блокировки от долгой транзакции, исчерпанный пул соединений или медленный внешний API. Оптимизация пятисекундного запроса: план, затем индекс под WHERE и ORDER BY, выбор только нужных столбцов, переписывание коррелированных подзапросов, ANALYZE для статистики. Индекс полезен при высокой селективности и частых запросах; на поле с двумя значениями или на маленькой таблице планировщик его проигнорирует. Каждый индекс замедляет INSERT и UPDATE и занимает место, поэтому лишние удаляют. На production индекс создают через CREATE INDEX CONCURRENTLY, чтобы не блокировать запись. EXPLAIN ANALYZE реально выполняет запрос: для UPDATE и DELETE его запускают в транзакции с ROLLBACK.",
+              "common_mistake": "Сразу добавлять кеш или новый сервер, не посмотрев план запроса. Кеш маскирует проблему, а полный просмотр таблицы продолжает расти вместе с данными.",
+              "interview": {
+                "sample_answer": "Сначала сужаю проблему: с какого момента замедлилось, что деплоили, все ли запросы медленные. По трассировке и метрикам нахожу, где уходит время. Если это база, беру запрос из pg_stat_statements и смотрю EXPLAIN ANALYZE. Типичные находки — Seq Scan по большой таблице, N+1 или ожидание блокировки. Индекс создаю CONCURRENTLY под условие и сортировку, затем повторно измеряю. Кеш рассматриваю только после этого.",
+                "follow_up": "Почему планировщик может не использовать существующий индекс?",
+                "follow_up_answer": "Если условие выбирает большую долю таблицы, последовательное чтение дешевле. Ещё причины — устаревшая статистика, функция над столбцом в WHERE или несовпадение типов."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/using-explain.html",
+                "https://www.postgresql.org/docs/current/pgstatstatements.html",
+                "https://www.postgresql.org/docs/current/sql-createindex.html"
+              ]
+            },
+            {
+              "id": "concept-504",
+              "source_question_ids": [
+                504,
+                505
+              ],
+              "title": "N+1 и агрегаты в списке заказов",
+              "explanation": "Проблема N+1 возникает, когда код делает один запрос за списком и ещё по одному запросу на каждый элемент. На странице из 50 заказов это 51 запрос вместо двух. Решение — загрузить связанные данные заранее через JOIN или один пакетный запрос. Подсчёт заказов на пользователя тоже делают в базе через GROUP BY, а не циклом в Python.",
+              "example": {
+                "language": "python",
+                "code": "class FakeDB:\n    def __init__(self) -> None:\n        self.queries = 0\n        self.orders = [{\"id\": i, \"user_id\": i % 3} for i in range(1, 7)]\n        self.users = {0: \"Ann\", 1: \"Bob\", 2: \"Eve\"}\n\n    def fetch_orders(self) -> list[dict]:\n        self.queries += 1\n        return self.orders\n\n    def fetch_user(self, user_id: int) -> str:\n        self.queries += 1\n        return self.users[user_id]\n\n    def fetch_users(self, ids: set[int]) -> dict[int, str]:\n        self.queries += 1  # SELECT ... WHERE id = ANY(:ids)\n        return {i: self.users[i] for i in ids}\n\n\ndb = FakeDB()\nnaive = [(o[\"id\"], db.fetch_user(o[\"user_id\"])) for o in db.fetch_orders()]\nprint(\"N+1:\", db.queries)\n\ndb.queries = 0\norders = db.fetch_orders()\nusers = db.fetch_users({o[\"user_id\"] for o in orders})\nbatched = [(o[\"id\"], users[o[\"user_id\"]]) for o in orders]\nprint(\"пакетно:\", db.queries, batched == naive)\nprint(batched[:3])",
+                "output": "N+1: 7\nпакетно: 2 True\n[(1, 'Bob'), (2, 'Eve'), (3, 'Ann')]",
+                "walkthrough": "Наивный вариант делает 1 запрос за заказами и 6 за пользователями. Пакетный вариант собирает ID и получает всех пользователей одним запросом — результат тот же, запросов два. Именно так работают prefetch_related в Django и selectinload в SQLAlchemy, а select_related и joinedload делают то же через JOIN."
+              },
+              "table": {
+                "columns": [
+                  "Задача",
+                  "Django",
+                  "SQLAlchemy 2.0"
+                ],
+                "rows": [
+                  [
+                    "FK к одному объекту",
+                    "select_related",
+                    "joinedload"
+                  ],
+                  [
+                    "Обратная связь, M2M",
+                    "prefetch_related",
+                    "selectinload"
+                  ],
+                  [
+                    "Число заказов на пользователя",
+                    "annotate(Count(\"orders\"))",
+                    "func.count + group_by"
+                  ]
+                ]
+              },
+              "details": "N+1 находят по логам SQL, django-debug-toolbar, assertNumQueries в тестах или по счётчику запросов в middleware. В асинхронной SQLAlchemy ленивая загрузка вообще недоступна без явных опций, поэтому связи загружают через selectinload или joinedload. Подсчёт: SELECT u.id, count(o.id) FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id; LEFT JOIN оставляет пользователей без заказов со значением 0, а count(o.id) не считает NULL. Если счётчик нужен очень часто на больших объёмах, его денормализуют в отдельный столбец и обновляют в той же транзакции, понимая цену согласованности. Индекс по orders.user_id нужен и для JOIN, и для подсчёта.",
+              "common_mistake": "Использовать count(*) вместе с LEFT JOIN: у пользователя без заказов получится 1, потому что считается строка с NULL.",
+              "interview": {
+                "sample_answer": "N+1 видно по числу запросов на страницу. Для внешних ключей использую select_related или joinedload, для обратных связей и M2M — prefetch_related или selectinload, тогда на страницу уходит постоянное число запросов. Количество заказов на пользователя считаю в базе: annotate с Count или GROUP BY с LEFT JOIN и count(o.id). В тестах фиксирую число запросов, чтобы регрессия не вернулась.",
+                "follow_up": "Когда joinedload хуже selectinload?",
+                "follow_up_answer": "Для коллекций: JOIN умножает строки родителя на число детей и гонит дубли по сети. selectinload делает второй запрос с IN и не раздувает результат."
+              },
+              "references": [
+                "https://docs.djangoproject.com/en/5.1/ref/models/querysets/",
+                "https://docs.djangoproject.com/en/5.1/topics/db/aggregation/",
+                "https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-18-data-integrity",
+          "version": 1,
+          "title": "Модель данных, транзакции и целостность",
+          "overview": "Деньги, остатки и заказы нельзя терять или удваивать. Урок разбирает, как проектировать связи таблиц, защищаться от гонок, делать атомарные операции, менять схему без простоя и обрабатывать повторы запросов.",
+          "practice": "Нарисуй схему таблиц для магазина: пользователи, товары, категории, заказы и позиции заказа. Отметь внешние ключи, уникальные ограничения и поля, которые копируются в заказ на момент покупки.",
+          "concepts": [
+            {
+              "id": "concept-498",
+              "source_question_ids": [
+                498,
+                499,
+                500
+              ],
+              "title": "Связи таблиц: пользователь, заказы, товары, категории",
+              "explanation": "Один пользователь имеет много заказов — это связь один-ко-многим через внешний ключ orders.user_id. Товар может входить в несколько категорий, а категория содержит много товаров — это многие-ко-многим через промежуточную таблицу. Заказ с несколькими товарами хранят как таблицу позиций order_items. В позиции фиксируют количество и цену на момент покупки.",
+              "example": {
+                "language": "sql",
+                "code": "CREATE TABLE users (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  email text NOT NULL UNIQUE\n);\nCREATE TABLE products (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name text NOT NULL,\n  price_cents bigint NOT NULL CHECK (price_cents >= 0)\n);\nCREATE TABLE categories (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name text NOT NULL UNIQUE\n);\nCREATE TABLE product_categories (\n  product_id bigint REFERENCES products(id) ON DELETE CASCADE,\n  category_id bigint REFERENCES categories(id) ON DELETE CASCADE,\n  PRIMARY KEY (product_id, category_id)\n);\nCREATE TABLE orders (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  user_id bigint NOT NULL REFERENCES users(id) ON DELETE RESTRICT,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX orders_user_id_idx ON orders (user_id);\nCREATE TABLE order_items (\n  order_id bigint REFERENCES orders(id) ON DELETE CASCADE,\n  product_id bigint NOT NULL REFERENCES products(id),\n  quantity integer NOT NULL CHECK (quantity > 0),\n  unit_price_cents bigint NOT NULL,\n  PRIMARY KEY (order_id, product_id)\n);",
+                "output": "CREATE TABLE\nCREATE TABLE\nCREATE TABLE\nCREATE TABLE\nCREATE TABLE\nCREATE INDEX\nCREATE TABLE",
+                "walkthrough": "orders.user_id реализует связь один-ко-многим, ON DELETE RESTRICT не даст удалить пользователя с заказами. product_categories с составным первичным ключом — связь многие-ко-многим без дублей. order_items хранит позиции заказа и копию цены unit_price_cents: если цена товара изменится, сумма старого заказа останется прежней. PostgreSQL не создаёт индекс на внешний ключ сам, поэтому orders_user_id_idx добавлен явно."
+              },
+              "details": "В Django это ForeignKey(User, on_delete=models.PROTECT, related_name=\"orders\"), ManyToManyField(Category) и модель OrderItem с ForeignKey на Order и Product. Выбор on_delete — бизнес-решение: позиции удаляются вместе с заказом (CASCADE), а заказы при удалении пользователя обычно сохраняют (RESTRICT или PROTECT), часто с мягким удалением или анонимизацией. Если связь многие-ко-многим получает свои атрибуты (позиция товара в категории, дата добавления), промежуточную таблицу описывают явно: through-модель в Django или отдельная ORM-модель в SQLAlchemy. Сумму заказа можно хранить денормализованно, но тогда её пересчитывают в той же транзакции, что и позиции. Деньги хранят в целых минимальных единицах или numeric, а не float.",
+              "common_mistake": "Хранить в позиции только product_id и брать цену из products при показе заказа. После изменения цены история заказов и выручка «поплывут».",
+              "interview": {
+                "sample_answer": "User и Order — один-ко-многим: внешний ключ orders.user_id с индексом и ON DELETE RESTRICT, чтобы не потерять историю. Товары и категории — многие-ко-многим через таблицу product_categories с составным ключом. Заказ с несколькими товарами — таблица order_items: order_id, product_id, quantity и цена на момент покупки. Ограничения NOT NULL и CHECK ставлю в базе, чтобы данные оставались корректными при любом клиенте.",
+                "follow_up": "Почему не хранить товары заказа JSON-массивом в orders?",
+                "follow_up_answer": "Теряются внешние ключи, ограничения и удобные запросы вроде «сколько продано товара X». JSON уместен для неструктурированных снимков, а не для связей, по которым считают отчёты."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/ddl-constraints.html",
+                "https://docs.djangoproject.com/en/5.1/topics/db/models/",
+                "https://docs.sqlalchemy.org/en/20/orm/basic_relationships.html"
+              ]
+            },
+            {
+              "id": "concept-501",
+              "source_question_ids": [
+                501,
+                502,
+                503
+              ],
+              "title": "Гонки, транзакции и атомарные операции",
+              "explanation": "Если два покупателя одновременно читают остаток «1» и оба его уменьшают, товар продастся дважды. Защита — атомарная операция в базе: условное UPDATE или блокировка строки SELECT ... FOR UPDATE. Перевод денег и оформление заказа выполняют в одной транзакции: либо применяются все изменения, либо ни одного. При ошибке транзакция откатывается целиком.",
+              "example": {
+                "language": "sql",
+                "code": "-- сессия A и сессия B одновременно покупают товар 42 (stock = 1)\nUPDATE products\nSET stock = stock - 1\nWHERE id = 42 AND stock >= 1\nRETURNING stock;",
+                "output": "-- сессия A\n stock\n-------\n     0\n(1 row)\n\nUPDATE 1\n-- сессия B (ждала блокировку строки, затем перепроверила условие)\n stock\n-------\n(0 rows)\n\nUPDATE 0",
+                "walkthrough": "UPDATE берёт блокировку строки. Сессия B ждёт коммита A, затем PostgreSQL перепроверяет условие stock >= 1 на новой версии строки и не находит подходящей. Приложение видит UPDATE 0, откатывает транзакцию заказа и отвечает 409 «товар закончился». Проверка остатка и списание происходят в одной операции, поэтому гонки нет."
+              },
+              "table": {
+                "columns": [
+                  "Задача",
+                  "Подход"
+                ],
+                "rows": [
+                  [
+                    "Последний товар",
+                    "UPDATE ... WHERE stock >= n или FOR UPDATE"
+                  ],
+                  [
+                    "Перевод между счетами",
+                    "Одна транзакция, блокировка счетов по возрастанию id"
+                  ],
+                  [
+                    "Откат всех шагов",
+                    "transaction.atomic / async with session.begin()"
+                  ],
+                  [
+                    "Письмо или внешний вызов",
+                    "После коммита или через outbox"
+                  ]
+                ]
+              },
+              "details": "Перевод: в одной транзакции блокируем оба счёта SELECT ... FOR UPDATE в порядке возрастания id (иначе возможен deadlock), проверяем баланс, делаем два UPDATE и записываем проводки в журнал. CHECK (balance >= 0) страхует от отрицательного остатка. В Django это transaction.atomic() и select_for_update(), в SQLAlchemy — async with session.begin() и with_for_update(). Откат работает только для изменений в этой базе: отправленное письмо или вызов платёжного API транзакция не отменит. Такие действия выполняют после коммита (transaction.on_commit) или через таблицу outbox, которую разбирает фоновый процесс. Альтернатива блокировкам — уровень SERIALIZABLE с повтором транзакции при ошибке сериализации или оптимистичная блокировка по столбцу version.",
+              "common_mistake": "Прочитать остаток в Python, проверить if stock > 0 и затем записать stock - 1 отдельным запросом. Между чтением и записью успевает пройти конкурентный запрос.",
+              "interview": {
+                "sample_answer": "Для последнего товара делаю списание атомарным: UPDATE с условием stock >= количество и проверяю число изменённых строк, либо беру строку FOR UPDATE внутри транзакции. Перевод выполняю в одной транзакции: блокирую оба счёта в фиксированном порядке, проверяю баланс, меняю балансы и пишу журнал. Любая ошибка откатывает всё. Внешние побочные эффекты выношу после коммита или в outbox, потому что транзакция их не откатит.",
+                "follow_up": "Почему счета блокируют в порядке возрастания id?",
+                "follow_up_answer": "Если перевод A→B блокирует A, а встречный B→A блокирует B, каждый ждёт другого — deadlock. Единый порядок блокировки исключает такой цикл."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/explicit-locking.html",
+                "https://www.postgresql.org/docs/current/transaction-iso.html",
+                "https://docs.djangoproject.com/en/5.1/topics/db/transactions/"
+              ]
+            },
+            {
+              "id": "concept-508",
+              "source_question_ids": [
+                508,
+                510
+              ],
+              "title": "Изменение большой таблицы и история изменений",
+              "explanation": "Таблицу с миллионами строк меняют маленькими безопасными шагами, а не одной тяжёлой миграцией. Сначала добавляют новое, затем переносят данные пачками, переключают код и только потом удаляют старое. Такой подход называют expand/contract. Историю изменений, например цены товара, хранят отдельной таблицей, в которую только добавляют строки.",
+              "example": {
+                "language": "sql",
+                "code": "-- 1. expand: новый столбец без значения по умолчанию добавляется мгновенно\nALTER TABLE products ADD COLUMN sku text;\n-- 2. индекс без блокировки записи\nCREATE INDEX CONCURRENTLY products_sku_idx ON products (sku);\n-- 3. перенос данных пачками, каждая в своей короткой транзакции\nUPDATE products SET sku = legacy_code\nWHERE id BETWEEN 1 AND 10000 AND sku IS NULL;\n-- история цены: только INSERT, старые строки не меняются\nINSERT INTO product_price_history (product_id, price_cents, changed_at, changed_by)\nVALUES (42, 52900, now(), 7);",
+                "output": "ALTER TABLE\nCREATE INDEX\nUPDATE 10000\nINSERT 0 1",
+                "walkthrough": "Каждый шаг короткий и не держит долгую блокировку таблицы. Пачки по 10 000 строк не раздувают одну транзакцию и не останавливают остальную запись. Код сначала пишет в оба столбца, затем читает новый; удалять legacy_code можно отдельной миграцией после проверки. Запись в product_price_history сохраняет, кто и когда поменял цену."
+              },
+              "table": {
+                "columns": [
+                  "Операция PostgreSQL",
+                  "Риск на большой таблице"
+                ],
+                "rows": [
+                  [
+                    "ADD COLUMN без DEFAULT или с константным DEFAULT",
+                    "Быстро, только метаданные"
+                  ],
+                  [
+                    "ADD COLUMN ... NOT NULL без DEFAULT на непустой таблице",
+                    "Ошибка"
+                  ],
+                  [
+                    "CREATE INDEX без CONCURRENTLY",
+                    "Блокирует запись на время построения"
+                  ],
+                  [
+                    "ALTER COLUMN TYPE с перезаписью",
+                    "Долгая эксклюзивная блокировка"
+                  ],
+                  [
+                    "Один UPDATE всех строк",
+                    "Долгая транзакция, раздувание таблицы"
+                  ]
+                ]
+              },
+              "details": "Перед изменением делают резервную копию и проверяют миграцию на копии production-данных по объёму. Миграции выполняют Alembic или Django migrations, а тяжёлый перенос данных — отдельной управляемой командой пачками. Ограничение NOT NULL на заполненный столбец можно добавить через CHECK ... NOT VALID, затем VALIDATE CONSTRAINT, которое не блокирует запись. Для истории цены есть варианты: таблица product_price_history с changed_at и автором, интервалы valid_from/valid_to для запросов «цена на дату», триггер в базе или запись в той же транзакции сервисом. Цену в позиции заказа всё равно копируют: история отвечает на вопрос «когда менялась цена», а не заменяет снимок в заказе.",
+              "common_mistake": "Одной миграцией переименовать столбец, который читает текущая версия кода. Во время выката старые экземпляры приложения начнут падать с ошибкой «столбец не существует».",
+              "interview": {
+                "sample_answer": "Большую таблицу меняю по схеме expand/contract: добавляю новый столбец без тяжёлого DEFAULT, индекс строю CONCURRENTLY, данные переношу пачками, переключаю код и удаляю старое отдельным релизом. Перед этим делаю бэкап и прогоняю миграцию на копии данных. Историю цены веду append-only таблицей с ценой, временем и автором изменения, а в заказах продолжаю хранить цену на момент покупки.",
+                "follow_up": "Почему CREATE INDEX CONCURRENTLY нельзя выполнить внутри транзакции?",
+                "follow_up_answer": "Он строит индекс в несколько проходов с ожиданием завершения чужих транзакций. PostgreSQL запрещает это внутри блока транзакции, поэтому в Alembic такую миграцию выполняют вне транзакции."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-altertable.html",
+                "https://www.postgresql.org/docs/current/sql-createindex.html",
+                "https://alembic.sqlalchemy.org/en/latest/"
+              ]
+            },
+            {
+              "id": "concept-509",
+              "source_question_ids": [
+                509,
+                525
+              ],
+              "title": "Уникальность и идемпотентность",
+              "explanation": "Защита от дублей должна жить в базе: уникальное ограничение срабатывает атомарно даже при параллельных запросах. Для email делают уникальный индекс по нормализованному значению. Повторную обработку платежа предотвращают ключом идемпотентности: у одной операции один ключ, и повтор с тем же ключом возвращает сохранённый результат, а не списывает деньги второй раз.",
+              "example": {
+                "language": "python",
+                "code": "class UniqueViolation(Exception):\n    pass\n\n\nclass Table:\n    \"\"\"Имитация таблицы с UNIQUE-ограничением на ключ.\"\"\"\n\n    def __init__(self) -> None:\n        self.rows: dict[str, dict] = {}\n\n    def insert(self, key: str, row: dict) -> None:\n        if key in self.rows:\n            raise UniqueViolation(key)\n        self.rows[key] = row\n\n\npayments = Table()\nbalance = {\"acc-1\": 10_000}\n\n\ndef pay(idempotency_key: str, account: str, amount: int) -> dict:\n    # В БД: INSERT в payments и списание в одной транзакции\n    try:\n        payments.insert(idempotency_key, {\"amount\": amount, \"status\": \"paid\"})\n    except UniqueViolation:\n        return {**payments.rows[idempotency_key], \"replayed\": True}\n    balance[account] -= amount\n    return payments.rows[idempotency_key]\n\n\nprint(pay(\"order-42\", \"acc-1\", 3_000))\nprint(pay(\"order-42\", \"acc-1\", 3_000))\nprint(balance)",
+                "output": "{'amount': 3000, 'status': 'paid'}\n{'amount': 3000, 'status': 'paid', 'replayed': True}\n{'acc-1': 7000}",
+                "walkthrough": "Первый вызов вставляет запись с ключом и списывает деньги. Повтор с тем же ключом упирается в уникальность и возвращает сохранённый результат, баланс не меняется. В реальной базе вставка ключа и списание идут в одной транзакции, а уникальность гарантирует индекс, поэтому два одновременных повтора тоже не пройдут оба."
+              },
+              "table": {
+                "columns": [
+                  "Задача",
+                  "Механизм"
+                ],
+                "rows": [
+                  [
+                    "Один email — один пользователь",
+                    "CREATE UNIQUE INDEX ... ON users (lower(email))"
+                  ],
+                  [
+                    "Повтор POST от клиента",
+                    "Заголовок Idempotency-Key + UNIQUE"
+                  ],
+                  [
+                    "Повтор webhook от провайдера",
+                    "UNIQUE на ID события провайдера"
+                  ],
+                  [
+                    "Повтор задачи из очереди",
+                    "Проверка статуса и UNIQUE в той же транзакции"
+                  ]
+                ]
+              },
+              "details": "Для email в PostgreSQL используют уникальный индекс по lower(email) или тип citext; в Django — UniqueConstraint(Lower(\"email\"), name=...). Приложение ловит IntegrityError и отвечает 409. Идемпотентность платежа: клиент генерирует ключ на попытку оплаты, сервер сохраняет ключ, хеш тела запроса и результат; повтор с тем же ключом и другим телом — ошибка. Webhook'и платёжных систем доставляются «как минимум один раз», поэтому ID события сохраняют с уникальностью, а обработку делают в одной транзакции с изменением заказа. Обращение к внешнему платёжному API тоже передают с ключом идемпотентности, если провайдер его поддерживает. Ключи хранят ограниченное время, а таблицу периодически чистят.",
+              "common_mistake": "Защищаться от дублей проверкой «существует ли запись» перед вставкой без уникального индекса. Два параллельных запроса пройдут проверку одновременно.",
+              "interview": {
+                "sample_answer": "Дубли пользователей закрываю уникальным индексом по lower(email) и обработкой IntegrityError в 409. Для платежей ввожу ключ идемпотентности: клиент отправляет его в заголовке, сервер в одной транзакции вставляет ключ с уникальностью и выполняет операцию, а результат сохраняет. Повтор с тем же ключом получает сохранённый ответ. Webhook'и провайдера дедуплицирую по ID события, потому что доставка у них «как минимум один раз».",
+                "follow_up": "Что делать, если первый запрос с ключом ещё выполняется, а повтор уже пришёл?",
+                "follow_up_answer": "Повтор блокируется на уникальном ключе или видит статус «в обработке» и получает 409 с просьбой повторить позже. Второй раз операцию не выполняют."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/indexes-unique.html",
+                "https://www.postgresql.org/docs/current/indexes-expressional.html",
+                "https://docs.djangoproject.com/en/5.1/ref/models/constraints/"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-18-deploy",
+          "version": 1,
+          "title": "Контейнеры и развёртывание",
+          "overview": "Backend-разработчик должен уметь собрать приложение в образ, поднять его вместе с базой, передать секреты, найти причину падения контейнера и выкатить новую версию без долгого простоя. Урок даёт практичный порядок действий для каждой задачи.",
+          "practice": "Напиши docker-compose.yml для своего проекта с сервисами web и db, healthcheck для базы и томом для её данных. Проверь, что после docker compose down и up данные сохраняются.",
+          "concepts": [
+            {
+              "id": "concept-511",
+              "source_question_ids": [
+                511,
+                512
+              ],
+              "title": "Docker-образ Django и запуск с PostgreSQL через Compose",
+              "explanation": "Dockerfile описывает, как собрать образ: базовый образ Python, установка зависимостей, копирование кода и команда запуска. Для production Django запускают через WSGI- или ASGI-сервер, например gunicorn, а не runserver. Docker Compose поднимает несколько контейнеров вместе: приложение и PostgreSQL в одной сети, с томом для данных базы.",
+              "example": {
+                "language": "yaml",
+                "code": "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_DB: shop\n      POSTGRES_USER: shop\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets: [db_password]\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U shop -d shop\"]\n      interval: 5s\n      retries: 10\n  web:\n    build: .\n    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000\n    env_file: .env\n    ports:\n      - \"8000:8000\"\n    depends_on:\n      db:\n        condition: service_healthy\nsecrets:\n  db_password:\n    file: ./secrets/db_password.txt\nvolumes:\n  pgdata:",
+                "output": "$ docker compose up -d\n[+] Running 4/4\n ✔ Network shop_default    Created\n ✔ Volume \"shop_pgdata\"    Created\n ✔ Container shop-db-1     Healthy\n ✔ Container shop-web-1    Started",
+                "walkthrough": "Сервис db использует официальный образ PostgreSQL, данные лежат в именованном томе pgdata и переживают пересоздание контейнера. web собирается из Dockerfile проекта и стартует только после того, как healthcheck базы стал успешным. Внутри сети Compose приложение обращается к базе по имени сервиса db. Пароль передан через secrets и файл, а не строкой в YAML. Порт базы наружу не опубликован."
+              },
+              "details": "Типичный Dockerfile для Django: FROM python:3.12-slim, ENV PYTHONDONTWRITEBYTECODE=1 и PYTHONUNBUFFERED=1, сначала COPY requirements и pip install --no-cache-dir (слой кешируется), затем COPY кода, collectstatic, создание непривилегированного пользователя и USER app, CMD с gunicorn. Файл .dockerignore исключает .git, .env, виртуальное окружение и кеши. Многоэтапная сборка уменьшает образ, если нужны компиляторы. Миграции не стоит запускать автоматически в каждом из нескольких экземпляров при старте: их выполняют отдельным шагом деплоя. depends_on с condition: service_healthy ждёт готовности базы при запуске, но приложение всё равно должно уметь переподключаться. Для production выставляют DEBUG=False, ALLOWED_HOSTS и проверяют manage.py check --deploy.",
+              "common_mistake": "Запускать в контейнере manage.py runserver с DEBUG=True и копировать .env внутрь образа. Сервер разработки не рассчитан на нагрузку, а секрет попадает в каждый слой образа.",
+              "interview": {
+                "sample_answer": "Пишу Dockerfile на python:3.12-slim: сначала зависимости, чтобы слой кешировался, потом код, collectstatic, непривилегированный пользователь и запуск gunicorn. .dockerignore исключает .env и .git. В Compose два сервиса: postgres:16 с именованным томом и healthcheck через pg_isready и web, который ждёт здоровую базу. Секреты передаю через переменные окружения или secrets, а миграции запускаю отдельной командой при деплое.",
+                "follow_up": "Почему COPY requirements.txt делают до COPY всего кода?",
+                "follow_up_answer": "Docker кеширует слои. Если зависимости не менялись, слой с pip install берётся из кеша, и правка кода не вызывает переустановку пакетов."
+              },
+              "references": [
+                "https://docs.docker.com/build/building/best-practices/",
+                "https://docs.docker.com/compose/",
+                "https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/"
+              ]
+            },
+            {
+              "id": "concept-513",
+              "source_question_ids": [
+                513,
+                514
+              ],
+              "title": "Секреты контейнера и диагностика перезапусков",
+              "explanation": "Секреты (пароли, ключи API, SECRET_KEY) не кладут в образ и в Git. Их передают при запуске: переменными окружения, файлами secrets или из менеджера секретов платформы. Если контейнер постоянно перезапускается, процесс внутри него завершается с ошибкой, а политика restart поднимает его снова. Причину ищут в логах, коде выхода и состоянии контейнера.",
+              "example": {
+                "language": "bash",
+                "code": "docker compose ps web\ndocker compose logs --tail=1 web\ndocker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}} {{.RestartCount}}' shop-web-1",
+                "output": "NAME         IMAGE      COMMAND                  SERVICE   CREATED         STATUS                         PORTS\nshop-web-1   shop-web   \"gunicorn config.wsg…\"   web       3 minutes ago   Restarting (1) 4 seconds ago\nweb-1  | KeyError: 'DJANGO_SECRET_KEY'\n1 false 7",
+                "walkthrough": "Статус Restarting (1) говорит, что процесс завершился с кодом 1. Последняя строка лога показывает причину: settings.py читает os.environ[\"DJANGO_SECRET_KEY\"], а переменной в окружении нет. inspect подтверждает код выхода 1, отсутствие OOM-убийства и семь перезапусков. Исправление — передать переменную через env_file или secrets, а не вшивать её в образ."
+              },
+              "table": {
+                "columns": [
+                  "Признак",
+                  "Вероятная причина"
+                ],
+                "rows": [
+                  [
+                    "ExitCode 1, трассировка в логах",
+                    "Ошибка конфигурации или кода при старте"
+                  ],
+                  [
+                    "OOMKilled true, код 137",
+                    "Не хватило лимита памяти"
+                  ],
+                  [
+                    "unhealthy и перезапуск оркестратором",
+                    "Падает healthcheck: порт, путь, таймаут"
+                  ],
+                  [
+                    "Код 0 и сразу выход",
+                    "Команда не держит процесс на переднем плане"
+                  ]
+                ]
+              },
+              "details": "Переменные окружения просты, но видны через docker inspect и могут попасть в дампы, поэтому для чувствительных значений лучше secrets-файлы, монтируемые в /run/secrets. В Compose secrets можно взять из файла вне репозитория; .env добавляют в .gitignore и .dockerignore. Секреты не печатают в логи при старте. Порядок диагностики перезапусков: docker compose ps, logs с --tail и --previous аналогом в оркестраторе, inspect для ExitCode, OOMKilled и Health, затем запуск образа вручную с интерактивной оболочкой и той же конфигурацией. Частые причины: нет переменной окружения, база ещё недоступна, неверная команда запуска, нехватка памяти, ошибка миграции.",
+              "common_mistake": "Записывать пароль базы прямо в Dockerfile через ENV или ARG. Значение остаётся в истории слоёв образа и доступно любому, кто может скачать образ.",
+              "interview": {
+                "sample_answer": "Секреты в образ не кладу: передаю их при запуске через переменные окружения из защищённого хранилища или как secrets-файлы, .env держу вне Git. Если контейнер перезапускается, смотрю docker compose ps и логи последнего запуска, затем inspect: код выхода, OOMKilled, состояние healthcheck. Обычно причина видна сразу: отсутствующая переменная, недоступная база или нехватка памяти. При необходимости запускаю образ вручную с той же конфигурацией.",
+                "follow_up": "Что означает код выхода 137?",
+                "follow_up_answer": "Процесс получил SIGKILL (128 + 9). Чаще всего его убил OOM killer при превышении лимита памяти или оркестратор после таймаута остановки."
+              },
+              "references": [
+                "https://docs.docker.com/compose/how-tos/use-secrets/",
+                "https://docs.docker.com/reference/cli/docker/container/logs/",
+                "https://docs.docker.com/reference/cli/docker/inspect/"
+              ]
+            },
+            {
+              "id": "concept-515",
+              "source_question_ids": [
+                515
+              ],
+              "title": "Хранение пользовательских файлов вне контейнера",
+              "explanation": "Файловая система контейнера временная: при пересоздании всё, что было записано внутрь, пропадает. Поэтому пользовательские загрузки хранят вне контейнера. Для одного сервера подходит именованный том Docker, для нескольких экземпляров — объектное хранилище, совместимое с S3. В базе хранят только ключ файла и метаданные.",
+              "example": {
+                "scenario": "Пользователи загружают аватары. Приложение сохраняет их в /app/media внутри контейнера. После очередного деплоя все аватары исчезли, а при двух экземплярах приложения половина картинок отдаёт 404.",
+                "outcome": "Загрузки перенесли в объектное хранилище: приложение кладёт файл под ключом avatars/<uuid>.webp, в базе хранится ключ, размер и тип. Отдача идёт через CDN или подписанные ссылки. Для небольшого проекта на одном сервере допустим именованный том media, смонтированный в /app/media, с регулярным бэкапом.",
+                "walkthrough": "Первая проблема — запись в слой контейнера, который удаляется при пересоздании. Вторая — у каждого экземпляра свой диск, поэтому файл есть только там, куда его загрузили. Общее внешнее хранилище решает обе. Имя файла генерирует сервер, тип и размер проверяются до сохранения."
+              },
+              "details": "В Django хранилище задаётся через STORAGES и MEDIA_ROOT; для S3-совместимых хранилищ есть сторонние бэкенды. Пользовательским именам файлов не доверяют: генерируют своё имя, проверяют MIME-тип по содержимому, ограничивают размер и не раздают загрузки с того же домена как исполняемый HTML. Bind mount каталога хоста тоже сохраняет файлы, но привязывает данные к конкретной машине и правам. Тома и хранилище нужно включить в план резервного копирования. Статические файлы приложения (CSS, JS) отличаются от пользовательских: их собирают в образ или в CDN при деплое.",
+              "common_mistake": "Считать, что docker restart и docker compose up без изменений эквивалентны: при пересоздании контейнера (новый образ, изменённая конфигурация) записанные внутрь файлы исчезают.",
+              "interview": {
+                "sample_answer": "Пользовательские файлы не храню в файловой системе контейнера. На одном сервере использую именованный том для media с бэкапами, а при нескольких экземплярах — S3-совместимое объектное хранилище. В базе держу ключ файла и метаданные, имя генерирую сам, проверяю тип и размер. Отдаю через CDN или временные подписанные ссылки.",
+                "follow_up": "Почему локальный том не подходит для трёх экземпляров приложения на разных серверах?",
+                "follow_up_answer": "Том привязан к одной машине. Файл, загруженный через первый сервер, не будет виден второму и третьему без общего хранилища."
+              },
+              "references": [
+                "https://docs.docker.com/engine/storage/volumes/",
+                "https://docs.djangoproject.com/en/5.1/topics/files/"
+              ]
+            },
+            {
+              "id": "concept-516",
+              "source_question_ids": [
+                516,
+                517
+              ],
+              "title": "Перенос на Linux-сервер и обновление без простоя",
+              "explanation": "Перенос на сервер должен быть воспроизводимым: тот же образ, что прошёл тесты, конфигурация из окружения, данные в управляемой базе или томе. Сервер закрывают firewall'ом, а наружу смотрит reverse proxy с HTTPS. Обновление без долгого простоя достигается тем, что новая версия запускается рядом со старой и получает трафик только после проверки готовности.",
+              "example": {
+                "scenario": "Приложение работает на ноутбуке через docker compose. Его нужно перенести на арендованный Linux-сервер и затем выпускать обновления днём, не обрывая запросы пользователей.",
+                "outcome": "CI собирает образ с тегом коммита и публикует его в реестр. На сервере с SSH по ключам и firewall'ом стоят Docker, reverse proxy с TLS и compose-файл с env из защищённого хранилища. Деплой: pull образа, отдельный запуск обратно совместимых миграций, старт новых контейнеров, проверка /health, переключение трафика и остановка старых. При ошибке — возврат на предыдущий тег.",
+                "walkthrough": "Образ собирается один раз и одинаков на CI и сервере, поэтому «у меня работало» не повторится. Миграции совместимы со старой версией кода, иначе во время переключения она начнёт падать. Reverse proxy отправляет трафик только на прошедшие проверку готовности экземпляры, а старые получают SIGTERM и успевают закончить текущие запросы."
+              },
+              "details": "Минимальный чек-лист сервера: отдельный пользователь без root-входа, SSH по ключам, firewall с открытыми 80 и 443, автоматические обновления безопасности, бэкапы базы с проверкой восстановления. Rolling update и blue-green требуют минимум двух экземпляров или двух окружений и readiness-проверки. Gunicorn и uvicorn корректно обрабатывают SIGTERM и дожидаются текущих запросов в пределах таймаута. Схему базы меняют по expand/contract, чтобы старая и новая версии кода работали с ней одновременно. Тег latest для деплоя не используют: нужен неизменяемый тег, по которому можно откатиться. Платформы вроде PaaS делают часть этих шагов автоматически, но принципы остаются теми же.",
+              "common_mistake": "Деплоить через git pull и перезапуск на сервере с миграцией, удаляющей столбец, в том же релизе. Во время перезапуска сайт недоступен, а откат кода не вернёт удалённые данные.",
+              "interview": {
+                "sample_answer": "Собираю образ в CI с тегом коммита, сервер настраиваю минимально: SSH по ключам, firewall, Docker, reverse proxy с HTTPS, секреты из окружения, бэкапы базы. Для обновления без простоя запускаю новую версию рядом со старой, жду успешной проверки готовности, переключаю трафик и мягко останавливаю старые экземпляры. Миграции делаю обратно совместимыми и выполняю отдельным шагом. Откат — запуск предыдущего тега.",
+                "follow_up": "Чем readiness-проверка отличается от liveness?",
+                "follow_up_answer": "Readiness говорит, можно ли отправлять трафик на экземпляр. Liveness говорит, жив ли процесс и не нужно ли его перезапустить."
+              },
+              "references": [
+                "https://docs.djangoproject.com/en/5.1/howto/deployment/",
+                "https://docs.docker.com/compose/how-tos/production/",
+                "https://gunicorn.org/signals/"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-18-async-scaling",
+          "version": 1,
+          "title": "Внешние вызовы, фоновые задачи и нагрузка",
+          "overview": "Реальный backend ждёт сеть, обрабатывает долгие задачи и делит нагрузку между экземплярами. Урок учит не держать HTTP-запрос дольше нужного, переживать сбои внешних API и масштабироваться без потери данных. Каждое решение обсуждается вместе с его ценой: согласованностью, повторами и инфраструктурой.",
+          "practice": "Опиши, что произойдёт с твоим API, если один из внешних сервисов начнёт отвечать за 30 секунд. Какие таймауты, повторы и деградация нужны, чтобы остальные endpoint'ы продолжили работать?",
+          "concepts": [
+            {
+              "id": "concept-518",
+              "source_question_ids": [
+                518,
+                531
+              ],
+              "title": "Параллельные внешние вызовы, таймауты и повторы",
+              "explanation": "Если endpoint по очереди ждёт пять внешних сервисов, общее время равно сумме задержек. Независимые запросы можно отправить одновременно, тогда время близко к самому медленному из них. У каждого вызова должен быть таймаут, иначе один зависший сервис держит весь запрос. Временные ошибки повторяют ограниченное число раз с паузой, а при недоступности сервиса отдают частичный ответ или понятную ошибку.",
+              "example": {
+                "language": "python",
+                "code": "import asyncio\n\n\nasync def service(name: str) -> str:\n    if name == \"slow\":\n        await asyncio.Event().wait()  # никогда не ответит\n    if name == \"broken\":\n        raise ConnectionError(\"503 от провайдера\")\n    return f\"{name}: ok\"\n\n\nasync def call(name: str) -> str:\n    async with asyncio.timeout(0.05):\n        return await service(name)\n\n\nasync def main() -> None:\n    names = [\"prices\", \"stock\", \"slow\", \"broken\", \"reviews\"]\n    results = await asyncio.gather(\n        *(call(name) for name in names), return_exceptions=True\n    )\n    for name, result in zip(names, results):\n        shown = type(result).__name__ if isinstance(result, Exception) else result\n        print(f\"{name:8} -> {shown}\")\n\n\nasyncio.run(main())",
+                "output": "prices   -> prices: ok\nstock    -> stock: ok\nslow     -> TimeoutError\nbroken   -> ConnectionError\nreviews  -> reviews: ok",
+                "walkthrough": "Пять вызовов идут одновременно через gather. Зависший сервис обрывается таймаутом, сломанный возвращает исключение, а остальные три ответа не теряются благодаря return_exceptions=True. Endpoint может вернуть частичный результат или решить, какие сервисы обязательны. В реальном коде вместо заглушек — асинхронный HTTP-клиент с общим пулом соединений и своими таймаутами."
+              },
+              "table": {
+                "columns": [
+                  "Механизм",
+                  "Зачем"
+                ],
+                "rows": [
+                  [
+                    "Таймаут на каждый вызов",
+                    "Зависание не держит запрос и воркер"
+                  ],
+                  [
+                    "Повтор с экспоненциальной паузой и jitter",
+                    "Пережить кратковременный сбой"
+                  ],
+                  [
+                    "Повтор только идемпотентных операций",
+                    "Не создать два платежа"
+                  ],
+                  [
+                    "Circuit breaker",
+                    "Перестать бить в лежащий сервис"
+                  ],
+                  [
+                    "Fallback или кеш последнего ответа",
+                    "Деградация вместо полной ошибки"
+                  ]
+                ]
+              },
+              "details": "В async-коде используют asyncio.gather или TaskGroup и асинхронный клиент; в синхронном Django — пул потоков concurrent.futures. Число одновременных запросов ограничивают семафором, чтобы не превысить лимиты провайдера. Повторяют сетевые ошибки, 429 и 5xx, но не 400 и 401; заголовок Retry-After уважают. Число попыток и общий бюджет времени ограничены, иначе повторы при сбое умножают нагрузку на и без того больной сервис. Неидемпотентные вызовы повторяют только с ключом идемпотентности. Если ответ внешнего сервиса не нужен сразу, вызов выносят в фоновую задачу с повторами. Ошибки внешних API логируют с названием сервиса и длительностью, а частоту ошибок выводят в метрики.",
+              "common_mistake": "Вызывать внешний API через requests без timeout: по умолчанию он может ждать бесконечно, и воркеры приложения постепенно заканчиваются.",
+              "interview": {
+                "sample_answer": "Независимые вызовы отправляю параллельно через asyncio.gather или TaskGroup с общим HTTP-клиентом, поэтому время ответа близко к самому медленному сервису. На каждый вызов ставлю таймаут, параллелизм ограничиваю семафором. Временные ошибки повторяю два-три раза с экспоненциальной паузой и jitter, только для идемпотентных операций. Если сервис лежит долго, circuit breaker перестаёт его вызывать, а endpoint отдаёт частичный ответ или кешированные данные.",
+                "follow_up": "Зачем к паузе между повторами добавлять случайный jitter?",
+                "follow_up_answer": "Без него тысячи клиентов повторят запрос в один и тот же момент и снова перегрузят восстанавливающийся сервис. Случайный разброс размазывает повторы во времени."
+              },
+              "references": [
+                "https://docs.python.org/3/library/asyncio-task.html",
+                "https://www.rfc-editor.org/rfc/rfc9110"
+              ]
+            },
+            {
+              "id": "concept-519",
+              "source_question_ids": [
+                519,
+                520,
+                521
+              ],
+              "title": "Фоновая обработка: долгие задачи, письма и загрузки",
+              "explanation": "HTTP-запрос не должен ждать двухминутную обработку: соединение оборвётся по таймауту прокси, а воркер будет занят. Сервер принимает задачу, сохраняет её и сразу отвечает 202 Accepted с идентификатором. Обработку выполняет фоновый воркер, а клиент узнаёт результат по статусу. Так же выносят отправку писем, чтобы медленный почтовый сервер не тормозил регистрацию.",
+              "example": {
+                "scenario": "Пользователь загружает CSV с прайсом на 200 000 строк, обработка занимает около двух минут. Раньше endpoint обрабатывал файл прямо в запросе, и прокси обрывал соединение через 60 секунд, хотя импорт продолжался.",
+                "outcome": "POST /imports сохраняет файл в объектное хранилище, создаёт запись import_jobs со статусом queued и отвечает 202 с job_id. Воркер берёт задачу, обрабатывает файл пачками и обновляет статус и прогресс. Клиент опрашивает GET /imports/{job_id} или получает уведомление. Повторный запуск задачи безопасен: строки импортируются upsert'ом по артикулу.",
+                "walkthrough": "Запрос теперь занимает доли секунды и не зависит от размера файла. Статус в базе переживает перезапуск воркера. Задача идемпотентна, потому что очередь может доставить её повторно. Для письма после регистрации схема та же: задачу ставят после коммита транзакции, иначе письмо уйдёт для пользователя, которого откатили."
+              },
+              "table": {
+                "columns": [
+                  "Вариант",
+                  "Когда подходит"
+                ],
+                "rows": [
+                  [
+                    "BackgroundTasks FastAPI",
+                    "Короткая некритичная работа, потеря при рестарте допустима"
+                  ],
+                  [
+                    "Таблица задач в PostgreSQL",
+                    "Небольшой поток, без новой инфраструктуры"
+                  ],
+                  [
+                    "Celery/RQ/Dramatiq с брокером",
+                    "Много задач, повторы, расписание, отдельное масштабирование"
+                  ],
+                  [
+                    "Прямая загрузка в хранилище по подписанной ссылке",
+                    "Большие файлы, разгрузка приложения"
+                  ]
+                ]
+              },
+              "details": "BackgroundTasks в FastAPI выполняется в том же процессе после ответа: при перезапуске задача теряется, и повторов нет. Очередь с брокером даёт повторы и отдельные воркеры, но добавляет инфраструктуру, которую нужно обслуживать; при малой нагрузке хватает таблицы задач с SELECT ... FOR UPDATE SKIP LOCKED. Чтобы задача не потерялась между коммитом и постановкой в очередь, используют outbox или on_commit. Доставка у большинства очередей «как минимум один раз», поэтому обработчики делают идемпотентными. Несколько файлов загружают параллельно на стороне клиента отдельными запросами или напрямую в объектное хранилище по подписанным ссылкам; сервер проверяет размер, тип и число файлов и не читает их целиком в память, а пишет потоком. Для писем нужны повторы при временных ошибках SMTP и защита от повторной отправки.",
+              "common_mistake": "Запустить долгую работу через asyncio.create_task внутри обработчика и забыть о ней. Задача пропадёт при перезапуске, исключения никто не увидит, а ссылка на задачу может быть потеряна.",
+              "interview": {
+                "sample_answer": "Долгую обработку выношу из запроса: сохраняю файл в хранилище, создаю запись задачи и отвечаю 202 с job_id. Воркер обрабатывает задачу и пишет статус, клиент его опрашивает. Задачи делаю идемпотентными, потому что очередь может повторить доставку. Письмо после регистрации ставлю в очередь после коммита. Для нескольких файлов — параллельные загрузки, лучше прямо в объектное хранилище по подписанным ссылкам, с лимитами размера и типа. Брокер добавляю, когда таблицы задач в PostgreSQL перестаёт хватать.",
+                "follow_up": "Чем рискует отправка письма прямо в обработчике регистрации?",
+                "follow_up_answer": "Медленный или недоступный SMTP-сервер увеличит время ответа или вызовет ошибку, хотя пользователь уже создан. Повторить отправку будет нечем."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+                "https://docs.djangoproject.com/en/5.1/topics/db/transactions/",
+                "https://www.postgresql.org/docs/current/sql-select.html"
+              ]
+            },
+            {
+              "id": "concept-522",
+              "source_question_ids": [
+                522,
+                523,
+                524
+              ],
+              "title": "Высокая нагрузка: масштабирование, rate limit и кеш",
+              "explanation": "Тысяча запросов в секунду — повод сначала измерить, где узкое место, а не сразу менять архитектуру. Обычно помогают несколько экземпляров приложения за балансировщиком, оптимизированные запросы, пул соединений и кеш для частых одинаковых данных. Rate limit защищает сервис от одного слишком активного клиента и отвечает 429. Кеш хранит готовый ответ, но требует продуманного срока жизни и инвалидации.",
+              "example": {
+                "language": "python",
+                "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Bucket:\n    capacity: int\n    rate: float  # токенов в секунду\n    tokens: float\n    updated: float\n\n    def allow(self, now: float) -> bool:\n        elapsed = now - self.updated\n        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)\n        self.updated = now\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n\n\nbuckets: dict[int, Bucket] = {}\n\n\ndef check(user_id: int, now: float) -> int:\n    bucket = buckets.setdefault(\n        user_id, Bucket(capacity=3, rate=1.0, tokens=3, updated=now)\n    )\n    return 200 if bucket.allow(now) else 429\n\n\nprint([check(7, now=0.0) for _ in range(4)])\nprint(check(7, now=1.0), check(7, now=1.0), check(8, now=1.0))",
+                "output": "[200, 200, 200, 429]\n200 429 200",
+                "walkthrough": "Token bucket разрешает всплеск из трёх запросов, четвёртый получает 429. За секунду восстанавливается один токен: первый запрос проходит, второй снова отклонён. У пользователя 8 своё ведро. Время передаётся параметром, чтобы пример был детерминированным. Словарь в памяти работает только в одном процессе: при нескольких экземплярах счётчики хранят в общем хранилище."
+              },
+              "table": {
+                "columns": [
+                  "Решение",
+                  "Цена"
+                ],
+                "rows": [
+                  [
+                    "Горизонтальное масштабирование",
+                    "Нужна stateless-архитектура и лимит соединений к БД"
+                  ],
+                  [
+                    "Кеш ответов",
+                    "Устаревшие данные, инвалидация"
+                  ],
+                  [
+                    "Rate limit",
+                    "Общий счётчик для всех экземпляров"
+                  ],
+                  [
+                    "Реплики чтения",
+                    "Задержка репликации, чтение своих записей"
+                  ]
+                ]
+              },
+              "details": "Порядок при росте нагрузки: метрики p95 и p99, профиль запросов к базе, затем оптимизация горячих endpoint'ов, пул соединений (PgBouncer или пул драйвера), несколько воркеров и экземпляров, кеш, асинхронная обработка тяжёлого. Rate limit ставят по пользователю или ключу API, а для анонимных — по IP с осторожностью к NAT; отвечают 429 с Retry-After. В DRF есть throttling, но при нескольких экземплярах ему нужен общий кеш. Простой лимит можно держать даже в PostgreSQL, Redis добавляют, когда измерения показывают нагрузку. Кеш подходит для публичных, часто читаемых и редко меняющихся данных: каталог, справочники. Ключ кеша включает все параметры ответа; срок жизни ограничен; при изменении данных ключ удаляют или меняют версию. Персональные данные в общий кеш не кладут. От «лавины» при истечении популярного ключа защищают блокировкой на пересчёт или случайным разбросом TTL.",
+              "common_mistake": "Кешировать ответ без учёта пользователя или параметров запроса. Один клиент начинает видеть данные другого или не ту страницу списка.",
+              "interview": {
+                "sample_answer": "Для тысячи запросов в секунду сначала смотрю метрики и самые дорогие запросы к базе. Затем делаю приложение stateless, запускаю несколько экземпляров за балансировщиком, настраиваю пул соединений. Частые публичные данные кеширую с TTL и инвалидацией при изменении, персональные не кладу в общий кеш. От злоупотреблений ставлю rate limit по пользователю, например token bucket в общем хранилище, и отвечаю 429 с Retry-After. Новую инфраструктуру добавляю по результатам измерений.",
+                "follow_up": "Почему кеш в памяти процесса плохо подходит для нескольких экземпляров?",
+                "follow_up_answer": "У каждого экземпляра своя копия: после изменения данных одни экземпляры отдают новое значение, а другие старое до истечения TTL. Инвалидировать все копии сложно."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc6585",
+                "https://www.django-rest-framework.org/api-guide/throttling/",
+                "https://docs.djangoproject.com/en/5.1/topics/cache/"
+              ]
+            },
+            {
+              "id": "concept-532",
+              "source_question_ids": [
+                532
+              ],
+              "title": "Несколько экземпляров backend без потери данных",
+              "explanation": "Чтобы несколько копий приложения работали одновременно, каждая должна быть stateless: не хранить важное состояние в памяти или на локальном диске. Сессии, файлы, кеш и очереди живут во внешних общих хранилищах. Согласованность данных обеспечивает база: транзакции, блокировки строк и уникальные ограничения. Тогда любой запрос может прийти на любой экземпляр.",
+              "example": {
+                "scenario": "Магазин запустили в трёх экземплярах за балансировщиком. Начались странности: пользователя иногда «разлогинивает», загруженные аватары то видны, то нет, ночная рассылка уходит трижды, а остатки товаров иногда уходят в минус.",
+                "outcome": "Сессии перенесли в базу или подписанные cookie, файлы — в объектное хранилище. Ночную задачу запускает один планировщик, а сама задача берёт advisory lock или строку FOR UPDATE SKIP LOCKED. Списание остатков сделали атомарным UPDATE с условием. Каждый экземпляр стал взаимозаменяемым.",
+                "walkthrough": "Каждый симптом — следствие локального состояния: сессии в памяти, файлы на диске, cron в каждом контейнере, проверка остатка в Python. Перенос состояния во внешние хранилища и координация через базу убирают зависимость от того, на какой экземпляр попал запрос."
+              },
+              "details": "Признаки stateful-кода: глобальные словари с данными пользователей, локальные файлы, threading.Lock для бизнес-логики, кеш в памяти без допуска устаревания, периодические задачи в каждом процессе. Координация между экземплярами: транзакции и SELECT ... FOR UPDATE, уникальные ограничения, pg_advisory_lock для единственного исполнителя, идемпотентные обработчики задач. Число соединений к PostgreSQL растёт с числом экземпляров и воркеров, поэтому пул настраивают с учётом max_connections. Миграции выполняют один раз отдельным шагом, а не при старте каждой копии. Sticky sessions на балансировщике маскируют проблему и ломаются при перезапуске экземпляра.",
+              "common_mistake": "Включить sticky sessions вместо выноса состояния. При падении или выкате экземпляра пользователь всё равно теряет сессию, а нагрузка распределяется неравномерно.",
+              "interview": {
+                "sample_answer": "Делаю приложение stateless: сессии в базе или подписанных cookie, файлы в объектном хранилище, общий кеш или его отсутствие, фоновые задачи через очередь. Целостность обеспечивает PostgreSQL: транзакции, атомарные UPDATE, уникальные ограничения, блокировки строк. Периодические задачи запускает один планировщик или они берут advisory lock. Миграции — отдельным шагом деплоя. Пул соединений рассчитываю на число экземпляров.",
+                "follow_up": "Как гарантировать, что периодическую задачу выполнит только один из трёх экземпляров?",
+                "follow_up_answer": "Запускать планировщик в одном месте или в задаче брать pg_try_advisory_lock: экземпляр, не получивший блокировку, пропускает запуск."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/explicit-locking.html",
+                "https://12factor.net/processes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-18-quality-ops",
+          "version": 1,
+          "title": "Тесты, CI и диагностика production",
+          "overview": "Изменение считается готовым, когда оно проверено автоматически и его поведение видно в production. Урок разбирает, как защищаться от регрессий, что делать с красным CI и как найти причину ошибки 500, которую нельзя воспроизвести локально.",
+          "practice": "Возьми последний исправленный баг и напиши тест, который падал бы до исправления. Затем проверь, что в логе ошибки есть request_id и достаточно контекста, чтобы найти её без отладчика.",
+          "concepts": [
+            {
+              "id": "concept-526",
+              "source_question_ids": [
+                526
+              ],
+              "title": "Защита от регрессий: тесты и их уровни",
+              "explanation": "Убедиться, что новый код не сломал старое, помогает автоматический набор тестов, который запускается на каждое изменение. Unit-тесты быстро проверяют бизнес-логику, интеграционные — работу с настоящей базой и HTTP-слоем. На каждый исправленный баг добавляют тест, который воспроизводил его. Тесты запускаются в CI, и изменение не сливают, пока они не зелёные.",
+              "example": {
+                "language": "python",
+                "code": "def apply_discount(price_cents: int, percent: int) -> int:\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent вне диапазона 0..100\")\n    return price_cents * (100 - percent) // 100\n\n\ncases = [(10_000, 0, 10_000), (10_000, 15, 8_500), (999, 50, 499), (10_000, 100, 0)]\nfor price, percent, expected in cases:\n    assert apply_discount(price, percent) == expected, (price, percent)\nprint(\"граничные случаи:\", len(cases))\n\ntry:\n    apply_discount(100, 101)\nexcept ValueError as exc:\n    print(\"ожидаемая ошибка:\", exc)",
+                "output": "граничные случаи: 4\nожидаемая ошибка: percent вне диапазона 0..100",
+                "walkthrough": "Таблица случаев покрывает нулевую и полную скидку, обычный процент и округление нечётной суммы. Отдельно проверяется отказ на недопустимом проценте. В проекте это оформляют через pytest.mark.parametrize и pytest.raises, а тест запускается в CI на каждый pull request."
+              },
+              "table": {
+                "columns": [
+                  "Уровень",
+                  "Что проверяет",
+                  "Скорость"
+                ],
+                "rows": [
+                  [
+                    "Unit",
+                    "Чистая логика, граничные случаи",
+                    "Миллисекунды"
+                  ],
+                  [
+                    "Интеграционный",
+                    "Репозиторий с реальным PostgreSQL, миграции",
+                    "Секунды"
+                  ],
+                  [
+                    "API",
+                    "HTTP-контракт, коды, права доступа",
+                    "Секунды"
+                  ],
+                  [
+                    "End-to-end",
+                    "Ключевой пользовательский путь целиком",
+                    "Минуты"
+                  ]
+                ]
+              },
+              "details": "Пирамида тестов: много быстрых unit-тестов, меньше интеграционных, единицы end-to-end. Интеграционные тесты работают с той же СУБД, что и production, в отдельной тестовой базе, которая создаётся и очищается автоматически. Внешние сервисы подменяют заглушками на границе клиента. Покрытие кода полезно как сигнал о непроверенных местах, но высокий процент не гарантирует проверку поведения. Помимо тестов в CI запускают линтер, форматтер, проверку типов и миграций. Перед релизом важных изменений помогают staging, постепенный выкат и feature flags.",
+              "common_mistake": "Запускать тесты против общей или production-базы. Тест может удалить реальные данные, а результаты становятся нестабильными из-за чужих изменений.",
+              "interview": {
+                "sample_answer": "Полагаюсь на автоматические тесты в CI: unit-тесты на бизнес-логику с граничными случаями, интеграционные с настоящим PostgreSQL в изолированной базе и API-тесты на контракт и права. На каждый исправленный баг сначала пишу падающий тест. В пайплайне также линтер, типы и проверка миграций, а ветку не сливаю без зелёной сборки. Для рискованных изменений добавляю постепенный выкат и мониторинг ошибок после релиза.",
+                "follow_up": "Почему интеграционные тесты не стоит запускать на SQLite, если в production PostgreSQL?",
+                "follow_up_answer": "У них разные типы, блокировки, уровни изоляции и SQL-диалект. Тест может пройти на SQLite и упасть на PostgreSQL, или наоборот."
+              },
+              "references": [
+                "https://docs.pytest.org/en/stable/",
+                "https://docs.djangoproject.com/en/5.1/topics/testing/"
+              ]
+            },
+            {
+              "id": "concept-527",
+              "source_question_ids": [
+                527
+              ],
+              "title": "Красный CI после своего коммита",
+              "explanation": "Красный CI — сигнал остановиться, а не повод обойти проверки. Сначала читают лог упавшего шага и воспроизводят ошибку локально той же командой. Если причина в твоём изменении, его исправляют или откатывают, чтобы не блокировать команду. Если тест нестабилен или сломалось окружение, это тоже фиксируют и исправляют, а не перезапускают сборку до случайного успеха.",
+              "example": {
+                "scenario": "После слияния твоего pull request в main упала сборка: интеграционный тест test_order_total ожидает 8500, а получает 8499. Остальная команда не может слить свои изменения.",
+                "outcome": "Ты сообщаешь в чат команды, что смотришь проблему. По логу находишь, что поменял округление скидки. Локально воспроизводишь падение командой из CI. Исправление займёт время, поэтому сначала делаешь revert коммита, main снова зелёный. Затем в отдельной ветке исправляешь округление, добавляешь тест на граничный случай и проходишь ревью заново.",
+                "walkthrough": "Приоритет — вернуть main в рабочее состояние, потому что красная основная ветка блокирует всех. Revert безопаснее спешного исправления под давлением. Тест не отключают: он поймал реальное изменение поведения денежного расчёта."
+              },
+              "details": "Порядок разбора: какой шаг упал (линтер, тесты, сборка, миграции), первая ошибка в логе, а не последняя, воспроизведение локально той же версией Python и зависимостей. Если тест падает и без твоих изменений, проверяют, не нестабилен ли он: зависимость от времени, порядка тестов, случайности или сети. Нестабильный тест помечают задачей и исправляют, но не удаляют молча. Защищённая основная ветка с обязательными проверками не даёт слить красные изменения. Нельзя «чинить» CI отключением проверки, понижением порога покрытия или пропуском теста без согласования.",
+              "common_mistake": "Нажимать «перезапустить» до зелёного результата или ставить skip на упавший тест. Реальная ошибка уходит в production, а нестабильность остаётся.",
+              "interview": {
+                "sample_answer": "Сначала сообщаю команде, что занимаюсь проблемой. Открываю лог упавшего шага, нахожу первую ошибку и воспроизвожу её локально той же командой. Если виновато моё изменение и быстрого исправления нет, делаю revert, чтобы основная ветка снова стала зелёной, а потом исправляю в отдельной ветке с тестом. Если тест нестабилен, завожу задачу и чиню причину. Проверки не отключаю и не перезапускаю сборку в надежде на удачу.",
+                "follow_up": "Как понять, что тест нестабильный, а не сломан твоим кодом?",
+                "follow_up_answer": "Запустить его несколько раз на коммите до твоего изменения и в изоляции. Если результат меняется без изменений кода, тест зависит от порядка, времени, случайности или внешнего ресурса."
+              },
+              "references": [
+                "https://docs.github.com/en/actions",
+                "https://git-scm.com/docs/git-revert"
+              ]
+            },
+            {
+              "id": "concept-528",
+              "source_question_ids": [
+                528,
+                529
+              ],
+              "title": "Ошибка 500 только на production и логирование",
+              "explanation": "Если ошибка возникает только на production, отличие почти всегда в данных, конфигурации, версиях или нагрузке. Найти её помогают структурированные логи с request_id, трассировка ошибок и метрики. Логи пишут в stdout в машиночитаемом формате, с уровнем, временем и контекстом запроса. Секреты, токены и персональные данные в лог не попадают.",
+              "example": {
+                "language": "python",
+                "code": "import json\nimport logging\nimport sys\n\n\nclass JsonFormatter(logging.Formatter):\n    def format(self, record: logging.LogRecord) -> str:\n        data = {\n            \"level\": record.levelname,\n            \"logger\": record.name,\n            \"msg\": record.getMessage(),\n            \"request_id\": getattr(record, \"request_id\", None),\n        }\n        if record.exc_info:\n            data[\"error\"] = repr(record.exc_info[1])\n        return json.dumps(data, ensure_ascii=False)\n\n\nhandler = logging.StreamHandler(sys.stdout)\nhandler.setFormatter(JsonFormatter())\nlog = logging.getLogger(\"shop.orders\")\nlog.addHandler(handler)\nlog.setLevel(logging.INFO)\nlog.propagate = False\n\nctx = {\"request_id\": \"req-9f2\"}\nlog.info(\"заказ создан order_id=%s\", 42, extra=ctx)\nlog.debug(\"позиций в корзине: %s\", 3, extra=ctx)\ntry:\n    {}[\"user\"]\nexcept KeyError:\n    log.exception(\"ошибка при оплате order_id=%s\", 42, extra=ctx)",
+                "output": "{\"level\": \"INFO\", \"logger\": \"shop.orders\", \"msg\": \"заказ создан order_id=42\", \"request_id\": \"req-9f2\"}\n{\"level\": \"ERROR\", \"logger\": \"shop.orders\", \"msg\": \"ошибка при оплате order_id=42\", \"request_id\": \"req-9f2\", \"error\": \"KeyError('user')\"}",
+                "walkthrough": "Каждая строка — JSON, который легко фильтровать по request_id в системе сбора логов. Сообщение уровня DEBUG отброшено, потому что уровень логгера INFO. log.exception добавляет информацию об исключении. Время в пример не выводится ради детерминированности, в реальном форматтере оно обязательно, а полную трассировку пишут отдельным полем."
+              },
+              "table": {
+                "columns": [
+                  "Шаг",
+                  "Что искать"
+                ],
+                "rows": [
+                  [
+                    "Найти запрос",
+                    "request_id из ответа или трекера ошибок"
+                  ],
+                  [
+                    "Прочитать трассировку",
+                    "Исключение, файл, входные данные без секретов"
+                  ],
+                  [
+                    "Сравнить окружения",
+                    "Переменные, версии, миграции, данные"
+                  ],
+                  [
+                    "Связать со временем",
+                    "Деплой, всплеск нагрузки, сбой внешнего сервиса"
+                  ],
+                  [
+                    "Закрепить",
+                    "Тест на сценарий и алерт на частоту 5xx"
+                  ]
+                ]
+              },
+              "details": "Частые причины ошибок только на production: данные, которых нет в тестовой базе (NULL, длинные строки, юникод), непримененная миграция, отсутствующая переменная окружения, отличие версий зависимостей, таймауты под нагрузкой, права на файлы. Трекер ошибок собирает трассировки с контекстом и группирует их. Логирование: один формат для всего приложения через dictConfig, вывод в stdout для контейнеров, уровни DEBUG/INFO/WARNING/ERROR по смыслу, request_id через middleware и contextvars. Аргументы передают в логгер отдельно, а не f-строкой, тогда форматирование ленивое. Пароли, токены, Telegram initData, cookie, номера карт и строки подключения маскируют или не пишут вовсе. Включать DEBUG=True на production для поиска ошибки нельзя: страница отладки раскрывает настройки и код.",
+              "common_mistake": "Включить DEBUG на production, чтобы увидеть трассировку в браузере. Её увидят все пользователи вместе с настройками и фрагментами кода.",
+              "interview": {
+                "sample_answer": "Беру request_id из ответа или трекера ошибок, нахожу трассировку и все логи этого запроса. Сравниваю с моментом деплоя и отличиями окружения: миграции, переменные, версии, конкретные данные. Воспроизвожу на копии данных или в тесте, исправляю и добавляю тест. Логирование строю так: JSON в stdout, единая конфигурация, request_id в каждой записи, корректные уровни, никаких секретов и персональных данных, плюс алерт на рост 5xx.",
+                "follow_up": "Почему лучше log.info(\"order %s\", order_id), чем log.info(f\"order {order_id}\")?",
+                "follow_up_answer": "Строка форматируется только если сообщение пройдёт по уровню, а системы сбора логов могут группировать записи по одинаковому шаблону."
+              },
+              "references": [
+                "https://docs.python.org/3/howto/logging.html",
+                "https://docs.python.org/3/library/logging.html",
+                "https://docs.djangoproject.com/en/5.1/topics/logging/"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-28",
+      "source_section_id": 28,
+      "title": "Архитектурные задачи",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "architecture-28-domain-scenarios",
+          "version": 1,
+          "title": "Сценарии предметной области: слои, связи, права, аудит",
+          "overview": "Вопросы «как бы ты сделал» проверяют, умеешь ли ты превратить продуктовое требование в модель данных, правила доступа и контракт API. Урок разбирает типовые сценарии: слои приложения, заявки в друзья, роли, поиск по городу, аудит и мягкое удаление.",
+          "practice": "Возьми сервис волонтёрских заявок. Опиши таблицы, роли и endpoint'ы, а также что попадёт в журнал аудита при блокировке пользователя администратором.",
+          "concepts": [
+            {
+              "id": "concept-759",
+              "source_question_ids": [
+                759
+              ],
+              "title": "Слои API, бизнес-логики и доступа к данным",
+              "explanation": "Слой API принимает HTTP-запрос, проверяет схему и превращает результат в ответ с кодом. Слой бизнес-логики (сервис) хранит правила предметной области: можно ли отменить заказ, сколько стоит доставка. Слой доступа к данным (репозиторий) умеет читать и сохранять сущности. Каждый слой зависит только от нижнего, поэтому правило меняется в одном месте и тестируется без HTTP-сервера.",
+              "example": {
+                "language": "python",
+                "code": "from dataclasses import dataclass\n\n\nclass NotFound(Exception):\n    pass\n\n\nclass Conflict(Exception):\n    pass\n\n\n@dataclass\nclass Order:\n    id: int\n    total: int\n    status: str = \"new\"\n\n\nclass OrderRepository:\n    \"\"\"Доступ к данным: только чтение и запись.\"\"\"\n\n    def __init__(self) -> None:\n        self._rows: dict[int, Order] = {}\n\n    def get(self, order_id: int) -> Order | None:\n        return self._rows.get(order_id)\n\n    def save(self, order: Order) -> None:\n        self._rows[order.id] = order\n\n\nclass OrderService:\n    \"\"\"Бизнес-логика: правила без HTTP.\"\"\"\n\n    def __init__(self, repo: OrderRepository) -> None:\n        self.repo = repo\n\n    def cancel(self, order_id: int) -> Order:\n        order = self.repo.get(order_id)\n        if order is None:\n            raise NotFound(\"заказ не найден\")\n        if order.status == \"shipped\":\n            raise Conflict(\"отправленный заказ нельзя отменить\")\n        order.status = \"cancelled\"\n        self.repo.save(order)\n        return order\n\n\ndef cancel_endpoint(service: OrderService, order_id: int) -> tuple[int, dict]:\n    \"\"\"HTTP-слой: переводит результат и ошибки в коды ответа.\"\"\"\n    try:\n        order = service.cancel(order_id)\n    except NotFound as exc:\n        return 404, {\"detail\": str(exc)}\n    except Conflict as exc:\n        return 409, {\"detail\": str(exc)}\n    return 200, {\"id\": order.id, \"status\": order.status}\n\n\nrepo = OrderRepository()\nrepo.save(Order(1, 500))\nrepo.save(Order(2, 900, \"shipped\"))\nservice = OrderService(repo)\nprint(cancel_endpoint(service, 1))\nprint(cancel_endpoint(service, 2))\nprint(cancel_endpoint(service, 3))",
+                "output": "(200, {'id': 1, 'status': 'cancelled'})\n(409, {'detail': 'отправленный заказ нельзя отменить'})\n(404, {'detail': 'заказ не найден'})",
+                "walkthrough": "Правило «отправленный заказ нельзя отменить» живёт только в OrderService. Сервис бросает доменные исключения и ничего не знает о кодах 404 и 409. Перевод в HTTP делает endpoint. В проекте словарь в репозитории заменит AsyncSession SQLAlchemy, а сервис останется прежним."
+              },
+              "table": {
+                "columns": [
+                  "Слой",
+                  "Отвечает за",
+                  "Не должен знать"
+                ],
+                "rows": [
+                  [
+                    "API (router, view)",
+                    "схемы запроса и ответа, коды, зависимости",
+                    "SQL и бизнес-правила"
+                  ],
+                  [
+                    "Сервис",
+                    "правила, транзакционные сценарии",
+                    "Request, Response, заголовки"
+                  ],
+                  [
+                    "Репозиторий",
+                    "запросы к базе, маппинг строк",
+                    "права пользователя и HTTP"
+                  ]
+                ]
+              },
+              "details": "Границу транзакции обычно задаёт сервис или зависимость с сессией на запрос: один бизнес-сценарий — одна транзакция. Репозиторий не вызывает commit сам, иначе два шага сценария нельзя откатить вместе. Для небольшого CRUD отдельный репозиторий может быть лишним: в Django ORM-менеджер часто выполняет эту роль, а правила выносят в services.py. Слои не должны превращаться в пустые прослойки, которые только пробрасывают вызов. Делить код по доменам (orders, users) важнее, чем по техническим папкам.",
+              "common_mistake": "Писать бизнес-правила прямо в обработчике endpoint'а или в сериализаторе. Тогда то же правило приходится дублировать в фоновой задаче и в админ-команде, и копии со временем расходятся.",
+              "interview": {
+                "sample_answer": "Я делю код на три слоя. Роутер отвечает за HTTP: валидирует вход схемой, вызывает сервис и переводит доменные ошибки в коды ответа. Сервис содержит правила и задаёт границы транзакции, он не зависит от FastAPI или Django Request. Репозиторий инкапсулирует запросы к базе. Код группирую по доменам: в модуле orders лежат router, schemas, service, repository и models. Так сервис можно протестировать без HTTP, а правило переиспользовать в Celery-задаче.",
+                "follow_up": "Где должен вызываться commit транзакции?",
+                "follow_up_answer": "На уровне сценария: в сервисе или в зависимости, которая открывает сессию на запрос. Если commit делает каждый метод репозитория, несколько шагов одной операции нельзя откатить атомарно."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+                "https://docs.sqlalchemy.org/en/20/orm/session_basics.html"
+              ]
+            },
+            {
+              "id": "concept-760",
+              "source_question_ids": [
+                760
+              ],
+              "title": "API друзей и заявок в друзья",
+              "explanation": "Заявка в друзья — отдельная сущность со статусом: pending, accepted или declined. Дружба появляется только после принятия заявки получателем. Отправителя сервер берёт из проверенной сессии, а не из тела запроса. Повторная заявка и заявка самому себе должны обрабатываться предсказуемо.",
+              "example": {
+                "language": "python",
+                "code": "requests: dict[tuple[int, int], str] = {}\nfriends: set[frozenset[int]] = set()\n\n\ndef accept(sender: int, receiver: int) -> str:\n    if requests.get((sender, receiver)) != \"pending\":\n        return \"404: нет заявки\"\n    requests[(sender, receiver)] = \"accepted\"\n    friends.add(frozenset((sender, receiver)))\n    return \"200: теперь друзья\"\n\n\ndef send(sender: int, receiver: int) -> str:\n    if sender == receiver:\n        return \"400: нельзя добавить себя\"\n    if frozenset((sender, receiver)) in friends:\n        return \"409: уже друзья\"\n    if requests.get((receiver, sender)) == \"pending\":\n        return accept(receiver, sender)\n    if requests.get((sender, receiver)) == \"pending\":\n        return \"200: заявка уже есть\"\n    requests[(sender, receiver)] = \"pending\"\n    return \"201: заявка создана\"\n\n\nprint(send(1, 2))\nprint(send(1, 2))\nprint(accept(2, 1))\nprint(accept(1, 2))\nprint(send(2, 1))\nprint(send(3, 4), \"|\", send(4, 3))",
+                "output": "201: заявка создана\n200: заявка уже есть\n404: нет заявки\n200: теперь друзья\n409: уже друзья\n201: заявка создана | 200: теперь друзья",
+                "walkthrough": "Повторная заявка не создаёт дубль. Принять заявку можно только в направлении, в котором она отправлена. Пара друзей хранится как frozenset, поэтому дружба 1–2 и 2–1 — одна запись. Встречная заявка от 4 к 3 сразу превращается в дружбу. В базе это обеспечат уникальные ограничения, а не только проверки в коде."
+              },
+              "table": {
+                "columns": [
+                  "Endpoint",
+                  "Назначение"
+                ],
+                "rows": [
+                  [
+                    "POST /friend-requests",
+                    "отправить заявку, получатель в теле"
+                  ],
+                  [
+                    "GET /friend-requests?direction=incoming",
+                    "входящие заявки с пагинацией"
+                  ],
+                  [
+                    "POST /friend-requests/{id}/accept",
+                    "принять, только получатель"
+                  ],
+                  [
+                    "POST /friend-requests/{id}/decline",
+                    "отклонить, только получатель"
+                  ],
+                  [
+                    "GET /friends",
+                    "список друзей текущего пользователя"
+                  ],
+                  [
+                    "DELETE /friends/{user_id}",
+                    "удалить из друзей"
+                  ]
+                ]
+              },
+              "details": "Таблица friend_requests хранит sender_id, receiver_id, status и created_at, а частичный уникальный индекс по паре с WHERE status = 'pending' запрещает дубли активных заявок. Дружбу хранят либо одной строкой с CHECK (user_low < user_high) и UNIQUE по паре, либо двумя симметричными строками для простых выборок «мои друзья». Принятие заявки и создание дружбы выполняют в одной транзакции. UPDATE ... WHERE status = 'pending' защищает от гонки двух одновременных принятий. Список друзей отдают с курсорной пагинацией и индексом по user_id.",
+              "common_mistake": "Принимать sender_id из тела запроса. Тогда любой клиент может отправить заявку или принять её от имени другого пользователя.",
+              "interview": {
+                "sample_answer": "Я бы выделил заявку как ресурс со статусом и дружбу как отдельную связь. POST /friend-requests создаёт заявку от текущего пользователя, accept и decline доступны только получателю. Дубли закрываю уникальным индексом, дружбу храню нормализованной парой с CHECK user_low < user_high. Принятие заявки и создание дружбы делаю в одной транзакции. Отдельно обрабатываю заявку себе, повтор, встречную заявку и блокировки.",
+                "follow_up": "Что делать, если оба пользователя одновременно отправили заявки друг другу?",
+                "follow_up_answer": "Обнаружить встречную pending-заявку и сразу создать дружбу. Гонку закрывает уникальное ограничение на нормализованную пару: вторая транзакция получит конфликт и вернёт уже существующую дружбу."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/ddl-constraints.html",
+                "https://www.postgresql.org/docs/current/indexes-partial.html"
+              ]
+            },
+            {
+              "id": "concept-761",
+              "source_question_ids": [
+                761
+              ],
+              "title": "Роли admin, volunteer и user",
+              "explanation": "Роль — это набор разрешений, например request:take или user:ban. Код проверяет конкретное разрешение, а не название роли. Тогда новую роль можно добавить без правки всех endpoint'ов. Кроме разрешения на действие часто нужна проверка объекта: волонтёр закрывает только взятую им заявку.",
+              "example": {
+                "language": "python",
+                "code": "PERMISSIONS = {\n    \"user\": {\"request:create\", \"request:read_own\"},\n    \"volunteer\": {\"request:read_open\", \"request:take\"},\n    \"admin\": {\"request:read_any\", \"request:take\", \"user:ban\"},\n}\n\n\ndef can(role: str, permission: str) -> bool:\n    return permission in PERMISSIONS.get(role, set())\n\n\ndef take_request(role: str, request: dict) -> str:\n    if not can(role, \"request:take\"):\n        return \"403\"\n    if request[\"status\"] != \"open\":\n        return \"409\"\n    return \"200\"\n\n\nprint(can(\"user\", \"user:ban\"))\nprint(take_request(\"volunteer\", {\"status\": \"open\"}))\nprint(take_request(\"user\", {\"status\": \"open\"}))\nprint(take_request(\"admin\", {\"status\": \"done\"}))",
+                "output": "False\n200\n403\n409",
+                "walkthrough": "Обычный пользователь не может блокировать. Волонтёр берёт открытую заявку, а пользователь без разрешения получает 403. Админ имеет право, но заявка уже закрыта, поэтому ответ 409. Отказ по правам и конфликт состояния — разные ошибки."
+              },
+              "table": {
+                "columns": [
+                  "Роль",
+                  "Примеры разрешений"
+                ],
+                "rows": [
+                  [
+                    "user",
+                    "создать заявку, видеть свои заявки"
+                  ],
+                  [
+                    "volunteer",
+                    "видеть открытые заявки, взять заявку, закрыть свою"
+                  ],
+                  [
+                    "admin",
+                    "видеть все заявки, блокировать пользователей, назначать роли"
+                  ]
+                ]
+              },
+              "details": "Простой вариант — поле role у пользователя и словарь разрешений в коде. Если роли меняются без деплоя, заводят таблицы roles, permissions и связи между ними; в Django для этого есть группы и permissions. Проверку делают на сервере в общей зависимости или permission-классе DRF. Объектные права (владелец, исполнитель) проверяют в сервисе или фильтром запроса, чтобы чужие записи не попадали даже в список. Назначение роли admin — само по себе привилегированное действие, его пишут в аудит.",
+              "common_mistake": "Прятать кнопки в интерфейсе и считать это защитой. Endpoint должен сам проверить разрешение, иначе запрос через curl обходит ограничение.",
+              "interview": {
+                "sample_answer": "Я бы использовал RBAC: роли admin, volunteer и user отображаются на наборы разрешений, а endpoint проверяет разрешение через общую зависимость. Для объектных правил добавляю проверку владельца или исполнителя в сервисе и фильтр в запросах списка. Если роли должны настраиваться без деплоя, храню их в таблицах. Выдачу ролей разрешаю только админам и логирую её в аудит.",
+                "follow_up": "Чем 401 отличается от 403 в этом сценарии?",
+                "follow_up_answer": "401 означает, что пользователь не аутентифицирован. 403 — личность известна, но у роли нет нужного разрешения."
+              },
+              "references": [
+                "https://docs.djangoproject.com/en/5.1/topics/auth/default/#permissions-and-authorization",
+                "https://www.django-rest-framework.org/api-guide/permissions/",
+                "https://fastapi.tiangolo.com/tutorial/dependencies/"
+              ]
+            },
+            {
+              "id": "concept-762",
+              "source_question_ids": [
+                762
+              ],
+              "title": "Ближайшие заявки по городу без точной геолокации",
+              "explanation": "Если точных координат пользователя нет, «близость» определяют по выбранному городу. Каждая заявка хранит city_id. Сначала показывают заявки своего города, затем соседних. Соседство считают по координатам центров городов из небольшого справочника, а не по позиции пользователя.",
+              "example": {
+                "language": "python",
+                "code": "from math import asin, cos, radians, sin, sqrt\n\nCITIES = {\n    \"moscow\": (55.7558, 37.6173),\n    \"tver\": (56.8587, 35.9176),\n    \"tula\": (54.1931, 37.6177),\n    \"kazan\": (55.7963, 49.1088),\n}\n\n\ndef km(a: tuple[float, float], b: tuple[float, float]) -> float:\n    lat1, lon1, lat2, lon2 = map(radians, (*a, *b))\n    h = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2\n    return 2 * 6371 * asin(sqrt(h))\n\n\ndef nearby(city: str, radius_km: float) -> list[str]:\n    center = CITIES[city]\n    found = [(km(center, pos), name) for name, pos in CITIES.items()]\n    return [name for dist, name in sorted(found) if dist <= radius_km]\n\n\nprint(nearby(\"moscow\", 200))\nprint(nearby(\"moscow\", 1000))",
+                "output": "['moscow', 'tver', 'tula']\n['moscow', 'tver', 'tula', 'kazan']",
+                "walkthrough": "Формула гаверсинуса считает расстояние между центрами городов. В радиус 200 км попадают Тверь и Тула, Казань — только в 1000 км. Результат — список city_id для запроса WHERE city_id = ANY(...) с индексом. Координаты пользователя при этом не нужны."
+              },
+              "details": "Таблица соседей city_neighbors(city_id, neighbor_id, distance_km) рассчитывается заранее, так как справочник городов меняется редко. Запрос заявок фильтрует по city_id и статусу, сортирует по расстоянию до города и дате, использует составной индекс (city_id, status, created_at) и курсорную пагинацию. Город берут из профиля или явного выбора; определение по IP грубое и годится только как подсказка. Если позже понадобится точное расстояние, используют модули earthdistance или PostGIS с пространственным индексом. Адрес заявки показывают с точностью до района, пока волонтёр её не взял.",
+              "common_mistake": "Считать расстояние до всех заявок на лету в Python, загрузив их из базы. При росте данных это полный перебор; фильтровать нужно в SQL по индексу.",
+              "interview": {
+                "sample_answer": "Без геолокации я бы привязал заявки и пользователей к city_id из справочника. Ближайшие — сначала свой город, затем соседние по заранее рассчитанному расстоянию между центрами городов. Запрос фильтрует city_id = ANY(список соседей) и статус по составному индексу, сортирует по расстоянию города и дате. Точный адрес раскрываю только исполнителю. Это дешёвое решение без PostGIS, которое можно расширить позже.",
+                "follow_up": "Как поступить, если пользователь не выбрал город?",
+                "follow_up_answer": "Попросить выбрать город явно или предложить вариант по IP как подсказку с подтверждением. Без города показывать общий список с фильтром, а не угадывать молча."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/indexes-multicolumn.html",
+                "https://www.postgresql.org/docs/current/earthdistance.html"
+              ]
+            },
+            {
+              "id": "concept-763",
+              "source_question_ids": [
+                763
+              ],
+              "title": "Аудит важных действий администратора",
+              "explanation": "Журнал аудита отвечает на вопрос «кто, что, над чем и когда сделал». Для каждого важного действия админа пишут запись: actor_id, action, объект, изменения, request_id и время. Запись делают в той же транзакции, что и само действие. Тогда не бывает действия без записи и записи без действия.",
+              "example": {
+                "language": "sql",
+                "code": "CREATE TABLE admin_audit_log (\n    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    actor_id bigint NOT NULL,\n    action text NOT NULL,\n    target_type text NOT NULL,\n    target_id bigint NOT NULL,\n    changes jsonb NOT NULL DEFAULT '{}',\n    request_id text,\n    created_at timestamptz NOT NULL DEFAULT now()\n);\nREVOKE UPDATE, DELETE ON admin_audit_log FROM app_user;\n\nBEGIN;\nUPDATE users SET is_banned = true WHERE id = 42;\nINSERT INTO admin_audit_log (actor_id, action, target_type, target_id, changes, request_id)\nVALUES (7, 'user.ban', 'user', 42, '{\"is_banned\": [false, true]}', 'req-9f2c');\nCOMMIT;",
+                "output": "CREATE TABLE\nREVOKE\nBEGIN\nUPDATE 1\nINSERT 0 1\nCOMMIT",
+                "walkthrough": "Блокировка и запись аудита фиксируются одним COMMIT. В changes хранится только изменённое поле со старым и новым значением. Роль приложения не может менять или удалять записи журнала, она только добавляет их."
+              },
+              "details": "Аудит — не то же самое, что технический лог: его хранят в базе или отдельном хранилище со сроком хранения по политике компании и дают искать по actor и объекту. Что писать: вход в админку, смена ролей, блокировки, удаления, изменение денег и настроек. Что не писать: пароли, токены, полные персональные данные. Индексы по (target_type, target_id) и (actor_id, created_at) ускоряют разбор инцидентов. Таблица растёт только вставками, поэтому её удобно секционировать по месяцам.",
+              "common_mistake": "Писать аудит в обычный текстовый лог после успешного ответа. Если процесс упадёт между действием и логом, запись потеряется, а ротация логов удалит историю.",
+              "interview": {
+                "sample_answer": "Я бы завёл append-only таблицу аудита: кто сделал, какое действие, над каким объектом, diff изменений, request_id и время. Запись делаю в той же транзакции, что и действие, через сервисный слой, а не сигнал. У роли приложения отзываю UPDATE и DELETE на эту таблицу. Секреты и лишние персональные данные в diff не попадают. Для разбора инцидентов добавляю индексы по объекту и автору.",
+                "follow_up": "Почему не реализовать аудит сигналом post_save в Django?",
+                "follow_up_answer": "Сигнал не срабатывает для update() и bulk-операций и не знает, кто из админов выполнил действие. Явный вызов в сервисе надёжнее и получает actor из запроса."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/sql-revoke.html",
+                "https://www.postgresql.org/docs/current/datatype-json.html"
+              ]
+            },
+            {
+              "id": "concept-764",
+              "source_question_ids": [
+                764
+              ],
+              "title": "Soft delete и восстановление записей",
+              "explanation": "Мягкое удаление не стирает строку, а ставит отметку deleted_at. Обычные запросы скрывают такие записи, а восстановление просто сбрасывает отметку в NULL. Так пользователь может отменить ошибку, а связанные данные не ломаются. Цена — каждый запрос должен помнить про фильтр.",
+              "example": {
+                "language": "sql",
+                "code": "ALTER TABLE articles ADD COLUMN deleted_at timestamptz;\nCREATE UNIQUE INDEX articles_slug_alive ON articles (slug) WHERE deleted_at IS NULL;\n\nUPDATE articles SET deleted_at = now() WHERE id = 10 AND deleted_at IS NULL;\nSELECT id, slug FROM articles WHERE deleted_at IS NULL ORDER BY id;\n\nUPDATE articles SET deleted_at = NULL WHERE id = 10 AND deleted_at IS NOT NULL;",
+                "output": "ALTER TABLE\nCREATE INDEX\nUPDATE 1\n id | slug\n----+-------\n  9 | intro\n(1 row)\n\nUPDATE 1",
+                "walkthrough": "Частичный уникальный индекс требует уникальности slug только среди живых записей. После удаления статья 10 пропадает из выборки. Восстановление возвращает её, но если за это время другая статья заняла тот же slug, индекс выдаст ошибку, и сервис вернёт 409."
+              },
+              "details": "В Django фильтр по умолчанию задают своим менеджером objects, а полный доступ оставляют через all_objects. В SQLAlchemy 2.0 используют with_loader_criteria или явный фильтр в репозитории. Решают, что делать со связанными записями: скрывать каскадом или запрещать удаление. Мягко удалённые персональные данные после срока хранения нужно удалить физически, иначе нарушается право на удаление. Альтернатива — переносить строку в архивную таблицу: основные запросы остаются простыми.",
+              "common_mistake": "Оставить обычный UNIQUE по email или slug. Тогда после мягкого удаления нельзя зарегистрировать новую запись с тем же значением.",
+              "interview": {
+                "sample_answer": "Я бы добавил колонку deleted_at и, при необходимости, deleted_by. Удаление ставит время, восстановление сбрасывает его в NULL с проверкой конфликтов. Фильтр по умолчанию держу в менеджере или репозитории, уникальность — частичным индексом WHERE deleted_at IS NULL. Для персональных данных настраиваю физическую очистку после срока хранения. Удаление и восстановление записываю в аудит.",
+                "follow_up": "Когда soft delete лучше не использовать?",
+                "follow_up_answer": "Когда данные обязаны исчезнуть по закону или запросу пользователя и когда таблица огромна, а удалённые строки мешают индексам. Тогда лучше физическое удаление или архивная таблица."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/indexes-partial.html",
+                "https://docs.djangoproject.com/en/5.1/topics/db/managers/"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-28-reliable-api",
+          "version": 1,
+          "title": "Надёжный API: идемпотентность, webhook'и, версии, файлы",
+          "overview": "Сеть ненадёжна: клиенты повторяют запросы, платёжные системы доставляют события повторно, старые версии мобильных приложений живут годами. Урок показывает, как backend остаётся корректным в этих условиях и безопасно принимает файлы.",
+          "practice": "Опиши обработку webhook'а об оплате заказа: какие проверки идут до разбора JSON, где хранится ID события и что вернуть при повторной доставке.",
+          "concepts": [
+            {
+              "id": "concept-765",
+              "source_question_ids": [
+                765
+              ],
+              "title": "Защита от дублирования заказа при повторном POST",
+              "explanation": "POST не идемпотентен: повтор после таймаута может создать второй заказ. Клиент генерирует ключ идемпотентности (UUID) и отправляет его в заголовке Idempotency-Key. Сервер сохраняет ключ вместе с ответом. Повтор с тем же ключом получает сохранённый ответ, а новый заказ не создаётся.",
+              "example": {
+                "language": "python",
+                "code": "import hashlib\nimport json\n\nstored: dict[tuple[int, str], tuple[str, dict]] = {}\norders: list[dict] = []\n\n\ndef create_order(user_id: int, key: str, body: dict) -> tuple[int, dict]:\n    raw = json.dumps(body, sort_keys=True).encode()\n    fingerprint = hashlib.sha256(raw).hexdigest()\n    saved = stored.get((user_id, key))\n    if saved is not None:\n        if saved[0] != fingerprint:\n            return 422, {\"detail\": \"ключ уже использован с другим телом\"}\n        return 201, saved[1]\n    order = {\"id\": len(orders) + 1, **body}\n    orders.append(order)\n    stored[(user_id, key)] = (fingerprint, order)\n    return 201, order\n\n\nprint(create_order(1, \"k-1\", {\"sku\": \"A1\", \"qty\": 2}))\nprint(create_order(1, \"k-1\", {\"sku\": \"A1\", \"qty\": 2}))\nprint(create_order(1, \"k-1\", {\"sku\": \"A1\", \"qty\": 5}))\nprint(len(orders))",
+                "output": "(201, {'id': 1, 'sku': 'A1', 'qty': 2})\n(201, {'id': 1, 'sku': 'A1', 'qty': 2})\n(422, {'detail': 'ключ уже использован с другим телом'})\n1",
+                "walkthrough": "Второй запрос с тем же ключом и телом возвращает тот же заказ. Попытка переиспользовать ключ для другого тела отклоняется. Создан ровно один заказ. В базе словарь stored заменяет таблица с UNIQUE (user_id, key)."
+              },
+              "details": "Ключ сохраняют в той же транзакции, что и заказ: INSERT в idempotency_keys с UNIQUE (user_id, key), затем создание заказа и запись ответа. Если два одинаковых запроса пришли параллельно, второй упрётся в уникальный индекс и должен дождаться результата или получить 409 «запрос ещё обрабатывается». Ключи хранят ограниченное время, например сутки. Ключ привязывают к пользователю, чтобы чужой ключ не вернул чужой ответ. Дополнительно помогают естественные ограничения: UNIQUE на cart_id для заказа из корзины.",
+              "common_mistake": "Блокировать кнопку на фронтенде и считать проблему решённой. Повтор возможен из-за ретрая сети, прокси или мобильного клиента, поэтому защита нужна на сервере.",
+              "interview": {
+                "sample_answer": "Я бы ввёл Idempotency-Key: клиент генерирует UUID на одну попытку оформления и повторяет его при ретраях. Сервер в транзакции вставляет ключ с UNIQUE по пользователю и ключу, создаёт заказ и сохраняет ответ. Повтор с тем же ключом получает сохранённый ответ, с другим телом — ошибку. Параллельный дубль упирается в уникальный индекс. Ключи чищу по сроку.",
+                "follow_up": "Почему нельзя просто проверить, есть ли похожий заказ за последние 10 секунд?",
+                "follow_up_answer": "Это эвристика: она пропустит медленный ретрай и заблокирует настоящий второй заказ. К тому же без уникального ограничения два параллельных запроса пройдут проверку одновременно."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110#name-idempotent-methods",
+                "https://www.postgresql.org/docs/current/sql-insert.html"
+              ]
+            },
+            {
+              "id": "concept-766",
+              "source_question_ids": [
+                766,
+                767
+              ],
+              "title": "Webhook платёжной системы: подпись и повторная доставка",
+              "explanation": "Webhook — входящий HTTP-запрос от внешней системы, и его URL может вызвать кто угодно. Поэтому сначала проверяют подпись HMAC над сырым телом и временем отправки общим секретом. Затем проверяют, что событие не устарело и ещё не обрабатывалось. Провайдеры доставляют события «хотя бы один раз», поэтому повтор — норма, а не ошибка.",
+              "example": {
+                "language": "python",
+                "code": "import hashlib\nimport hmac\nimport json\n\nSECRET = b\"whsec-demo-from-env\"\nTOLERANCE = 300\nprocessed: set[str] = set()\n\n\ndef sign(timestamp: int, body: bytes) -> str:\n    message = str(timestamp).encode() + b\".\" + body\n    return hmac.new(SECRET, message, hashlib.sha256).hexdigest()\n\n\ndef handle(body: bytes, timestamp: int, signature: str, now: int) -> str:\n    if not hmac.compare_digest(sign(timestamp, body), signature):\n        return \"400: подпись неверна\"\n    if abs(now - timestamp) > TOLERANCE:\n        return \"400: событие устарело\"\n    event = json.loads(body)\n    if event[\"id\"] in processed:\n        return \"200: уже обработано\"\n    processed.add(event[\"id\"])\n    return f\"200: заказ {event['order_id']} оплачен\"\n\n\nts = 1_700_000_000\nbody = b'{\"id\": \"evt_1\", \"order_id\": 17, \"status\": \"paid\"}'\nsig = sign(ts, body)\nprint(handle(body, ts, sig, now=ts + 30))\nprint(handle(body, ts, sig, now=ts + 90))\nprint(handle(body.replace(b\"17\", b\"18\"), ts, sig, now=ts + 30))\nprint(handle(body, ts, sig, now=ts + 9000))",
+                "output": "200: заказ 17 оплачен\n200: уже обработано\n400: подпись неверна\n400: событие устарело",
+                "walkthrough": "Первое событие проходит все проверки. Повторная доставка с тем же ID возвращает 200 без повторного зачисления, иначе провайдер продолжит ретраи. Подмена суммы или заказа в теле ломает подпись. Старое событие с верной подписью отклоняется окном в 300 секунд. compare_digest сравнивает подписи за постоянное время."
+              },
+              "table": {
+                "columns": [
+                  "Шаг",
+                  "Зачем"
+                ],
+                "rows": [
+                  [
+                    "HMAC по сырому телу",
+                    "доказать, что отправитель знает секрет"
+                  ],
+                  [
+                    "Окно по времени",
+                    "не принять перехваченное старое событие"
+                  ],
+                  [
+                    "UNIQUE на event_id",
+                    "не обработать повтор дважды"
+                  ],
+                  [
+                    "Сверка суммы и заказа",
+                    "не зачесть чужой или неполный платёж"
+                  ],
+                  [
+                    "Быстрый 2xx",
+                    "не вызвать лишние ретраи провайдера"
+                  ]
+                ]
+              },
+              "details": "Подпись считают по байтам тела до разбора JSON: повторная сериализация меняет пробелы и порядок ключей. Секрет хранят в переменных окружения и поддерживают ротацию двумя секретами. ID события записывают в таблицу с UNIQUE в той же транзакции, что и смену статуса заказа, а переход делают условным: UPDATE orders SET status = 'paid' WHERE id = :id AND status = 'pending'. Сверяют сумму, валюту и заказ с данными у себя; при сомнениях запрашивают статус платежа через API провайдера. События могут прийти не по порядку, поэтому статус «refunded» не должен откатываться поздним «paid». Тяжёлую работу после фиксации выносят в фоновую задачу.",
+              "common_mistake": "Доверять полю status из JSON без проверки подписи или проверять подпись по заново сериализованному объекту. В первом случае любой может «оплатить» заказ, во втором честные события не пройдут проверку.",
+              "interview": {
+                "sample_answer": "Принимаю webhook только по HTTPS, читаю сырое тело и проверяю HMAC-подпись с меткой времени через compare_digest. Отклоняю события вне окна в несколько минут. ID события пишу в таблицу с уникальным индексом в той же транзакции, что и условный переход заказа pending → paid. Сверяю сумму и валюту с заказом. Повтор возвращает 200, тяжёлые действия уходят в очередь после commit.",
+                "follow_up": "Почему на повторное событие отвечать 200, а не 409?",
+                "follow_up_answer": "Для провайдера не-2xx означает неудачную доставку, и он будет повторять запрос. Событие уже обработано, значит доставка успешна."
+              },
+              "references": [
+                "https://docs.python.org/3/library/hmac.html",
+                "https://docs.stripe.com/webhooks",
+                "https://www.rfc-editor.org/rfc/rfc2104"
+              ]
+            },
+            {
+              "id": "concept-768",
+              "source_question_ids": [
+                768
+              ],
+              "title": "Версионирование API без поломки старых клиентов",
+              "explanation": "Обратно совместимые изменения делают в текущей версии: новые необязательные поля, новые endpoint'ы. Ломающие изменения — переименование или удаление поля, смена типа или смысла — выпускают в новой версии, например /api/v2. Старая версия продолжает работать, пока клиенты не перейдут. Её отключают по объявленному графику.",
+              "example": {
+                "language": "python",
+                "code": "def load_user(user_id: int) -> dict:\n    return {\"id\": user_id, \"first_name\": \"Анна\", \"last_name\": \"Котова\"}\n\n\ndef user_v1(user_id: int) -> dict:\n    user = load_user(user_id)\n    return {\"id\": user[\"id\"], \"name\": f\"{user['first_name']} {user['last_name']}\"}\n\n\ndef user_v2(user_id: int) -> dict:\n    return load_user(user_id)\n\n\nROUTES = {\"/api/v1/users\": user_v1, \"/api/v2/users\": user_v2}\nfor path, handler in ROUTES.items():\n    print(path, handler(5))",
+                "output": "/api/v1/users {'id': 5, 'name': 'Анна Котова'}\n/api/v2/users {'id': 5, 'first_name': 'Анна', 'last_name': 'Котова'}",
+                "walkthrough": "Данные загружает общий слой, а версии отличаются только схемой ответа. v1 сохраняет старое поле name, v2 отдаёт имя и фамилию раздельно. Бизнес-логика не дублируется, а старый клиент получает прежний формат."
+              },
+              "details": "Варианты указания версии: путь /v1, заголовок или параметр медиатипа. Путь проще кешировать, логировать и отлаживать, поэтому он самый распространённый. В FastAPI это отдельные APIRouter с prefix, в DRF есть URLPathVersioning и NamespaceVersioning. Использование версий измеряют по метрикам, о закрытии предупреждают в документации и заголовке Sunset (RFC 8594). Контрактные тесты на схемы ответов ловят случайные ломающие изменения до релиза.",
+              "common_mistake": "Переименовать поле в существующей версии, потому что «фронтенд уже обновили». Мобильные приложения у части пользователей не обновляются месяцами и сломаются.",
+              "interview": {
+                "sample_answer": "Совместимые изменения добавляю в текущую версию: новые необязательные поля и endpoint'ы. Для ломающих завожу /api/v2 отдельным роутером со своими схемами, а сервисный слой остаётся общим. Слежу по метрикам, кто ещё вызывает v1, объявляю срок отключения в документации и заголовке Sunset. Схемы ответов покрываю контрактными тестами.",
+                "follow_up": "Является ли добавление нового обязательного поля в запрос совместимым изменением?",
+                "follow_up_answer": "Нет. Старые клиенты его не отправят и получат 422. Новое поле запроса должно быть необязательным со значением по умолчанию или жить в новой версии."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc8594",
+                "https://www.django-rest-framework.org/api-guide/versioning/",
+                "https://fastapi.tiangolo.com/tutorial/bigger-applications/"
+              ]
+            },
+            {
+              "id": "concept-769",
+              "source_question_ids": [
+                769
+              ],
+              "title": "Загрузка аватаров с ограничением размера и типа",
+              "explanation": "Имя файла и заголовок Content-Type задаёт клиент, поэтому им нельзя доверять. Размер ограничивают при чтении потока: как только превышен лимит, загрузку прерывают с 413. Тип определяют по содержимому, а надёжнее всего — полностью декодировать изображение и пересохранить его в своём формате. Файл кладут в объектное хранилище под случайным именем.",
+              "example": {
+                "language": "python",
+                "code": "import io\n\nMAX_BYTES = 2 * 1024 * 1024\nCHUNK = 64 * 1024\nSIGNATURES = {b\"\\x89PNG\\r\\n\\x1a\\n\": \"png\", b\"\\xff\\xd8\\xff\": \"jpeg\"}\n\n\ndef read_limited(stream: io.BytesIO) -> bytes:\n    data = bytearray()\n    while chunk := stream.read(CHUNK):\n        data += chunk\n        if len(data) > MAX_BYTES:\n            raise ValueError(\"413: файл больше 2 МБ\")\n    return bytes(data)\n\n\ndef detect(data: bytes) -> str:\n    for magic, kind in SIGNATURES.items():\n        if data.startswith(magic):\n            return kind\n    raise ValueError(\"415: не PNG и не JPEG\")\n\n\nuploads = [\n    (\"ok.png\", b\"\\x89PNG\\r\\n\\x1a\\n\" + b\"0\" * 100),\n    (\"evil.png\", b\"<?php echo 1; ?>\"),\n    (\"big.jpg\", b\"\\xff\\xd8\\xff\" + b\"0\" * MAX_BYTES),\n]\nfor name, payload in uploads:\n    try:\n        print(name, \"->\", detect(read_limited(io.BytesIO(payload))))\n    except ValueError as exc:\n        print(name, \"->\", exc)",
+                "output": "ok.png -> png\nevil.png -> 415: не PNG и не JPEG\nbig.jpg -> 413: файл больше 2 МБ",
+                "walkthrough": "Файл evil.png назван как картинка, но его содержимое — скрипт, и проверка сигнатуры его отклоняет. Большой файл прерывается на чтении, не дожидаясь конца потока. Сигнатура — лишь первый фильтр: в проекте после неё изображение открывают Pillow, проверяют размеры в пикселях и пересохраняют."
+              },
+              "details": "Лимит тела ставят ещё на прокси (client_max_body_size в nginx), чтобы огромный запрос не дошёл до приложения. После декодирования проверяют ширину и высоту: маленький сжатый файл может распаковаться в гигантское изображение. Пересохранение в WebP или JPEG фиксированного размера убирает EXIF с геоданными и посторонние вложенные данные. Имя файла генерируют как UUID, пользовательское имя не участвует в пути. Обработку больших изображений можно вынести в фоновую задачу, а аватары отдавать через CDN с корректным Content-Type.",
+              "common_mistake": "Проверить только расширение или Content-Type и сохранить файл под именем от клиента в каталог статики. Так можно загрузить HTML или скрипт и перезаписать чужие файлы через ../ в имени.",
+              "interview": {
+                "sample_answer": "Ограничиваю размер на прокси и в приложении, читая поток частями с прерыванием по лимиту и ответом 413. Тип не беру из имени и Content-Type: открываю изображение Pillow, проверяю формат и размеры в пикселях, затем пересохраняю в фиксированный формат и размер, что удаляет EXIF. Сохраняю в объектное хранилище под UUID, в базе держу только ключ. Отдаю через CDN с правильным Content-Type.",
+                "follow_up": "Зачем пересохранять изображение, если формат уже проверен?",
+                "follow_up_answer": "Пересохранение удаляет метаданные с геолокацией и данные, спрятанные после конца изображения. Заодно аватар приводится к одному размеру, и клиенты получают лёгкий файл."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/request-files/",
+                "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+                "https://pillow.readthedocs.io/en/stable/reference/Image.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-28-protected-data",
+          "version": 1,
+          "title": "Защита и доставка данных: параметры, лимиты, журнал, кеш, уведомления",
+          "overview": "Публичный API получает произвольные параметры, его пытаются перебирать, а данные нужно отдавать быстро и при этом честно. Урок разбирает белые списки параметров, ограничение частоты, неизменяемый журнал, инвалидацию кеша и уведомления о фоновых задачах.",
+          "practice": "Спроектируй GET /products с фильтром по категории, сортировкой по цене и курсорной пагинацией. Опиши, что произойдёт с кешем карточки товара при смене цены.",
+          "concepts": [
+            {
+              "id": "concept-770",
+              "source_question_ids": [
+                770
+              ],
+              "title": "Фильтрация, сортировка и пагинация с белым списком",
+              "explanation": "Клиент может прислать любой параметр запроса. Поэтому сервер принимает только заранее разрешённые фильтры и поля сортировки, а значения проверяет по типу и допустимому набору. Имя колонки никогда не подставляется в SQL из строки клиента. Размер страницы ограничен сверху.",
+              "example": {
+                "language": "python",
+                "code": "FILTERS = {\n    \"status\": lambda v: v in {\"new\", \"paid\", \"shipped\"},\n    \"city_id\": str.isdigit,\n}\nSORTS = {\n    \"created_at\": \"created_at, id\",\n    \"-created_at\": \"created_at DESC, id DESC\",\n    \"-price\": \"price DESC, id DESC\",\n}\nMAX_LIMIT = 100\n\n\ndef build(params: dict[str, str]) -> str:\n    where = []\n    for key, value in params.items():\n        if key in {\"sort\", \"limit\"}:\n            continue\n        check = FILTERS.get(key)\n        if check is None or not check(value):\n            return f\"422: недопустимый фильтр {key}\"\n        where.append(f\"{key} = :{key}\")\n    sort = params.get(\"sort\", \"-created_at\")\n    if sort not in SORTS:\n        return f\"422: недопустимая сортировка {sort!r}\"\n    raw_limit = params.get(\"limit\", \"20\")\n    if not raw_limit.isdigit():\n        return \"422: limit должен быть числом\"\n    limit = min(int(raw_limit), MAX_LIMIT)\n    sql = \"SELECT id, status, price FROM orders\"\n    if where:\n        sql += \" WHERE \" + \" AND \".join(where)\n    return f\"{sql} ORDER BY {SORTS[sort]} LIMIT {limit}\"\n\n\nprint(build({\"status\": \"paid\", \"sort\": \"-price\", \"limit\": \"500\"}))\nprint(build({\"sort\": \"price; DROP TABLE orders\"}))\nprint(build({\"is_admin\": \"true\"}))",
+                "output": "SELECT id, status, price FROM orders WHERE status = :status ORDER BY price DESC, id DESC LIMIT 100\n422: недопустимая сортировка 'price; DROP TABLE orders'\n422: недопустимый фильтр is_admin",
+                "walkthrough": "Лимит 500 урезан до 100. Сортировка с внедрённым SQL не входит в словарь SORTS и отклоняется. Неизвестный фильтр is_admin тоже даёт 422. Значения фильтров уходят в запрос как параметры :status, а не склейкой строк. К сортировке добавлен id, чтобы порядок был стабильным."
+              },
+              "table": {
+                "columns": [
+                  "Параметр",
+                  "Проверка"
+                ],
+                "rows": [
+                  [
+                    "status",
+                    "значение из перечисления"
+                  ],
+                  [
+                    "city_id",
+                    "целое число"
+                  ],
+                  [
+                    "sort",
+                    "ключ из белого списка, маппинг на колонку"
+                  ],
+                  [
+                    "limit",
+                    "число, не больше 100"
+                  ],
+                  [
+                    "cursor",
+                    "непрозрачная подписанная строка"
+                  ]
+                ]
+              },
+              "details": "В FastAPI параметры описывают Query с Literal или Enum для сортировки и ge/le для limit, а Pydantic сам вернёт 422. В DRF используют django-filter с явным списком полей и ordering_fields у OrderingFilter. Для больших таблиц OFFSET дорог: база всё равно читает пропущенные строки, поэтому применяют курсор по (created_at, id). Под популярные комбинации фильтра и сортировки нужен составной индекс. Неизвестные параметры лучше отклонять, а не молча игнорировать: клиент сразу увидит опечатку.",
+              "common_mistake": "Подставлять sort в ORDER BY через f-строку, потому что «имена колонок нельзя параметризовать». Это верно, и именно поэтому нужен белый список с маппингом на заранее известные колонки.",
+              "interview": {
+                "sample_answer": "Я описываю параметры схемой: фильтры с типами и перечислениями, сортировку как Literal из разрешённых полей, limit с ограничением сверху. Ключ сортировки маплю на колонку из словаря и всегда добавляю id для стабильности. Значения передаю параметрами запроса. Для больших списков использую курсорную пагинацию и составные индексы под частые фильтры. Неизвестные параметры отклоняю с 422.",
+                "follow_up": "Почему сортировка только по created_at может дать дубли между страницами?",
+                "follow_up_answer": "У нескольких строк может быть одинаковое время, и их порядок между запросами не гарантирован. Добавление уникального id в ORDER BY делает порядок детерминированным."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/",
+                "https://www.postgresql.org/docs/current/queries-limit.html",
+                "https://www.django-rest-framework.org/api-guide/filtering/"
+              ]
+            },
+            {
+              "id": "concept-771",
+              "source_question_ids": [
+                771
+              ],
+              "title": "Ограничение частоты писем восстановления пароля",
+              "explanation": "Endpoint восстановления пароля отправляет письма, поэтому им злоупотребляют: засыпают чужой ящик или перебирают адреса. Частоту ограничивают сразу по двум ключам — по email и по IP. Ответ всегда одинаковый, существует адрес или нет. При превышении лимита сервер возвращает 429 с заголовком Retry-After.",
+              "example": {
+                "language": "python",
+                "code": "from collections import defaultdict, deque\n\nWINDOW = 3600\nEMAIL_LIMIT = 3\nIP_LIMIT = 10\nhits: dict[str, deque[int]] = defaultdict(deque)\n\n\ndef allow(key: str, limit: int, now: int) -> bool:\n    window = hits[key]\n    while window and window[0] <= now - WINDOW:\n        window.popleft()\n    if len(window) >= limit:\n        return False\n    window.append(now)\n    return True\n\n\ndef request_reset(email: str, ip: str, now: int) -> str:\n    email = email.strip().lower()\n    if not allow(f\"ip:{ip}\", IP_LIMIT, now):\n        return \"429\"\n    if not allow(f\"email:{email}\", EMAIL_LIMIT, now):\n        return \"429\"\n    return \"202\"\n\n\nprint([request_reset(\"Ann@x.io\", \"10.0.0.1\", t) for t in (0, 60, 120, 180)])\nprint(request_reset(\"ann@x.io\", \"10.0.0.2\", 3700))\nprint(request_reset(\"nobody@x.io\", \"10.0.0.2\", 3700))",
+                "output": "['202', '202', '202', '429']\n202\n202",
+                "walkthrough": "Четвёртый запрос на один адрес за час получает 429. Через 3700 секунд два старых запроса вышли из окна, и запрос снова проходит. Для несуществующего адреса ответ тот же 202, поэтому перебором нельзя узнать, кто зарегистрирован. Адрес нормализуется, чтобы регистр не обходил лимит."
+              },
+              "details": "Счётчики можно хранить в PostgreSQL (таблица попыток с индексом по ключу и времени) или в Redis, если он уже есть; для небольшой нагрузки отдельный сервис не нужен. Хранилище должно быть общим для всех процессов, иначе лимит умножится на число воркеров. Сам токен сброса генерируют через secrets, хранят только его хеш, делают одноразовым и короткоживущим. Новый запрос сброса аннулирует прежние токены. Отправку письма выносят в фон, чтобы время ответа не выдавало существование адреса. Отдельно включают CAPTCHA при подозрительной активности.",
+              "common_mistake": "Отвечать «пользователь с таким email не найден». Это позволяет перебором собрать базу зарегистрированных адресов.",
+              "interview": {
+                "sample_answer": "Я бы ограничил запросы по нормализованному email и по IP скользящим окном, например три письма в час на адрес. Счётчики храню в общем хранилище — PostgreSQL или Redis, при превышении возвращаю 429 с Retry-After. Ответ всегда одинаковый, письмо отправляю в фоне. Токен случайный из secrets, в базе только хеш, одноразовый и с коротким сроком.",
+                "follow_up": "Почему лимита только по IP недостаточно?",
+                "follow_up_answer": "Атакующий легко меняет IP через прокси или ботнет и продолжает засыпать один ящик. Лимит по адресу защищает жертву, а лимит по IP — сервис от массового перебора."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+                "https://www.rfc-editor.org/rfc/rfc6585#section-4",
+                "https://docs.python.org/3/library/secrets.html"
+              ]
+            },
+            {
+              "id": "concept-772",
+              "source_question_ids": [
+                772
+              ],
+              "title": "Журнал операций без незаметного изменения истории",
+              "explanation": "Журнал пополняется только вставками: записи нельзя менять и удалять. Чтобы правка не прошла незаметно, каждая запись хранит хеш предыдущей, как звенья цепи. Изменение любой старой записи ломает все последующие хеши, и проверка это обнаруживает. Исправление ошибки делают новой компенсирующей записью.",
+              "example": {
+                "language": "python",
+                "code": "import hashlib\nimport json\n\nGENESIS = \"0\" * 64\n\n\ndef entry_hash(prev: str, payload: dict) -> str:\n    data = prev + json.dumps(payload, sort_keys=True, ensure_ascii=False)\n    return hashlib.sha256(data.encode()).hexdigest()\n\n\ndef append(log: list[dict], payload: dict) -> None:\n    prev = log[-1][\"hash\"] if log else GENESIS\n    log.append({\"payload\": payload, \"prev\": prev, \"hash\": entry_hash(prev, payload)})\n\n\ndef verify(log: list[dict]) -> int | None:\n    prev = GENESIS\n    for index, entry in enumerate(log):\n        if entry[\"prev\"] != prev or entry[\"hash\"] != entry_hash(prev, entry[\"payload\"]):\n            return index\n        prev = entry[\"hash\"]\n    return None\n\n\nlog: list[dict] = []\nappend(log, {\"op\": \"deposit\", \"account\": 1, \"amount\": 100})\nappend(log, {\"op\": \"withdraw\", \"account\": 1, \"amount\": 30})\nappend(log, {\"op\": \"deposit\", \"account\": 2, \"amount\": 50})\nprint(verify(log))\nlog[1][\"payload\"][\"amount\"] = 3\nprint(verify(log))",
+                "output": "None\n1",
+                "walkthrough": "Пока журнал не трогали, verify возвращает None. После тихой замены суммы во второй записи пересчитанный хеш не совпадает с сохранённым, и проверка указывает на индекс 1. Хеши считаются от канонического JSON с сортировкой ключей, иначе одинаковые данные дали бы разные хеши."
+              },
+              "details": "Цепочка хешей обнаруживает изменение, но не предотвращает его. Злоумышленник с полным доступом к базе может пересчитать всю цепочку, поэтому последний хеш периодически сохраняют вне базы: в отдельное хранилище с запретом перезаписи или в другую систему. Вместо простого хеша можно использовать HMAC с ключом, недоступным приложению записи. На уровне базы роль приложения получает только INSERT и SELECT, а триггер BEFORE UPDATE OR DELETE отклоняет изменения. Вставки сериализуют, например, блокировкой, иначе две записи сошлются на одного предка. Проверку цепочки запускают по расписанию.",
+              "common_mistake": "Считать, что флаг is_deleted или колонка updated_at защищают историю. Тот, кто может выполнить UPDATE, исправит и эти поля.",
+              "interview": {
+                "sample_answer": "Я бы сделал append-only таблицу: у роли приложения нет UPDATE и DELETE, а триггер дополнительно запрещает изменения. Каждая запись хранит хеш предыдущей записи и своего канонического содержимого, поэтому правка разрывает цепочку. Последний хеш периодически фиксирую во внешнем хранилище, чтобы цепочку нельзя было тихо пересчитать. Ошибки исправляю компенсирующими записями, а не правкой.",
+                "follow_up": "Защищает ли цепочка хешей от администратора базы данных?",
+                "follow_up_answer": "Сама по себе нет: он может пересчитать все хеши. Защиту даёт внешняя фиксация контрольных точек или подпись ключом, которого нет у администратора базы."
+              },
+              "references": [
+                "https://docs.python.org/3/library/hashlib.html",
+                "https://www.postgresql.org/docs/current/sql-createtrigger.html",
+                "https://www.postgresql.org/docs/current/sql-revoke.html"
+              ]
+            },
+            {
+              "id": "concept-773",
+              "source_question_ids": [
+                773
+              ],
+              "title": "Кеш популярных товаров и смена цены",
+              "explanation": "Частый вариант — cache-aside: приложение ищет товар в кеше, а при промахе читает базу и кладёт результат в кеш. При смене цены запись сначала фиксируется в базе. После commit ключ товара удаляют из кеша, и следующий запрос загрузит свежие данные. TTL ограничивает время жизни устаревшей записи, если удаление не сработало.",
+              "example": {
+                "language": "python",
+                "code": "db = {1: {\"name\": \"Кофе\", \"price\": 450}}\ncache: dict[int, dict] = {}\ndb_reads = 0\n\n\ndef get_product(product_id: int) -> dict:\n    global db_reads\n    if product_id in cache:\n        return cache[product_id]\n    db_reads += 1\n    cache[product_id] = dict(db[product_id])\n    return cache[product_id]\n\n\ndef change_price(product_id: int, price: int) -> None:\n    db[product_id][\"price\"] = price\n    cache.pop(product_id, None)\n\n\nprint(get_product(1)[\"price\"], get_product(1)[\"price\"], db_reads)\nchange_price(1, 390)\nprint(get_product(1)[\"price\"], db_reads)",
+                "output": "450 450 1\n390 2",
+                "walkthrough": "Второй вызов get_product берёт товар из кеша, поэтому чтений базы одно. После смены цены ключ удалён, следующий запрос идёт в базу и видит 390. Удалять ключ проще и безопаснее, чем обновлять его: не возникает гонки двух записей с разными ценами."
+              },
+              "details": "Инвалидацию выполняют после commit (в Django — transaction.on_commit), иначе параллельный запрос может положить в кеш старое значение до фиксации. Остаётся редкая гонка «прочитал старое — удалили — записал старое», её ограничивает короткий TTL или версия в ключе. Цену при оформлении заказа всегда берут из базы, кеш — только для витрины. Для нескольких процессов нужен общий кеш; при малой нагрузке хватает кеша Django в базе или кеша в памяти с коротким TTL. Кешируют только публичные неперсональные данные. Перед добавлением Redis стоит измерить, действительно ли база не справляется.",
+              "common_mistake": "Ставить TTL в сутки без инвалидации. Покупатель увидит старую цену, а если корзина берёт цену из кеша, заказ оформится по неверной сумме.",
+              "interview": {
+                "sample_answer": "Я бы использовал cache-aside с ключом product:{id} и TTL в несколько минут как страховкой. При смене цены обновляю базу, а после commit удаляю ключ, не обновляя его. Списки популярных товаров кеширую отдельно и тоже инвалидирую событием. Цену при оформлении заказа читаю из базы. Перед этим измеряю нагрузку, чтобы понять, нужен ли отдельный Redis.",
+                "follow_up": "Что такое cache stampede и как его смягчить?",
+                "follow_up_answer": "Когда популярный ключ истекает, сотни запросов одновременно идут в базу. Помогают блокировка на перестроение одного ключа, случайный разброс TTL и раннее фоновое обновление."
+              },
+              "references": [
+                "https://docs.djangoproject.com/en/5.1/topics/cache/",
+                "https://docs.djangoproject.com/en/5.1/topics/db/transactions/"
+              ]
+            },
+            {
+              "id": "concept-774",
+              "source_question_ids": [
+                774
+              ],
+              "title": "Уведомления после выполнения фоновой задачи",
+              "explanation": "Фоновая задача выполняется отдельно от запроса, поэтому её результат нужно где-то сохранить. Задача записывает статус в таблицу jobs: pending, running, done или failed. В той же транзакции создаётся запись уведомления для пользователя. Клиент узнаёт о результате опросом, push-каналом или сообщением в мессенджер.",
+              "example": {
+                "scenario": "Пользователь запускает экспорт отчёта на 2 минуты. POST /reports возвращает 202 и job_id. Нужно сообщить о готовности, даже если пользователь закрыл вкладку.",
+                "outcome": "Воркер обновляет jobs.status = 'done', сохраняет ссылку на файл и вставляет строку в notifications(user_id, job_id, kind) в одной транзакции. Отдельный шаг доставки отправляет уведомление в Telegram-бот или на почту и помечает его доставленным. Открытый клиент опрашивает GET /jobs/{id} с растущим интервалом.",
+                "walkthrough": "Статус в базе — источник правды: его можно показать в любой момент, даже после перезапуска воркера. Уведомление записано вместе со статусом, поэтому не теряется при сбое отправки, а повторная доставка проверяет флаг delivered. Опрос с backoff дешевле WebSocket при небольшой аудитории; SSE или WebSocket нужны, когда важны секунды."
+              },
+              "table": {
+                "columns": [
+                  "Канал",
+                  "Когда подходит"
+                ],
+                "rows": [
+                  [
+                    "Опрос GET /jobs/{id}",
+                    "простая реализация, редкие задачи"
+                  ],
+                  [
+                    "SSE или WebSocket",
+                    "нужна мгновенная реакция в открытом окне"
+                  ],
+                  [
+                    "Бот, почта, push",
+                    "пользователь мог уйти со страницы"
+                  ]
+                ]
+              },
+              "details": "Если сообщение в брокер отправляется отдельно от записи в базу, возможна потеря: commit прошёл, а отправка упала. Шаблон transactional outbox решает это: событие пишется в таблицу в той же транзакции, а отдельный процесс доставляет его и помечает отправленным. Доставка «хотя бы один раз» требует идемпотентности на стороне получателя. Ошибки задачи тоже уведомляют, иначе пользователь ждёт бесконечно. Задача хранит user_id и проверяет его при чтении статуса, чтобы чужие отчёты не были видны.",
+              "common_mistake": "Отправлять уведомление из задачи до commit результата. Пользователь откроет ссылку, а данных ещё или уже нет из-за отката.",
+              "interview": {
+                "sample_answer": "Запрос ставит задачу и возвращает 202 с job_id. Воркер пишет статус и запись уведомления в одной транзакции, а отдельный шаг доставки отправляет её в выбранный канал и отмечает delivered. Открытый клиент опрашивает статус с backoff или получает событие через SSE. Ошибки тоже превращаются в уведомление. Доставку делаю идемпотентной, потому что она может повториться.",
+                "follow_up": "Зачем отдельная таблица уведомлений, если можно сразу отправить сообщение из задачи?",
+                "follow_up_answer": "Прямая отправка может упасть после commit, и уведомление потеряется. Запись в таблице позволяет повторить доставку и показать историю уведомлений в интерфейсе."
+              },
+              "references": [
+                "https://docs.celeryq.dev/en/stable/userguide/tasks.html",
+                "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+                "https://www.rfc-editor.org/rfc/rfc9110#name-202-accepted"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "architecture-28-operations",
+          "version": 1,
+          "title": "Эксплуатация: инциденты, узкие места, откат, мониторинг, тестовые данные, оценка",
+          "overview": "Middle-разработчик отвечает не только за код, но и за то, как сервис живёт в production. Урок даёт структуру ответа на вопросы об отказе базы, поиске узких мест, неудачной миграции, проверках здоровья, обезличивании данных и оценке задачи с неясными требованиями.",
+          "practice": "Составь чек-лист на первые 15 минут инцидента «API отвечает 500, база недоступна»: что проверить, что сообщить, что сделать для снижения ущерба.",
+          "concepts": [
+            {
+              "id": "concept-775",
+              "source_question_ids": [
+                775
+              ],
+              "title": "PostgreSQL на production перестал отвечать",
+              "explanation": "Сначала подтверждают проблему и оценивают масштаб: все ли запросы падают, с какого времени, что менялось. Затем сообщают команде и начинают снижать ущерб, а не искать идеальную причину. Типичные причины: исчерпаны соединения, долгие блокировки, закончился диск, перегрузка CPU или падение сервера. После восстановления пишут разбор инцидента.",
+              "example": {
+                "scenario": "После релиза API массово отвечает 500 с ошибкой «too many connections». pg_isready сообщает, что сервер принимает подключения, но приложение не может получить соединение.",
+                "outcome": "Дежурный объявляет инцидент и откатывает релиз. Через уже открытую сессию администратора смотрит pg_stat_activity: сотни соединений в состоянии idle in transaction от нового воркера. Он завершает их через pg_terminate_backend, после чего API восстанавливается. В разборе фиксируют утечку сессий и добавляют idle_in_transaction_session_timeout.",
+                "walkthrough": "Порядок важен: сначала восстановить сервис откатом, затем чинить причину. pg_stat_activity показывает состояние, длительность и ожидания соединений, pg_locks — кто кого блокирует. Таймауты и ограниченный пул в приложении не дали бы одной ошибке занять все соединения."
+              },
+              "table": {
+                "columns": [
+                  "Симптом",
+                  "Что проверить"
+                ],
+                "rows": [
+                  [
+                    "too many connections",
+                    "pg_stat_activity, размер пулов, утечки сессий"
+                  ],
+                  [
+                    "Запросы висят",
+                    "блокировки в pg_locks, долгие транзакции"
+                  ],
+                  [
+                    "Ошибки записи",
+                    "свободное место на диске, WAL"
+                  ],
+                  [
+                    "Сервер не отвечает вовсе",
+                    "состояние хоста, переключение на реплику"
+                  ]
+                ]
+              },
+              "details": "Приложение должно падать быстро и предсказуемо: таймаут подключения, statement_timeout, ограниченный пул и ответ 503 вместо зависших запросов. pg_cancel_backend отменяет текущий запрос, pg_terminate_backend завершает соединение целиком. В управляемой базе проверяют статус у провайдера и возможность переключения на реплику. Ручные действия в production фиксируют в канале инцидента. Без резервных копий с проверенным восстановлением любой план остаётся теорией.",
+              "common_mistake": "Перезапускать сервер базы первым действием, не посмотрев причину. Перезапуск сбрасывает диагностику, а при заполненном диске или ошибке в коде проблема вернётся через минуты.",
+              "interview": {
+                "sample_answer": "Сначала подтверждаю инцидент по мониторингу, оцениваю масштаб и сообщаю команде. Проверяю, что менялось: если был релиз, откатываю. Затем смотрю pg_isready, pg_stat_activity, блокировки, диск и нагрузку. Для снижения ущерба завершаю зависшие сессии, при отказе сервера переключаюсь на реплику. После восстановления пишу разбор и добавляю таймауты, лимиты пула и алерты.",
+                "follow_up": "Что приложение должно отдавать клиентам, пока база недоступна?",
+                "follow_up_answer": "Быстрый 503 с Retry-After, а не зависание до таймаута. Публичный неперсональный контент можно временно отдавать из кеша."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/monitoring-stats.html",
+                "https://www.postgresql.org/docs/current/functions-admin.html",
+                "https://www.postgresql.org/docs/current/app-pg-isready.html"
+              ]
+            },
+            {
+              "id": "concept-776",
+              "source_question_ids": [
+                776
+              ],
+              "title": "Поиск узкого места при пиковой нагрузке",
+              "explanation": "Узкое место ищут измерениями, а не догадками. Сначала смотрят метрики: число запросов, ошибки и задержку p95 и p99 по endpoint'ам. Затем выясняют, где тратится время: в базе, в коде, во внешнем API или в ожидании соединения из пула. Меняют одну вещь и снова измеряют.",
+              "example": {
+                "language": "sql",
+                "code": "SELECT calls,\n       round(total_exec_time) AS total_ms,\n       round(mean_exec_time, 1) AS mean_ms,\n       left(query, 50) AS query\nFROM pg_stat_statements\nORDER BY total_exec_time DESC\nLIMIT 3;",
+                "output": " calls  | total_ms | mean_ms |                       query\n--------+----------+---------+----------------------------------------------------\n 412300 |   618450 |     1.5 | SELECT * FROM products WHERE category_id = $1\n   1200 |   302400 |   252.0 | SELECT count(*) FROM orders WHERE created_at > $1\n  98000 |    49000 |     0.5 | SELECT id, name FROM users WHERE id = $1\n(3 rows)",
+                "walkthrough": "Первый запрос быстрый, но вызывается сотни тысяч раз — признак N+1 или отсутствия кеша. Второй редкий, но медленный: для него нужен EXPLAIN ANALYZE и, вероятно, индекс по created_at. Сортировка по суммарному времени показывает, что даст наибольший выигрыш. Числа в выводе иллюстративны и зависят от нагрузки; важен порядок сортировки по total_ms."
+              },
+              "details": "Метрики уровня сервиса строят по методу RED (rate, errors, duration), ресурсы — по CPU, памяти, диску и сети. Распределённая трассировка показывает разбивку времени одного запроса по участкам. В Python профилируют cProfile локально или сэмплирующим профилировщиком в production. Частые причины: N+1, отсутствие индекса, маленький пул соединений, синхронный вызов внешнего API в async-коде, тяжёлая сериализация. Пик воспроизводят нагрузочным тестом на стенде, а не на production.",
+              "common_mistake": "Сразу добавлять серверы или Redis, не измерив причину. Если узкое место — один запрос без индекса, новые экземпляры приложения только увеличат нагрузку на базу.",
+              "interview": {
+                "sample_answer": "Начинаю с метрик: какие endpoint'ы выросли по задержке p99 и ошибкам. По трассировке смотрю, где тратится время. Если в базе — открываю pg_stat_statements, сортирую по суммарному времени и разбираю верхние запросы через EXPLAIN ANALYZE. Если в коде — профилирую. Проверяю ожидание пула и внешние вызовы. Вношу одно изменение и сравниваю метрики под той же нагрузкой.",
+                "follow_up": "Почему смотрят p99, а не среднюю задержку?",
+                "follow_up_answer": "Среднее скрывает хвост: 1% очень медленных запросов почти не меняет его, хотя эти пользователи ждут секундами. Перцентили показывают реальный опыт худших случаев."
+              },
+              "references": [
+                "https://www.postgresql.org/docs/current/pgstatstatements.html",
+                "https://www.postgresql.org/docs/current/using-explain.html",
+                "https://docs.python.org/3/library/profile.html"
+              ]
+            },
+            {
+              "id": "concept-777",
+              "source_question_ids": [
+                777
+              ],
+              "title": "Откат деплоя после неудачной миграции",
+              "explanation": "Откат проще всего, когда миграции обратно совместимы: старая версия кода работает с новой схемой. Тогда при проблеме откатывают только образ приложения, а схему не трогают. Для этого изменения делят на шаги expand и contract: сначала добавить, потом перевести код, и лишь затем удалить старое. Перед рискованной миграцией проверяют наличие свежей резервной копии.",
+              "example": {
+                "scenario": "Миграция переименовала колонку users.name в full_name, новый код упал, а откат образа вернул код, который ищет name. Сервис лежит, пока команда пишет обратную миграцию.",
+                "outcome": "Правильный план: релиз 1 добавляет full_name и пишет в обе колонки, фоновая задача переносит старые данные. Релиз 2 читает из full_name. Релиз 3, когда откат уже не нужен, удаляет name. На каждом шаге предыдущий образ совместим со схемой и откатывается за минуты.",
+                "walkthrough": "Переименование — ломающее изменение схемы, его нельзя выкатывать одним шагом вместе с кодом. Expand/contract делает каждый релиз обратимым без downgrade базы. alembic downgrade остаётся запасным вариантом, когда он проверен на копии данных и не теряет записи."
+              },
+              "details": "В PostgreSQL DDL транзакционен: если миграция упала посередине в одной транзакции, изменения откатятся сами. Исключения — операции вроде CREATE INDEX CONCURRENTLY, которые нельзя выполнять внутри транзакции. Downgrade, удаляющий колонку с новыми данными, теряет их, поэтому его проверяют заранее. Долгие миграции с блокировкой большой таблицы разбивают на части и задают lock_timeout. Для потери данных нужен план восстановления из резервной копии или point-in-time recovery.",
+              "common_mistake": "Удалять или переименовывать колонку в том же релизе, где код перестаёт её использовать. Откат образа после этого невозможен без ручной правки схемы.",
+              "interview": {
+                "sample_answer": "Я заранее делаю миграции обратно совместимыми по схеме expand/contract, поэтому откат — это возврат предыдущего образа без изменения базы. Если миграция упала, транзакционный DDL PostgreSQL откатывает её сам. Downgrade выполняю, только если он проверен и не теряет данные. Перед рискованными изменениями убеждаюсь в свежей резервной копии и задаю lock_timeout.",
+                "follow_up": "Почему CREATE INDEX CONCURRENTLY требует особого внимания в миграциях?",
+                "follow_up_answer": "Его нельзя выполнять внутри транзакции, а при сбое остаётся невалидный индекс. Его нужно найти и удалить вручную перед повтором."
+              },
+              "references": [
+                "https://alembic.sqlalchemy.org/en/latest/tutorial.html",
+                "https://www.postgresql.org/docs/current/sql-createindex.html",
+                "https://www.postgresql.org/docs/current/continuous-archiving.html"
+              ]
+            },
+            {
+              "id": "concept-778",
+              "source_question_ids": [
+                778
+              ],
+              "title": "Мониторинг статуса API и проверки здоровья",
+              "explanation": "Проверку здоровья делят на две. Liveness отвечает «процесс жив» и не трогает зависимости, иначе сбой базы вызовет перезапуск всех экземпляров. Readiness проверяет, готов ли сервис обслуживать запросы: доступна ли база с коротким таймаутом. Внешний мониторинг регулярно вызывает публичный endpoint и поднимает тревогу при сбоях.",
+              "example": {
+                "language": "python",
+                "code": "from collections.abc import Callable\n\n\ndef check_db() -> bool:\n    return True\n\n\ndef check_storage() -> bool:\n    return False\n\n\ndef live() -> tuple[int, dict]:\n    return 200, {\"status\": \"ok\"}\n\n\ndef ready(checks: dict[str, Callable[[], bool]]) -> tuple[int, dict]:\n    failed = [name for name, check in checks.items() if not check()]\n    if failed:\n        return 503, {\"status\": \"fail\", \"failed\": failed}\n    return 200, {\"status\": \"ok\"}\n\n\nprint(live())\nprint(ready({\"db\": check_db}))\nprint(ready({\"db\": check_db, \"storage\": check_storage}))",
+                "output": "(200, {'status': 'ok'})\n(200, {'status': 'ok'})\n(503, {'status': 'fail', 'failed': ['storage']})",
+                "walkthrough": "Liveness всегда отвечает 200, пока процесс работает. Readiness возвращает 503 и имя упавшей проверки, и балансировщик перестаёт слать трафик на этот экземпляр. В ответе нет стеков, версий библиотек и адресов — только имена проверок."
+              },
+              "details": "Проверка базы — короткий SELECT 1 с таймаутом в сотни миллисекунд, а не тяжёлый запрос. Health-эндпоинты вызываются часто, поэтому должны быть дешёвыми и не писать в лог каждую проверку. Кроме проверок нужны метрики: доля ошибок 5xx, задержка p95 и p99, насыщение пула. Алерты настраивают на симптомы, которые видит пользователь, а не на каждую метрику. Подробную диагностику закрывают от публичного доступа.",
+              "common_mistake": "Проверять базу в liveness-пробе. При кратком сбое базы оркестратор перезапустит все экземпляры, и восстановление затянется.",
+              "interview": {
+                "sample_answer": "Я делаю два endpoint'а: /health/live только подтверждает, что процесс отвечает, а /health/ready проверяет базу коротким SELECT 1 с таймаутом. Оркестратор использует их для перезапуска и балансировки. Внешний uptime-мониторинг дёргает публичный endpoint. Метрики ошибок и задержек с алертами по симптомам показывают деградацию раньше полного отказа.",
+                "follow_up": "Что вернуть в readiness, если недоступна некритичная зависимость, например сервис рекомендаций?",
+                "follow_up_answer": "Скорее 200 с деградацией функции: сервис может работать без рекомендаций. Readiness должна падать только из-за зависимостей, без которых запросы обслуживать нельзя."
+              },
+              "references": [
+                "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+                "https://www.postgresql.org/docs/current/runtime-config-client.html"
+              ]
+            },
+            {
+              "id": "concept-779",
+              "source_question_ids": [
+                779
+              ],
+              "title": "Секретность пользовательских данных в тестовой базе",
+              "explanation": "Копия production-базы в тестовой среде — утечка персональных данных: доступ к стенду обычно шире. Лучший вариант — синтетические данные из фабрик и сидов. Если нужна реалистичная выборка, данные обезличивают при экспорте внутри защищённого контура. Имена, email и телефоны заменяют, секреты удаляют.",
+              "example": {
+                "language": "python",
+                "code": "import hashlib\nimport hmac\n\nKEY = b\"anon-key-from-secret-store\"\n\n\ndef pseudo_email(email: str) -> str:\n    digest = hmac.new(KEY, email.strip().lower().encode(), hashlib.sha256)\n    return f\"user_{digest.hexdigest()[:10]}@example.test\"\n\n\ndef anonymize(row: dict) -> dict:\n    return {\n        \"id\": row[\"id\"],\n        \"email\": pseudo_email(row[\"email\"]),\n        \"full_name\": f\"Пользователь {row['id']}\",\n        \"phone\": None,\n        \"password_hash\": \"!\",\n        \"orders_count\": row[\"orders_count\"],\n    }\n\n\nrow = {\n    \"id\": 42,\n    \"email\": \"Anna.K@mail.example\",\n    \"full_name\": \"Анна Котова\",\n    \"phone\": \"+79160000000\",\n    \"password_hash\": \"argon2id$...\",\n    \"orders_count\": 7,\n}\nsafe = anonymize(row)\nprint(safe[\"full_name\"], safe[\"phone\"], safe[\"password_hash\"], safe[\"orders_count\"])\nprint(safe[\"email\"] == pseudo_email(\" anna.k@mail.example\"))\nprint(safe[\"email\"].endswith(\"@example.test\"), \"Котова\" in str(safe))",
+                "output": "Пользователь 42 None ! 7\nTrue\nTrue False",
+                "walkthrough": "Имя заменено, телефон удалён, хеш пароля заменён на непригодное значение. Псевдо-email детерминирован: один и тот же адрес всегда даёт один результат, поэтому связи между таблицами сохраняются. Ключ HMAC не попадает на стенд, и обратно адрес не восстановить. Бизнес-поля вроде orders_count сохранены для реалистичных тестов."
+              },
+              "details": "Обезличивание выполняют до того, как данные покинут production-контур; выгружать сырой дамп и чистить его на стенде нельзя. Удаляют токены, сессии, хеши паролей, платёжные данные и свободный текст, где могут быть персональные сведения. Псевдонимизированные данные с ключом всё ещё считаются персональными, поэтому полное обезличивание надёжнее. Комбинация редких полей (город, дата рождения, должность) может раскрыть человека, такие поля обобщают. Результат проверяют автоматическим поиском шаблонов email и телефонов. Доступ к стенду ограничивают и логируют.",
+              "common_mistake": "Взять pg_dump production и заменить только email. Остаются телефоны, адреса доставки, комментарии и токены интеграций.",
+              "interview": {
+                "sample_answer": "По умолчанию использую синтетические данные из фабрик. Если нужна реалистичная выборка, делаю обезличивание при экспорте в production-контуре: заменяю имена и контакты, удаляю секреты и свободный текст, детерминированно псевдонимизирую идентификаторы через HMAC с ключом, который не попадает на стенд. Обобщаю редкие сочетания полей и проверяю результат сканером на шаблоны email и телефонов.",
+                "follow_up": "Почему нельзя заменить email на обычный sha256 от адреса?",
+                "follow_up_answer": "Адреса предсказуемы, и хеш легко подобрать по словарю известных email. HMAC с секретным ключом или случайная замена такой перебор исключают."
+              },
+              "references": [
+                "https://docs.python.org/3/library/hmac.html",
+                "https://www.postgresql.org/docs/current/app-pgdump.html"
+              ]
+            },
+            {
+              "id": "concept-780",
+              "source_question_ids": [
+                780
+              ],
+              "title": "Оценка задачи при неопределённых требованиях",
+              "explanation": "Если половина требований не определена, точной оценки быть не может, и честно сказать об этом. Задачу делят на части: известные оценивают обычным образом, а для неизвестных дают диапазон и список допущений. Для самых рискованных мест предлагают короткое исследование с ограниченным временем. Оценку уточняют по мере появления ответов.",
+              "example": {
+                "scenario": "Заказчик просит «личный кабинет с оплатой и интеграцией с CRM» и ждёт срок сегодня. Платёжный провайдер не выбран, API CRM неизвестен.",
+                "outcome": "Ответ: регистрация, профиль и история заказов — 5–7 дней. Оплата — 3–8 дней в зависимости от провайдера, допущение: готовый SDK с webhook'ами. CRM — после двухдневного исследования API. Список из пяти вопросов отправлен заказчику. Первую часть можно начать сразу.",
+                "walkthrough": "Ответ разделяет известное и неизвестное, даёт диапазоны вместо одной цифры и явно называет допущения. Исследование с ограниченным временем превращает неизвестность в конкретную оценку. Заказчик получает план и понимает, от каких его решений зависит срок."
+              },
+              "details": "Ширина диапазона отражает неопределённость, а не неуверенность разработчика. Учитывают не только код: тесты, ревью, миграции, деплой, документацию и интеграционные проверки. Допущения фиксируют письменно, потому что их изменение — законная причина переоценки. Итеративная разработка позволяет поставить ценную часть раньше и уточнять остальное на реальной обратной связи. Обещание одной точной даты при неизвестных требованиях почти всегда приводит к срыву срока или скрытому снижению качества.",
+              "common_mistake": "Назвать одну цифру, чтобы закрыть разговор, или отказаться оценивать вовсе. В первом случае срок сорвётся, во втором заказчик не сможет планировать.",
+              "interview": {
+                "sample_answer": "Я бы разбил задачу на части и оценил определённые обычным способом. Для неопределённых дал бы диапазон с явными допущениями и список вопросов заказчику. Самые рискованные места предложил бы исследовать за ограниченное время, например день-два. Предложил бы начать с определённой части, а оценку остального обновлять по мере получения ответов.",
+                "follow_up": "Что делать, если заказчик настаивает на одной дате?",
+                "follow_up_answer": "Зафиксировать дату вместе с объёмом, который в неё точно помещается, и отдельно — что зависит от открытых вопросов. Так дата остаётся честной, а гибкость переносится на объём."
+              },
+              "references": [
+                "https://scrumguides.org/scrum-guide.html"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

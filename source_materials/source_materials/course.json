@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "course_id": "python-backend",
+  "title": "Подготовка к собеседованию по Python Backend",
+  "language": "ru",
+  "subjects": [
+    {
+      "id": "python",
+      "title": "Python",
+      "source_section_ids": [
+        1,
+        2,
+        3,
+        5,
+        20
+      ],
+      "theory_file": "theory/python.json",
+      "test_file": "tests/python.json"
+    },
+    {
+      "id": "oop",
+      "title": "ООП и паттерны проектирования",
+      "source_section_ids": [
+        4,
+        21
+      ],
+      "theory_file": "theory/oop.json",
+      "test_file": "tests/oop.json"
+    },
+    {
+      "id": "async",
+      "title": "Асинхронность и параллелизм",
+      "source_section_ids": [
+        15
+      ],
+      "theory_file": "theory/async.json",
+      "test_file": "tests/async.json"
+    },
+    {
+      "id": "http",
+      "title": "HTTP и REST API",
+      "source_section_ids": [
+        6
+      ],
+      "theory_file": "theory/http.json",
+      "test_file": "tests/http.json"
+    },
+    {
+      "id": "security",
+      "title": "Авторизация и безопасность",
+      "source_section_ids": [
+        7,
+        27
+      ],
+      "theory_file": "theory/security.json",
+      "test_file": "tests/security.json"
+    },
+    {
+      "id": "sql",
+      "title": "SQL",
+      "source_section_ids": [
+        9,
+        23
+      ],
+      "theory_file": "theory/sql.json",
+      "test_file": "tests/sql.json"
+    },
+    {
+      "id": "postgresql",
+      "title": "PostgreSQL",
+      "source_section_ids": [
+        10
+      ],
+      "theory_file": "theory/postgresql.json",
+      "test_file": "tests/postgresql.json"
+    },
+    {
+      "id": "fastapi",
+      "title": "FastAPI",
+      "source_section_ids": [
+        14
+      ],
+      "theory_file": "theory/fastapi.json",
+      "test_file": "tests/fastapi.json"
+    },
+    {
+      "id": "django",
+      "title": "Django, ORM и DRF",
+      "source_section_ids": [
+        11,
+        12,
+        13,
+        22
+      ],
+      "theory_file": "theory/django.json",
+      "test_file": "tests/django.json"
+    },
+    {
+      "id": "testing",
+      "title": "Тестирование и отладка",
+      "source_section_ids": [
+        24
+      ],
+      "theory_file": "theory/testing.json",
+      "test_file": "tests/testing.json"
+    },
+    {
+      "id": "git-linux",
+      "title": "Git и Linux",
+      "source_section_ids": [
+        25
+      ],
+      "theory_file": "theory/git-linux.json",
+      "test_file": "tests/git-linux.json"
+    },
+    {
+      "id": "docker",
+      "title": "Docker",
+      "source_section_ids": [
+        8
+      ],
+      "theory_file": "theory/docker.json",
+      "test_file": "tests/docker.json"
+    },
+    {
+      "id": "cloud",
+      "title": "Облачные сервисы",
+      "source_section_ids": [
+        16
+      ],
+      "theory_file": "theory/cloud.json",
+      "test_file": "tests/cloud.json"
+    },
+    {
+      "id": "ci-cd",
+      "title": "CI/CD",
+      "source_section_ids": [
+        17
+      ],
+      "theory_file": "theory/ci-cd.json",
+      "test_file": "tests/ci-cd.json"
+    },
+    {
+      "id": "redis",
+      "title": "Redis, Celery и кэширование",
+      "source_section_ids": [
+        26
+      ],
+      "theory_file": "theory/redis.json",
+      "test_file": "tests/redis.json"
+    },
+    {
+      "id": "architecture",
+      "title": "Практика и архитектура",
+      "source_section_ids": [
+        18,
+        28
+      ],
+      "theory_file": "theory/architecture.json",
+      "test_file": "tests/architecture.json"
+    },
+    {
+      "id": "coding",
+      "title": "Задачи с кодом",
+      "source_section_ids": [
+        19
+      ],
+      "theory_file": "theory/coding.json",
+      "test_file": "tests/coding.json"
+    },
+    {
+      "id": "experience",
+      "title": "Вопросы об опыте",
+      "source_section_ids": [
+        29
+      ],
+      "theory_file": "theory/experience.json",
+      "test_file": "tests/experience.json"
+    }
+  ]
+}

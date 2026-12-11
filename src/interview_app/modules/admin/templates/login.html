@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+  <main class="login">
+    <section class="loginbox">
+      <div class="brand">
+        <span class="monogram">i<span>.</span>
+        </span>Interview
+      </div>
+      <h1>Вход в панель</h1>
+      {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+      {% endif %}
+      <form method="post" action="/admin/login" class="stack">
+        <input type="hidden" name="csrf" value="{{ nonce }}">
+        <label>
+          Логин<input name="login"
+                      required
+                      autocomplete="username"
+                      autofocus
+                      maxlength="64">
+        </label>
+        <label>
+          Пароль<input name="password"
+                       type="password"
+                       maxlength="256"
+                       required
+                       autocomplete="current-password">
+        </label>
+        <button>Войти →</button>
+      </form>
+    </section>
+  </main>
+{% endblock %}

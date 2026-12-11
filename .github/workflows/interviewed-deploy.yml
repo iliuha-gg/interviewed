@@ -1,0 +1,67 @@
+# Шаблон развёртывания. Выключен: запускается только вручную, только при
+# переменной репозитория DEPLOY_ENABLED=true и только для main или тега interviewed-v*.
+# Хостинг выбирается на этапе 14 (docs/DEPLOYMENT.md). Секреты — в окружении
+# GitHub "production" (с ручным подтверждением), не в коде.
+name: interviewed-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Тег релиза (interviewed-v1.2.3) или main"
+        required: true
+        default: main
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: interviewed-deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Разрешены только main и теги interviewed-v*
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          case "$REF" in
+            main|interviewed-v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "Недопустимая ссылка: $REF"; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - name: CI для этого коммита прошёл
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          ok=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/interviewed-ci.yml/runs?head_sha=$sha&status=success" --jq '.total_count')
+          test "$ok" -gt 0 || { echo "Нет успешного CI для $sha"; exit 1; }
+      - name: Запуск развёртывания на хостинге (deploy hook)
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          test -n "$DEPLOY_HOOK_URL" || { echo "Секрет DEPLOY_HOOK_URL не задан"; exit 1; }
+          curl -fsS -X POST "$DEPLOY_HOOK_URL" -o /dev/null
+      - name: Проверка после развёртывания
+        env:
+          URL: ${{ vars.PRODUCTION_URL }}
+          SHA: ${{ github.sha }}
+        run: |
+          test -n "$URL" || { echo "Переменная PRODUCTION_URL не задана"; exit 1; }
+          for _ in $(seq 60); do
+            if curl -fsS "$URL/health/ready" > /dev/null; then
+              curl -fsS "$URL/health/live"; exit 0
+            fi
+            sleep 10
+          done
+          echo "Сервис не готов после 10 минут: см. docs/DEPLOYMENT.md, раздел «Откат»"
+          exit 1

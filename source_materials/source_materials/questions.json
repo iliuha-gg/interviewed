@@ -1,0 +1,5849 @@
+{
+  "schema_version": 1,
+  "course_id": "python-backend",
+  "language": "ru",
+  "source": "Python Backend Interview Bank",
+  "sections": [
+    {
+      "id": 1,
+      "title": "Типы данных и коллекции",
+      "questions": [
+        {
+          "id": 1,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Какие основные типы данных существуют в Python?",
+          "source_code": null
+        },
+        {
+          "id": 2,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Чем отличаются изменяемые и неизменяемые типы данных?",
+          "source_code": null
+        },
+        {
+          "id": 3,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Какие типы данных относятся к mutable, а какие к immutable?",
+          "source_code": null
+        },
+        {
+          "id": 4,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Чем list отличается от tuple?",
+          "source_code": null
+        },
+        {
+          "id": 5,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Когда лучше использовать кортеж, а не список?",
+          "source_code": null
+        },
+        {
+          "id": 6,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Чем set отличается от list?",
+          "source_code": null
+        },
+        {
+          "id": 7,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Почему множество не может содержать дубликаты?",
+          "source_code": null
+        },
+        {
+          "id": 8,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Можно ли положить список внутрь множества? Почему?",
+          "source_code": null
+        },
+        {
+          "id": 9,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Что такое dict и как он устроен?",
+          "source_code": null
+        },
+        {
+          "id": 10,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Какие объекты могут быть ключами словаря?",
+          "source_code": null
+        },
+        {
+          "id": 11,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Что такое hashable-объект?",
+          "source_code": null
+        },
+        {
+          "id": 12,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Чем отличаются == и is?",
+          "source_code": null
+        },
+        {
+          "id": 13,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Чем отличаются None, False, 0 и пустая строка?",
+          "source_code": null
+        },
+        {
+          "id": 14,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Что такое truthy и falsy значения?",
+          "source_code": null
+        },
+        {
+          "id": 15,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Чем отличаются append(), extend() и insert()?",
+          "source_code": null
+        },
+        {
+          "id": 16,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Чем отличаются remove(), pop() и del?",
+          "source_code": null
+        },
+        {
+          "id": 17,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Как объединить два словаря?",
+          "source_code": null
+        },
+        {
+          "id": 18,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Что произойдёт, если в словарь дважды добавить одинаковый ключ?",
+          "source_code": null
+        },
+        {
+          "id": 19,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Что такое shallow copy и deep copy?",
+          "source_code": null
+        },
+        {
+          "id": 20,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Чем отличается copy.copy() от copy.deepcopy()?",
+          "source_code": null
+        },
+        {
+          "id": 21,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Что произойдёт, если изменить вложенный список после поверхностного копирования?",
+          "source_code": null
+        },
+        {
+          "id": 22,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Как работает slicing в Python?",
+          "source_code": null
+        },
+        {
+          "id": 23,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Как развернуть список без использования reverse()?",
+          "source_code": null
+        },
+        {
+          "id": 24,
+          "source_page": 4,
+          "is_priority": true,
+          "question": "Что такое list comprehension?",
+          "source_code": null
+        },
+        {
+          "id": 25,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Чем list comprehension отличается от обычного цикла?",
+          "source_code": null
+        },
+        {
+          "id": 26,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Что такое dictionary comprehension?",
+          "source_code": null
+        },
+        {
+          "id": 27,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Что такое set comprehension?",
+          "source_code": null
+        },
+        {
+          "id": 28,
+          "source_page": 4,
+          "is_priority": false,
+          "question": "Чем отличаются sort() и sorted()?",
+          "source_code": null
+        },
+        {
+          "id": 29,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Как сортировать список словарей по определённому ключу?",
+          "source_code": null
+        },
+        {
+          "id": 30,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Почему операции поиска в словаре обычно быстрее, чем в списке?",
+          "source_code": null
+        }
+      ],
+      "category": "Python Core",
+      "subject_id": "python"
+    },
+    {
+      "id": 2,
+      "title": "Функции, циклы и основы языка",
+      "questions": [
+        {
+          "id": 31,
+          "source_page": 5,
+          "is_priority": true,
+          "question": "Чем отличаются for и while?",
+          "source_code": null
+        },
+        {
+          "id": 32,
+          "source_page": 5,
+          "is_priority": true,
+          "question": "Для чего используются break, continue и pass?",
+          "source_code": null
+        },
+        {
+          "id": 33,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Что делает конструкция for ... else?",
+          "source_code": null
+        },
+        {
+          "id": 34,
+          "source_page": 5,
+          "is_priority": true,
+          "question": "Чем отличается return от print()?",
+          "source_code": null
+        },
+        {
+          "id": 35,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Что происходит, если функция ничего не возвращает?",
+          "source_code": null
+        },
+        {
+          "id": 36,
+          "source_page": 5,
+          "is_priority": true,
+          "question": "Что такое *args и **kwargs?",
+          "source_code": null
+        },
+        {
+          "id": 37,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Чем позиционные аргументы отличаются от именованных?",
+          "source_code": null
+        },
+        {
+          "id": 38,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Что означает символ / в сигнатуре функции?",
+          "source_code": null
+        },
+        {
+          "id": 39,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Что означает символ * в сигнатуре функции?",
+          "source_code": null
+        },
+        {
+          "id": 40,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Что такое lambda-функция?",
+          "source_code": null
+        },
+        {
+          "id": 41,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Когда лучше использовать lambda, а когда def?",
+          "source_code": null
+        },
+        {
+          "id": 42,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Для чего используются map(), filter() и reduce()?",
+          "source_code": null
+        },
+        {
+          "id": 43,
+          "source_page": 5,
+          "is_priority": true,
+          "question": "Что такое область видимости переменных?",
+          "source_code": null
+        },
+        {
+          "id": 44,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Чем отличаются локальные и глобальные переменные?",
+          "source_code": null
+        },
+        {
+          "id": 45,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Для чего нужны global и nonlocal?",
+          "source_code": null
+        },
+        {
+          "id": 46,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Что такое LEGB?",
+          "source_code": null
+        },
+        {
+          "id": 47,
+          "source_page": 5,
+          "is_priority": true,
+          "question": "Почему не рекомендуется использовать изменяемые объекты как значения аргументов по умолчанию?",
+          "source_code": null
+        },
+        {
+          "id": 48,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Что такое рекурсия?",
+          "source_code": null
+        },
+        {
+          "id": 49,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "В каких случаях рекурсия хуже обычного цикла?",
+          "source_code": null
+        },
+        {
+          "id": 50,
+          "source_page": 5,
+          "is_priority": true,
+          "question": "Как работает обработка исключений через try, except, else, finally?",
+          "source_code": null
+        },
+        {
+          "id": 51,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Чем отличается raise от return?",
+          "source_code": null
+        },
+        {
+          "id": 52,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Как создать собственное исключение?",
+          "source_code": null
+        },
+        {
+          "id": 53,
+          "source_page": 5,
+          "is_priority": true,
+          "question": "Для чего используется with?",
+          "source_code": null
+        },
+        {
+          "id": 54,
+          "source_page": 5,
+          "is_priority": false,
+          "question": "Что такое контекстный менеджер?",
+          "source_code": null
+        },
+        {
+          "id": 55,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Чем отличается модуль от пакета Python?",
+          "source_code": null
+        }
+      ],
+      "category": "Python Core",
+      "subject_id": "python"
+    },
+    {
+      "id": 3,
+      "title": "Итераторы и генераторы",
+      "questions": [
+        {
+          "id": 56,
+          "source_page": 6,
+          "is_priority": true,
+          "question": "Что такое итерируемый объект (iterable)?",
+          "source_code": null
+        },
+        {
+          "id": 57,
+          "source_page": 6,
+          "is_priority": true,
+          "question": "Что такое итератор (iterator)?",
+          "source_code": null
+        },
+        {
+          "id": 58,
+          "source_page": 6,
+          "is_priority": true,
+          "question": "Чем iterable отличается от iterator?",
+          "source_code": null
+        },
+        {
+          "id": 59,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Какие методы должен реализовать итератор?",
+          "source_code": null
+        },
+        {
+          "id": 60,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Для чего используются __iter__() и __next__()?",
+          "source_code": null
+        },
+        {
+          "id": 61,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Что происходит при возникновении StopIteration?",
+          "source_code": null
+        },
+        {
+          "id": 62,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Как работает цикл for внутри Python?",
+          "source_code": null
+        },
+        {
+          "id": 63,
+          "source_page": 6,
+          "is_priority": true,
+          "question": "Что такое генератор?",
+          "source_code": null
+        },
+        {
+          "id": 64,
+          "source_page": 6,
+          "is_priority": true,
+          "question": "Чем генератор отличается от обычной функции?",
+          "source_code": null
+        },
+        {
+          "id": 65,
+          "source_page": 6,
+          "is_priority": true,
+          "question": "Чем yield отличается от return?",
+          "source_code": null
+        },
+        {
+          "id": 66,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Чем генератор отличается от списка?",
+          "source_code": null
+        },
+        {
+          "id": 67,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Что такое generator expression?",
+          "source_code": null
+        },
+        {
+          "id": 68,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Чем generator expression отличается от list comprehension?",
+          "source_code": null
+        },
+        {
+          "id": 69,
+          "source_page": 6,
+          "is_priority": true,
+          "question": "Почему генераторы эффективнее по памяти при обработке большого количества данных?",
+          "source_code": null
+        },
+        {
+          "id": 70,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Можно ли повторно пройти уже исчерпанный генератор?",
+          "source_code": null
+        },
+        {
+          "id": 71,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Как передать значение внутрь генератора через send()?",
+          "source_code": null
+        },
+        {
+          "id": 72,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Что делает yield from?",
+          "source_code": null
+        },
+        {
+          "id": 73,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Как написать собственный класс-итератор?",
+          "source_code": null
+        },
+        {
+          "id": 74,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Когда генератор полезен в backend-разработке?",
+          "source_code": null
+        },
+        {
+          "id": 75,
+          "source_page": 6,
+          "is_priority": false,
+          "question": "Чем асинхронный генератор отличается от обычного?",
+          "source_code": null
+        }
+      ],
+      "category": "Python Core",
+      "subject_id": "python"
+    },
+    {
+      "id": 4,
+      "title": "ООП, наследование, магические методы",
+      "questions": [
+        {
+          "id": 76,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Что такое объектно-ориентированное программирование?",
+          "source_code": null
+        },
+        {
+          "id": 77,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Какие четыре основных принципа ООП?",
+          "source_code": null
+        },
+        {
+          "id": 78,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Что такое инкапсуляция?",
+          "source_code": null
+        },
+        {
+          "id": 79,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Что такое наследование?",
+          "source_code": null
+        },
+        {
+          "id": 80,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Что такое полиморфизм?",
+          "source_code": null
+        },
+        {
+          "id": 81,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Что такое абстракция?",
+          "source_code": null
+        },
+        {
+          "id": 82,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Чем класс отличается от объекта?",
+          "source_code": null
+        },
+        {
+          "id": 83,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Для чего используется __init__()?",
+          "source_code": null
+        },
+        {
+          "id": 84,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Чем __new__() отличается от __init__()?",
+          "source_code": null
+        },
+        {
+          "id": 85,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Что такое self?",
+          "source_code": null
+        },
+        {
+          "id": 86,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Чем отличается атрибут класса от атрибута экземпляра?",
+          "source_code": null
+        },
+        {
+          "id": 87,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Как создать наследника существующего класса?",
+          "source_code": null
+        },
+        {
+          "id": 88,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Для чего используется super()?",
+          "source_code": null
+        },
+        {
+          "id": 89,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Что такое переопределение метода?",
+          "source_code": null
+        },
+        {
+          "id": 90,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Что такое множественное наследование?",
+          "source_code": null
+        },
+        {
+          "id": 91,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Что такое MRO и как Python определяет порядок поиска методов?",
+          "source_code": null
+        },
+        {
+          "id": 92,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Чем отличаются instance method, class method и static method?",
+          "source_code": null
+        },
+        {
+          "id": 93,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Для чего нужны @classmethod и @staticmethod?",
+          "source_code": null
+        },
+        {
+          "id": 94,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Что такое магические методы (dunder methods)?",
+          "source_code": null
+        },
+        {
+          "id": 95,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Чем __str__() отличается от __repr__()?",
+          "source_code": null
+        },
+        {
+          "id": 96,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Для чего используется __len__()?",
+          "source_code": null
+        },
+        {
+          "id": 97,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Для чего используется __eq__()?",
+          "source_code": null
+        },
+        {
+          "id": 98,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Что делает __hash__()?",
+          "source_code": null
+        },
+        {
+          "id": 99,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Как сделать объект вызываемым через __call__()?",
+          "source_code": null
+        },
+        {
+          "id": 100,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Как реализовать доступ к объекту через квадратные скобки?",
+          "source_code": null
+        },
+        {
+          "id": 101,
+          "source_page": 7,
+          "is_priority": true,
+          "question": "Что такое @property?",
+          "source_code": null
+        },
+        {
+          "id": 102,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Зачем использовать @property вместо обычного метода?",
+          "source_code": null
+        },
+        {
+          "id": 103,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Для чего нужны @property.setter и @property.deleter?",
+          "source_code": null
+        },
+        {
+          "id": 104,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Можно ли создать read-only атрибут через property?",
+          "source_code": null
+        },
+        {
+          "id": 105,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Что такое абстрактный класс?",
+          "source_code": null
+        },
+        {
+          "id": 106,
+          "source_page": 7,
+          "is_priority": false,
+          "question": "Чем абстрактный класс отличается от обычного?",
+          "source_code": null
+        },
+        {
+          "id": 107,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Для чего нужны ABC и @abstractmethod?",
+          "source_code": null
+        },
+        {
+          "id": 108,
+          "source_page": 8,
+          "is_priority": true,
+          "question": "Что такое SOLID?",
+          "source_code": null
+        },
+        {
+          "id": 109,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Чем композиция отличается от наследования?",
+          "source_code": null
+        },
+        {
+          "id": 110,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Какие паттерны проектирования ты знаешь и где их применял?",
+          "source_code": null
+        }
+      ],
+      "category": "Python Core",
+      "subject_id": "oop"
+    },
+    {
+      "id": 5,
+      "title": "Декораторы Python",
+      "questions": [
+        {
+          "id": 111,
+          "source_page": 8,
+          "is_priority": true,
+          "question": "Что такое декоратор?",
+          "source_code": null
+        },
+        {
+          "id": 112,
+          "source_page": 8,
+          "is_priority": true,
+          "question": "Для чего используются декораторы?",
+          "source_code": null
+        },
+        {
+          "id": 113,
+          "source_page": 8,
+          "is_priority": true,
+          "question": "Что означает запись @decorator над функцией?",
+          "source_code": null
+        },
+        {
+          "id": 114,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Как написать простой декоратор?",
+          "source_code": null
+        },
+        {
+          "id": 115,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Как написать декоратор, который принимает *args и **kwargs?",
+          "source_code": null
+        },
+        {
+          "id": 116,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Почему внутри декоратора важно возвращать результат исходной функции?",
+          "source_code": null
+        },
+        {
+          "id": 117,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Что такое замыкание (closure)?",
+          "source_code": null
+        },
+        {
+          "id": 118,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Как связаны замыкания и декораторы?",
+          "source_code": null
+        },
+        {
+          "id": 119,
+          "source_page": 8,
+          "is_priority": true,
+          "question": "Для чего используется functools.wraps?",
+          "source_code": null
+        },
+        {
+          "id": 120,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Что произойдёт с именем функции, если не использовать wraps?",
+          "source_code": null
+        },
+        {
+          "id": 121,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Как написать декоратор, который принимает собственные аргументы?",
+          "source_code": null
+        },
+        {
+          "id": 122,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Можно ли применить несколько декораторов к одной функции?",
+          "source_code": null
+        },
+        {
+          "id": 123,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "В каком порядке выполняются несколько декораторов?",
+          "source_code": null
+        },
+        {
+          "id": 124,
+          "source_page": 8,
+          "is_priority": true,
+          "question": "Чем декоратор обычной функции отличается от декоратора метода класса?",
+          "source_code": null
+        },
+        {
+          "id": 125,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Как корректно передавать self через декоратор?",
+          "source_code": null
+        },
+        {
+          "id": 126,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Как написать декоратор для измерения времени выполнения метода?",
+          "source_code": null
+        },
+        {
+          "id": 127,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Что произойдёт, если использовать обычный синхронный декоратор для async def?",
+          "source_code": null
+        },
+        {
+          "id": 128,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Как написать асинхронный декоратор?",
+          "source_code": null
+        },
+        {
+          "id": 129,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Для чего используется @lru_cache?",
+          "source_code": null
+        },
+        {
+          "id": 130,
+          "source_page": 8,
+          "is_priority": false,
+          "question": "Чем декоратор класса отличается от декоратора функции?",
+          "source_code": null
+        }
+      ],
+      "category": "Python Core",
+      "subject_id": "python"
+    },
+    {
+      "id": 6,
+      "title": "HTTP и REST API",
+      "questions": [
+        {
+          "id": 131,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что такое HTTP?",
+          "source_code": null
+        },
+        {
+          "id": 132,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что такое HTTPS и чем он отличается от HTTP?",
+          "source_code": null
+        },
+        {
+          "id": 133,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что такое REST API?",
+          "source_code": null
+        },
+        {
+          "id": 134,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что такое API endpoint?",
+          "source_code": null
+        },
+        {
+          "id": 135,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Какие HTTP-методы ты знаешь?",
+          "source_code": null
+        },
+        {
+          "id": 136,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Чем GET отличается от POST?",
+          "source_code": null
+        },
+        {
+          "id": 137,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Чем PUT отличается от PATCH?",
+          "source_code": null
+        },
+        {
+          "id": 138,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Для чего используется DELETE?",
+          "source_code": null
+        },
+        {
+          "id": 139,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Для чего используются HEAD и OPTIONS?",
+          "source_code": null
+        },
+        {
+          "id": 140,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что такое HTTP request и HTTP response?",
+          "source_code": null
+        },
+        {
+          "id": 141,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Из каких частей состоит HTTP-запрос?",
+          "source_code": null
+        },
+        {
+          "id": 142,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Чем отличаются headers, body и query parameters?",
+          "source_code": null
+        },
+        {
+          "id": 143,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Чем path parameters отличаются от query parameters?",
+          "source_code": null
+        },
+        {
+          "id": 144,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Почему данные GET-запроса обычно передают через URL?",
+          "source_code": null
+        },
+        {
+          "id": 145,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Можно ли передавать тело в GET-запросе?",
+          "source_code": null
+        },
+        {
+          "id": 146,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что такое JSON?",
+          "source_code": null
+        },
+        {
+          "id": 147,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Чем JSON отличается от Python-словаря?",
+          "source_code": null
+        },
+        {
+          "id": 148,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что означает статус 200?",
+          "source_code": null
+        },
+        {
+          "id": 149,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Чем 200 отличается от 201?",
+          "source_code": null
+        },
+        {
+          "id": 150,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Что означает 204 No Content?",
+          "source_code": null
+        },
+        {
+          "id": 151,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что означают HTTP-статусы группы 3xx?",
+          "source_code": null
+        },
+        {
+          "id": 152,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Чем отличаются 301 и 302?",
+          "source_code": null
+        },
+        {
+          "id": 153,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что означает 400 Bad Request?",
+          "source_code": null
+        },
+        {
+          "id": 154,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Чем 401 отличается от 403?",
+          "source_code": null
+        },
+        {
+          "id": 155,
+          "source_page": 9,
+          "is_priority": true,
+          "question": "Что означает 404?",
+          "source_code": null
+        },
+        {
+          "id": 156,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Что означает 405 Method Not Allowed?",
+          "source_code": null
+        },
+        {
+          "id": 157,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Что означает 409 Conflict?",
+          "source_code": null
+        },
+        {
+          "id": 158,
+          "source_page": 9,
+          "is_priority": false,
+          "question": "Что означает 422 Unprocessable Content?",
+          "source_code": null
+        },
+        {
+          "id": 159,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Что означает 500 Internal Server Error?",
+          "source_code": null
+        },
+        {
+          "id": 160,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Чем 502 отличается от 503 и 504?",
+          "source_code": null
+        },
+        {
+          "id": 161,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Что значит, что HTTP является stateless-протоколом?",
+          "source_code": null
+        },
+        {
+          "id": 162,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Что такое идемпотентность HTTP-методов?",
+          "source_code": null
+        },
+        {
+          "id": 163,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Какие HTTP-методы считаются безопасными (safe)?",
+          "source_code": null
+        },
+        {
+          "id": 164,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Как правильно проектировать REST URL для пользователей и заказов?",
+          "source_code": null
+        },
+        {
+          "id": 165,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Что такое REST constraints и обязательно ли REST API использовать JSON?",
+          "source_code": null
+        }
+      ],
+      "category": "HTTP / Security",
+      "subject_id": "http"
+    },
+    {
+      "id": 7,
+      "title": "Авторизация и безопасность",
+      "questions": [
+        {
+          "id": 166,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Что такое идентификация пользователя?",
+          "source_code": null
+        },
+        {
+          "id": 167,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Что такое аутентификация?",
+          "source_code": null
+        },
+        {
+          "id": 168,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Что такое авторизация?",
+          "source_code": null
+        },
+        {
+          "id": 169,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Чем идентификация отличается от аутентификации?",
+          "source_code": null
+        },
+        {
+          "id": 170,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Как работает авторизация через сессии?",
+          "source_code": null
+        },
+        {
+          "id": 171,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Что такое session ID?",
+          "source_code": null
+        },
+        {
+          "id": 172,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Что такое cookies?",
+          "source_code": null
+        },
+        {
+          "id": 173,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Чем cookie отличается от серверной сессии?",
+          "source_code": null
+        },
+        {
+          "id": 174,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Что такое JWT?",
+          "source_code": null
+        },
+        {
+          "id": 175,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Из каких трёх частей состоит JWT?",
+          "source_code": null
+        },
+        {
+          "id": 176,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Чем access token отличается от refresh token?",
+          "source_code": null
+        },
+        {
+          "id": 177,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Как сервер проверяет подлинность JWT?",
+          "source_code": null
+        },
+        {
+          "id": 178,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Чем JWT отличается от обычной сессии?",
+          "source_code": null
+        },
+        {
+          "id": 179,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Что происходит после истечения JWT?",
+          "source_code": null
+        },
+        {
+          "id": 180,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Почему JWT нельзя просто считать зашифрованным токеном?",
+          "source_code": null
+        },
+        {
+          "id": 181,
+          "source_page": 10,
+          "is_priority": true,
+          "question": "Зачем хранить пароли в виде хешей?",
+          "source_code": null
+        },
+        {
+          "id": 182,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Чем хеширование отличается от шифрования?",
+          "source_code": null
+        },
+        {
+          "id": 183,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Почему нельзя хранить пароли в открытом виде?",
+          "source_code": null
+        },
+        {
+          "id": 184,
+          "source_page": 10,
+          "is_priority": false,
+          "question": "Что такое SQL injection?",
+          "source_code": null
+        },
+        {
+          "id": 185,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Как ORM помогает защищаться от SQL-инъекций?",
+          "source_code": null
+        },
+        {
+          "id": 186,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Что такое XSS-атака?",
+          "source_code": null
+        },
+        {
+          "id": 187,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Что такое CSRF-атака?",
+          "source_code": null
+        },
+        {
+          "id": 188,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Зачем нужен CSRF-токен?",
+          "source_code": null
+        },
+        {
+          "id": 189,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Для чего используются флаги cookies HttpOnly, Secure и SameSite?",
+          "source_code": null
+        },
+        {
+          "id": 190,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Что такое CORS?",
+          "source_code": null
+        },
+        {
+          "id": 191,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Почему браузер может заблокировать запрос к другому домену?",
+          "source_code": null
+        },
+        {
+          "id": 192,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Чем CORS отличается от CSRF?",
+          "source_code": null
+        },
+        {
+          "id": 193,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Как защитить REST API от brute force, abuse и чрезмерного количества запросов?",
+          "source_code": null
+        }
+      ],
+      "category": "HTTP / Security",
+      "subject_id": "security"
+    },
+    {
+      "id": 8,
+      "title": "Docker и контейнеризация",
+      "questions": [
+        {
+          "id": 194,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Что такое Docker?",
+          "source_code": null
+        },
+        {
+          "id": 195,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Для чего Docker используют в backend-разработке?",
+          "source_code": null
+        },
+        {
+          "id": 196,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Чем Docker container отличается от Docker image?",
+          "source_code": null
+        },
+        {
+          "id": 197,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Чем Docker отличается от виртуальной машины?",
+          "source_code": null
+        },
+        {
+          "id": 198,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Что такое Dockerfile?",
+          "source_code": null
+        },
+        {
+          "id": 199,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Для чего используется инструкция FROM?",
+          "source_code": null
+        },
+        {
+          "id": 200,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Чем RUN отличается от CMD?",
+          "source_code": null
+        },
+        {
+          "id": 201,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Чем CMD отличается от ENTRYPOINT?",
+          "source_code": null
+        },
+        {
+          "id": 202,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Для чего используется WORKDIR?",
+          "source_code": null
+        },
+        {
+          "id": 203,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Чем COPY отличается от ADD?",
+          "source_code": null
+        },
+        {
+          "id": 204,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Как собрать Docker image?",
+          "source_code": null
+        },
+        {
+          "id": 205,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Как запустить Docker container?",
+          "source_code": null
+        },
+        {
+          "id": 206,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Чем docker run отличается от docker start?",
+          "source_code": null
+        },
+        {
+          "id": 207,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Как посмотреть работающие контейнеры?",
+          "source_code": null
+        },
+        {
+          "id": 208,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Как посмотреть логи Docker-контейнера?",
+          "source_code": null
+        },
+        {
+          "id": 209,
+          "source_page": 11,
+          "is_priority": false,
+          "question": "Как войти в запущенный контейнер?",
+          "source_code": null
+        },
+        {
+          "id": 210,
+          "source_page": 11,
+          "is_priority": true,
+          "question": "Для чего используется проброс портов?",
+          "source_code": null
+        },
+        {
+          "id": 211,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Что означает -p 8000:8000?",
+          "source_code": null
+        },
+        {
+          "id": 212,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Что такое Docker volume?",
+          "source_code": null
+        },
+        {
+          "id": 213,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Почему нельзя хранить важные данные только внутри контейнера?",
+          "source_code": null
+        },
+        {
+          "id": 214,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Что такое Docker Compose?",
+          "source_code": null
+        },
+        {
+          "id": 215,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Как одновременно запустить Django и PostgreSQL через Compose?",
+          "source_code": null
+        },
+        {
+          "id": 216,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Для чего используются переменные окружения в контейнерах?",
+          "source_code": null
+        },
+        {
+          "id": 217,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Что такое .dockerignore?",
+          "source_code": null
+        },
+        {
+          "id": 218,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Почему порядок инструкций в Dockerfile влияет на скорость сборки?",
+          "source_code": null
+        },
+        {
+          "id": 219,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "В чём разница между остановкой контейнера и удалением контейнера?",
+          "source_code": null
+        },
+        {
+          "id": 220,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Что такое multi-stage build?",
+          "source_code": null
+        },
+        {
+          "id": 221,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Почему приложение может работать на локальной машине, но не работать в Docker?",
+          "source_code": null
+        }
+      ],
+      "category": "Docker",
+      "subject_id": "docker"
+    },
+    {
+      "id": 9,
+      "title": "SQL: основы, JOIN, порядок выполнения",
+      "questions": [
+        {
+          "id": 222,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Что такое SQL?",
+          "source_code": null
+        },
+        {
+          "id": 223,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Что такое реляционная база данных?",
+          "source_code": null
+        },
+        {
+          "id": 224,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Что такое таблица, строка и столбец?",
+          "source_code": null
+        },
+        {
+          "id": 225,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Что такое Primary Key?",
+          "source_code": null
+        },
+        {
+          "id": 226,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Что такое Foreign Key?",
+          "source_code": null
+        },
+        {
+          "id": 227,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Зачем нужны ограничения NOT NULL и UNIQUE?",
+          "source_code": null
+        },
+        {
+          "id": 228,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Чем отличается DELETE от TRUNCATE и DROP?",
+          "source_code": null
+        },
+        {
+          "id": 229,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Для чего используются SELECT, INSERT, UPDATE и DELETE?",
+          "source_code": null
+        },
+        {
+          "id": 230,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Чем WHERE отличается от HAVING?",
+          "source_code": null
+        },
+        {
+          "id": 231,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Для чего используется GROUP BY?",
+          "source_code": null
+        },
+        {
+          "id": 232,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Для чего используются ORDER BY, LIMIT и OFFSET?",
+          "source_code": null
+        },
+        {
+          "id": 233,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Чем отличается COUNT(*) от COUNT(column)?",
+          "source_code": null
+        },
+        {
+          "id": 234,
+          "source_page": 12,
+          "is_priority": false,
+          "question": "Что делают SUM(), AVG(), MIN() и MAX()?",
+          "source_code": null
+        },
+        {
+          "id": 235,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Что такое JOIN?",
+          "source_code": null
+        },
+        {
+          "id": 236,
+          "source_page": 12,
+          "is_priority": true,
+          "question": "Чем INNER JOIN отличается от LEFT JOIN?",
+          "source_code": null
+        },
+        {
+          "id": 237,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Чем LEFT JOIN отличается от RIGHT JOIN?",
+          "source_code": null
+        },
+        {
+          "id": 238,
+          "source_page": 13,
+          "is_priority": true,
+          "question": "Что такое FULL OUTER JOIN?",
+          "source_code": null
+        },
+        {
+          "id": 239,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что такое CROSS JOIN?",
+          "source_code": null
+        },
+        {
+          "id": 240,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что такое SELF JOIN?",
+          "source_code": null
+        },
+        {
+          "id": 241,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Почему INNER JOIN может уменьшить количество строк результата?",
+          "source_code": null
+        },
+        {
+          "id": 242,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Почему JOIN может увеличить количество строк результата?",
+          "source_code": null
+        },
+        {
+          "id": 243,
+          "source_page": 13,
+          "is_priority": true,
+          "question": "Как найти записи, у которых нет связанных записей в другой таблице?",
+          "source_code": null
+        },
+        {
+          "id": 244,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что произойдёт, если соединить таблицы без корректного условия JOIN?",
+          "source_code": null
+        },
+        {
+          "id": 245,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Можно ли объединить три и более таблицы?",
+          "source_code": null
+        },
+        {
+          "id": 246,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Чем UNION отличается от UNION ALL?",
+          "source_code": null
+        },
+        {
+          "id": 247,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что такое подзапрос (subquery)?",
+          "source_code": null
+        },
+        {
+          "id": 248,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что такое коррелированный подзапрос?",
+          "source_code": null
+        },
+        {
+          "id": 249,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что такое CTE и зачем используется WITH?",
+          "source_code": null
+        },
+        {
+          "id": 250,
+          "source_page": 13,
+          "is_priority": true,
+          "question": "В каком логическом порядке выполняются части SQL-запроса?",
+          "source_code": null
+        },
+        {
+          "id": 251,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Почему нельзя обычно использовать alias из SELECT внутри WHERE?",
+          "source_code": null
+        },
+        {
+          "id": 252,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что выполняется логически раньше: WHERE или GROUP BY?",
+          "source_code": null
+        },
+        {
+          "id": 253,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что выполняется логически раньше: HAVING или SELECT?",
+          "source_code": null
+        },
+        {
+          "id": 254,
+          "source_page": 13,
+          "is_priority": true,
+          "question": "Чем WHERE отличается от фильтрации после группировки?",
+          "source_code": null
+        },
+        {
+          "id": 255,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что делает DISTINCT?",
+          "source_code": null
+        },
+        {
+          "id": 256,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что такое NULL и почему NULL = NULL не возвращает TRUE?",
+          "source_code": null
+        },
+        {
+          "id": 257,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Чем IS NULL отличается от = NULL?",
+          "source_code": null
+        },
+        {
+          "id": 258,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Что такое оконные функции?",
+          "source_code": null
+        },
+        {
+          "id": 259,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Чем ROW_NUMBER(), RANK() и DENSE_RANK() отличаются друг от друга?",
+          "source_code": null
+        }
+      ],
+      "category": "SQL / PostgreSQL",
+      "subject_id": "sql"
+    },
+    {
+      "id": 10,
+      "title": "PostgreSQL, индексы и транзакции",
+      "questions": [
+        {
+          "id": 260,
+          "source_page": 13,
+          "is_priority": true,
+          "question": "Что такое PostgreSQL?",
+          "source_code": null
+        },
+        {
+          "id": 261,
+          "source_page": 13,
+          "is_priority": false,
+          "question": "Чем PostgreSQL отличается от SQLite?",
+          "source_code": null
+        },
+        {
+          "id": 262,
+          "source_page": 13,
+          "is_priority": true,
+          "question": "Чем реляционная база данных отличается от нереляционной?",
+          "source_code": null
+        },
+        {
+          "id": 263,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "В каких случаях ты выбрал бы PostgreSQL, а в каких MongoDB?",
+          "source_code": null
+        },
+        {
+          "id": 264,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что такое схема базы данных?",
+          "source_code": null
+        },
+        {
+          "id": 265,
+          "source_page": 14,
+          "is_priority": true,
+          "question": "Что такое миграция базы данных?",
+          "source_code": null
+        },
+        {
+          "id": 266,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Зачем нужны миграции при разработке backend?",
+          "source_code": null
+        },
+        {
+          "id": 267,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что будет, если изменить модель, но не применить миграцию?",
+          "source_code": null
+        },
+        {
+          "id": 268,
+          "source_page": 14,
+          "is_priority": true,
+          "question": "Что такое индекс в базе данных?",
+          "source_code": null
+        },
+        {
+          "id": 269,
+          "source_page": 14,
+          "is_priority": true,
+          "question": "Для чего используются индексы?",
+          "source_code": null
+        },
+        {
+          "id": 270,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Почему индекс ускоряет поиск?",
+          "source_code": null
+        },
+        {
+          "id": 271,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Почему не стоит создавать индекс на каждый столбец?",
+          "source_code": null
+        },
+        {
+          "id": 272,
+          "source_page": 14,
+          "is_priority": true,
+          "question": "Какие типы индексов есть в PostgreSQL?",
+          "source_code": null
+        },
+        {
+          "id": 273,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что такое B-tree индекс?",
+          "source_code": null
+        },
+        {
+          "id": 274,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Когда полезен Hash index?",
+          "source_code": null
+        },
+        {
+          "id": 275,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Для чего используются GIN и GiST индексы?",
+          "source_code": null
+        },
+        {
+          "id": 276,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Когда может быть полезен BRIN индекс?",
+          "source_code": null
+        },
+        {
+          "id": 277,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Чем уникальный индекс отличается от обычного?",
+          "source_code": null
+        },
+        {
+          "id": 278,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что такое составной (composite) индекс?",
+          "source_code": null
+        },
+        {
+          "id": 279,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Почему порядок столбцов в составном индексе имеет значение?",
+          "source_code": null
+        },
+        {
+          "id": 280,
+          "source_page": 14,
+          "is_priority": true,
+          "question": "Что такое транзакция?",
+          "source_code": null
+        },
+        {
+          "id": 281,
+          "source_page": 14,
+          "is_priority": true,
+          "question": "Какие четыре свойства ACID?",
+          "source_code": null
+        },
+        {
+          "id": 282,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что означает Atomicity?",
+          "source_code": null
+        },
+        {
+          "id": 283,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что означает Consistency?",
+          "source_code": null
+        },
+        {
+          "id": 284,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что означает Isolation?",
+          "source_code": null
+        },
+        {
+          "id": 285,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что означает Durability?",
+          "source_code": null
+        },
+        {
+          "id": 286,
+          "source_page": 14,
+          "is_priority": true,
+          "question": "Для чего используются COMMIT и ROLLBACK?",
+          "source_code": null
+        },
+        {
+          "id": 287,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что произойдёт с транзакцией, если посередине возникнет ошибка?",
+          "source_code": null
+        },
+        {
+          "id": 288,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что такое блокировка строки (row-level lock)?",
+          "source_code": null
+        },
+        {
+          "id": 289,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что такое deadlock?",
+          "source_code": null
+        },
+        {
+          "id": 290,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Чем оптимистическая блокировка отличается от пессимистической?",
+          "source_code": null
+        },
+        {
+          "id": 291,
+          "source_page": 14,
+          "is_priority": true,
+          "question": "Что такое EXPLAIN в PostgreSQL?",
+          "source_code": null
+        },
+        {
+          "id": 292,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что показывает EXPLAIN ANALYZE?",
+          "source_code": null
+        },
+        {
+          "id": 293,
+          "source_page": 14,
+          "is_priority": false,
+          "question": "Что такое уровни изоляции транзакций и какие аномалии они предотвращают?",
+          "source_code": null
+        }
+      ],
+      "category": "SQL / PostgreSQL",
+      "subject_id": "postgresql"
+    },
+    {
+      "id": 11,
+      "title": "Django: основы фреймворка",
+      "questions": [
+        {
+          "id": 294,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Что такое Django и для чего его используют?",
+          "source_code": null
+        },
+        {
+          "id": 295,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Чем Django отличается от FastAPI?",
+          "source_code": null
+        },
+        {
+          "id": 296,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Что такое архитектура MVT?",
+          "source_code": null
+        },
+        {
+          "id": 297,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Чем MVT отличается от MVC?",
+          "source_code": null
+        },
+        {
+          "id": 298,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Чем Django project отличается от Django app?",
+          "source_code": null
+        },
+        {
+          "id": 299,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Для чего нужен settings.py?",
+          "source_code": null
+        },
+        {
+          "id": 300,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Для чего нужен urls.py?",
+          "source_code": null
+        },
+        {
+          "id": 301,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Что такое View в Django?",
+          "source_code": null
+        },
+        {
+          "id": 302,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Какую роль выполняют Templates?",
+          "source_code": null
+        },
+        {
+          "id": 303,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Что такое Model в Django?",
+          "source_code": null
+        },
+        {
+          "id": 304,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Для чего используются Django Forms?",
+          "source_code": null
+        },
+        {
+          "id": 305,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Чем Form отличается от ModelForm?",
+          "source_code": null
+        },
+        {
+          "id": 306,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Что такое HttpRequest и HttpResponse?",
+          "source_code": null
+        },
+        {
+          "id": 307,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Чем Function-Based Views отличаются от Class-Based Views?",
+          "source_code": null
+        },
+        {
+          "id": 308,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Для чего используются ListView, DetailView, CreateView, UpdateView, DeleteView?",
+          "source_code": null
+        },
+        {
+          "id": 309,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Что такое Middleware?",
+          "source_code": null
+        },
+        {
+          "id": 310,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Для чего нужен manage.py?",
+          "source_code": null
+        },
+        {
+          "id": 311,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Чем runserver отличается от production-сервера?",
+          "source_code": null
+        },
+        {
+          "id": 312,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Какие команды используются для создания и применения миграций?",
+          "source_code": null
+        },
+        {
+          "id": 313,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Чем makemigrations отличается от migrate?",
+          "source_code": null
+        },
+        {
+          "id": 314,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Что такое Django Admin?",
+          "source_code": null
+        },
+        {
+          "id": 315,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Как зарегистрировать модель в Django Admin?",
+          "source_code": null
+        },
+        {
+          "id": 316,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Как создать суперпользователя?",
+          "source_code": null
+        },
+        {
+          "id": 317,
+          "source_page": 15,
+          "is_priority": true,
+          "question": "Чем static files отличаются от media files?",
+          "source_code": null
+        },
+        {
+          "id": 318,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Как Django защищает формы от CSRF?",
+          "source_code": null
+        },
+        {
+          "id": 319,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Как работает встроенная система аутентификации Django?",
+          "source_code": null
+        },
+        {
+          "id": 320,
+          "source_page": 15,
+          "is_priority": false,
+          "question": "Для чего нужен LoginRequiredMixin?",
+          "source_code": null
+        },
+        {
+          "id": 321,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Чем WSGI отличается от ASGI?",
+          "source_code": null
+        }
+      ],
+      "category": "Django",
+      "subject_id": "django"
+    },
+    {
+      "id": 12,
+      "title": "Django ORM — важнейшая тема",
+      "questions": [
+        {
+          "id": 322,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "Что такое ORM?",
+          "source_code": null
+        },
+        {
+          "id": 323,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "Зачем использовать ORM вместо обычного SQL?",
+          "source_code": null
+        },
+        {
+          "id": 324,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "Какие преимущества и недостатки ORM?",
+          "source_code": null
+        },
+        {
+          "id": 325,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "Что такое QuerySet?",
+          "source_code": null
+        },
+        {
+          "id": 326,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Что означает ленивое выполнение QuerySet?",
+          "source_code": null
+        },
+        {
+          "id": 327,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "В какой момент QuerySet обращается к базе данных?",
+          "source_code": null
+        },
+        {
+          "id": 328,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Чем .get() отличается от .filter()?",
+          "source_code": null
+        },
+        {
+          "id": 329,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Что возвращает .all()?",
+          "source_code": null
+        },
+        {
+          "id": 330,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Чем .first() отличается от .get()?",
+          "source_code": null
+        },
+        {
+          "id": 331,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Что делает .exclude()?",
+          "source_code": null
+        },
+        {
+          "id": 332,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Как отсортировать QuerySet?",
+          "source_code": null
+        },
+        {
+          "id": 333,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Для чего нужны values() и values_list()?",
+          "source_code": null
+        },
+        {
+          "id": 334,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Чем .exists() отличается от .count()?",
+          "source_code": null
+        },
+        {
+          "id": 335,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Как создать объект через ORM?",
+          "source_code": null
+        },
+        {
+          "id": 336,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Чем .create() отличается от .save()?",
+          "source_code": null
+        },
+        {
+          "id": 337,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Как обновить сразу несколько записей?",
+          "source_code": null
+        },
+        {
+          "id": 338,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Как удалить записи через ORM?",
+          "source_code": null
+        },
+        {
+          "id": 339,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "Какие отношения между моделями поддерживает Django?",
+          "source_code": null
+        },
+        {
+          "id": 340,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Чем ForeignKey отличается от OneToOneField?",
+          "source_code": null
+        },
+        {
+          "id": 341,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Что такое ManyToManyField?",
+          "source_code": null
+        },
+        {
+          "id": 342,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Для чего используется related_name?",
+          "source_code": null
+        },
+        {
+          "id": 343,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "Что означает on_delete=models.CASCADE?",
+          "source_code": null
+        },
+        {
+          "id": 344,
+          "source_page": 16,
+          "is_priority": false,
+          "question": "Чем CASCADE, PROTECT, SET_NULL и RESTRICT отличаются друг от друга?",
+          "source_code": null
+        },
+        {
+          "id": 345,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "Что такое проблема N+1 запросов?",
+          "source_code": null
+        },
+        {
+          "id": 346,
+          "source_page": 16,
+          "is_priority": true,
+          "question": "Для чего нужен select_related()?",
+          "source_code": null
+        },
+        {
+          "id": 347,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Для чего нужен prefetch_related()?",
+          "source_code": null
+        },
+        {
+          "id": 348,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Чем select_related() отличается от prefetch_related()?",
+          "source_code": null
+        },
+        {
+          "id": 349,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Почему select_related() не подходит для обычной обратной ForeignKey-связи?",
+          "source_code": null
+        },
+        {
+          "id": 350,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Как проверить количество SQL-запросов, которые выполняет ORM?",
+          "source_code": null
+        },
+        {
+          "id": 351,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Что такое Q-объекты?",
+          "source_code": null
+        },
+        {
+          "id": 352,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Как построить сложный запрос с AND и OR через Q?",
+          "source_code": null
+        },
+        {
+          "id": 353,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Что такое F-объекты?",
+          "source_code": null
+        },
+        {
+          "id": 354,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Зачем использовать F() при обновлении числовых полей?",
+          "source_code": null
+        },
+        {
+          "id": 355,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Что делает annotate()?",
+          "source_code": null
+        },
+        {
+          "id": 356,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Чем annotate() отличается от aggregate()?",
+          "source_code": null
+        },
+        {
+          "id": 357,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Как посчитать количество связанных объектов через Count()?",
+          "source_code": null
+        },
+        {
+          "id": 358,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Как найти среднюю стоимость товаров через ORM?",
+          "source_code": null
+        },
+        {
+          "id": 359,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Что такое transaction.atomic()?",
+          "source_code": null
+        },
+        {
+          "id": 360,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Как откатить изменения, если одна из операций внутри транзакции завершилась ошибкой?",
+          "source_code": null
+        },
+        {
+          "id": 361,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Что делает select_for_update()?",
+          "source_code": null
+        },
+        {
+          "id": 362,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Чем .only() отличается от .defer()?",
+          "source_code": null
+        },
+        {
+          "id": 363,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Для чего используется bulk_create()?",
+          "source_code": null
+        },
+        {
+          "id": 364,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Чем bulk_update() отличается от последовательных вызовов .save()?",
+          "source_code": null
+        },
+        {
+          "id": 365,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Почему порядок вызовов .filter(), .annotate() и .values() может изменить результат запроса?",
+          "source_code": null
+        }
+      ],
+      "category": "Django ORM",
+      "subject_id": "django"
+    },
+    {
+      "id": 13,
+      "title": "Django: signals, commands, архитектура",
+      "questions": [
+        {
+          "id": 366,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Что такое Django signals?",
+          "source_code": null
+        },
+        {
+          "id": 367,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Для чего используются pre_save и post_save?",
+          "source_code": null
+        },
+        {
+          "id": 368,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Чем post_save отличается от post_delete?",
+          "source_code": null
+        },
+        {
+          "id": 369,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Как подключить обработчик сигнала?",
+          "source_code": null
+        },
+        {
+          "id": 370,
+          "source_page": 17,
+          "is_priority": false,
+          "question": "Почему чрезмерное использование signals считается плохой практикой?",
+          "source_code": null
+        },
+        {
+          "id": 371,
+          "source_page": 17,
+          "is_priority": true,
+          "question": "Как создать собственную Django management command?",
+          "source_code": null
+        },
+        {
+          "id": 372,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Где должна находиться пользовательская management command?",
+          "source_code": null
+        },
+        {
+          "id": 373,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Для чего нужен метод handle()?",
+          "source_code": null
+        },
+        {
+          "id": 374,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как передать аргументы в management command?",
+          "source_code": null
+        },
+        {
+          "id": 375,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как настроить ежедневный запуск management command?",
+          "source_code": null
+        },
+        {
+          "id": 376,
+          "source_page": 18,
+          "is_priority": true,
+          "question": "Чем reverse() отличается от reverse_lazy()?",
+          "source_code": null
+        },
+        {
+          "id": 377,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Что такое Django Mixins?",
+          "source_code": null
+        },
+        {
+          "id": 378,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как создать собственный Mixin для CBV?",
+          "source_code": null
+        },
+        {
+          "id": 379,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как ограничить доступ к View только определённым пользователям?",
+          "source_code": null
+        },
+        {
+          "id": 380,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Что такое Django validators?",
+          "source_code": null
+        },
+        {
+          "id": 381,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Для чего используется метод clean()?",
+          "source_code": null
+        },
+        {
+          "id": 382,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Чем clean_<field>() отличается от общего clean()?",
+          "source_code": null
+        },
+        {
+          "id": 383,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Для чего используются ModelAdmin, list_display и list_filter?",
+          "source_code": null
+        },
+        {
+          "id": 384,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как создать Inline-модели в Django Admin?",
+          "source_code": null
+        },
+        {
+          "id": 385,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как писать тесты Django с помощью TestCase?",
+          "source_code": null
+        },
+        {
+          "id": 386,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Когда стоит использовать Django REST Framework?",
+          "source_code": null
+        },
+        {
+          "id": 387,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как разделить бизнес-логику, представления и работу с ORM в большом Django-проекте?",
+          "source_code": null
+        }
+      ],
+      "category": "Django",
+      "subject_id": "django"
+    },
+    {
+      "id": 14,
+      "title": "FastAPI: endpoints, dependencies",
+      "questions": [
+        {
+          "id": 388,
+          "source_page": 18,
+          "is_priority": true,
+          "question": "Что такое FastAPI?",
+          "source_code": null
+        },
+        {
+          "id": 389,
+          "source_page": 18,
+          "is_priority": true,
+          "question": "Чем FastAPI отличается от Django?",
+          "source_code": null
+        },
+        {
+          "id": 390,
+          "source_page": 18,
+          "is_priority": true,
+          "question": "Для чего используются декораторы @app.get() и @app.post()?",
+          "source_code": null
+        },
+        {
+          "id": 391,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Что такое endpoint в FastAPI?",
+          "source_code": null
+        },
+        {
+          "id": 392,
+          "source_page": 18,
+          "is_priority": true,
+          "question": "Как передать path parameter в endpoint?",
+          "source_code": null
+        },
+        {
+          "id": 393,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как передать query parameter?",
+          "source_code": null
+        },
+        {
+          "id": 394,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как получить JSON из тела POST-запроса?",
+          "source_code": null
+        },
+        {
+          "id": 395,
+          "source_page": 18,
+          "is_priority": true,
+          "question": "Что такое Pydantic?",
+          "source_code": null
+        },
+        {
+          "id": 396,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Для чего используются Pydantic-модели?",
+          "source_code": null
+        },
+        {
+          "id": 397,
+          "source_page": 18,
+          "is_priority": false,
+          "question": "Как работает валидация данных в FastAPI?",
+          "source_code": null
+        },
+        {
+          "id": 398,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Чем request model отличается от response model?",
+          "source_code": null
+        },
+        {
+          "id": 399,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Что такое Depends()?",
+          "source_code": null
+        },
+        {
+          "id": 400,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Для чего нужен Dependency Injection?",
+          "source_code": null
+        },
+        {
+          "id": 401,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Кэшируются ли зависимости FastAPI внутри одного запроса?",
+          "source_code": null
+        },
+        {
+          "id": 402,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Как отключить повторное использование результата зависимости?",
+          "source_code": null
+        },
+        {
+          "id": 403,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Как создать вложенные зависимости?",
+          "source_code": null
+        },
+        {
+          "id": 404,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Как организовать подключение к базе данных через Depends()?",
+          "source_code": null
+        },
+        {
+          "id": 405,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Для чего используется APIRouter?",
+          "source_code": null
+        },
+        {
+          "id": 406,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Как структурировать большой FastAPI-проект?",
+          "source_code": null
+        },
+        {
+          "id": 407,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Как вернуть пользовательскую HTTP-ошибку?",
+          "source_code": null
+        },
+        {
+          "id": 408,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Для чего используется HTTPException?",
+          "source_code": null
+        },
+        {
+          "id": 409,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Чем синхронный endpoint отличается от асинхронного?",
+          "source_code": null
+        },
+        {
+          "id": 410,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Что такое Swagger UI и OpenAPI?",
+          "source_code": null
+        },
+        {
+          "id": 411,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Для чего используются Background Tasks?",
+          "source_code": null
+        },
+        {
+          "id": 412,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Что такое lifespan в FastAPI?",
+          "source_code": null
+        },
+        {
+          "id": 413,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Чем Uvicorn отличается от Gunicorn и зачем они могут использоваться вместе?",
+          "source_code": null
+        }
+      ],
+      "category": "FastAPI",
+      "subject_id": "fastapi"
+    },
+    {
+      "id": 15,
+      "title": "Sync, Async, GIL, потоки, процессы",
+      "questions": [
+        {
+          "id": 414,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Что такое синхронное выполнение кода?",
+          "source_code": null
+        },
+        {
+          "id": 415,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Что такое асинхронное выполнение кода?",
+          "source_code": null
+        },
+        {
+          "id": 416,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Чем синхронное выполнение отличается от асинхронного?",
+          "source_code": null
+        },
+        {
+          "id": 417,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Что такое конкурентность (concurrency)?",
+          "source_code": null
+        },
+        {
+          "id": 418,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Что такое параллелизм (parallelism)?",
+          "source_code": null
+        },
+        {
+          "id": 419,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Чем concurrency отличается от parallelism?",
+          "source_code": null
+        },
+        {
+          "id": 420,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Что такое async и await?",
+          "source_code": null
+        },
+        {
+          "id": 421,
+          "source_page": 19,
+          "is_priority": true,
+          "question": "Что такое event loop?",
+          "source_code": null
+        },
+        {
+          "id": 422,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Как event loop переключается между задачами?",
+          "source_code": null
+        },
+        {
+          "id": 423,
+          "source_page": 19,
+          "is_priority": false,
+          "question": "Что такое coroutine?",
+          "source_code": null
+        },
+        {
+          "id": 424,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Чем coroutine отличается от обычной функции?",
+          "source_code": null
+        },
+        {
+          "id": 425,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Для каких задач полезен asyncio?",
+          "source_code": null
+        },
+        {
+          "id": 426,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Чем I/O-bound задача отличается от CPU-bound задачи?",
+          "source_code": null
+        },
+        {
+          "id": 427,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Почему асинхронность обычно полезна для сетевых запросов?",
+          "source_code": null
+        },
+        {
+          "id": 428,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Почему asyncio не ускоряет обычные тяжёлые вычисления на CPU?",
+          "source_code": null
+        },
+        {
+          "id": 429,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Что произойдёт, если внутри async def вызвать time.sleep()?",
+          "source_code": null
+        },
+        {
+          "id": 430,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Чем asyncio.sleep() отличается от time.sleep()?",
+          "source_code": null
+        },
+        {
+          "id": 431,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Что такое поток (thread)?",
+          "source_code": null
+        },
+        {
+          "id": 432,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Что такое процесс (process)?",
+          "source_code": null
+        },
+        {
+          "id": 433,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Чем многопоточность отличается от многопроцессности?",
+          "source_code": null
+        },
+        {
+          "id": 434,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Когда лучше использовать threading, а когда multiprocessing?",
+          "source_code": null
+        },
+        {
+          "id": 435,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Что такое GIL в CPython?",
+          "source_code": null
+        },
+        {
+          "id": 436,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Как GIL влияет на выполнение Python-потоков?",
+          "source_code": null
+        },
+        {
+          "id": 437,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Почему потоки всё равно полезны для I/O-bound задач?",
+          "source_code": null
+        },
+        {
+          "id": 438,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Что такое race condition?",
+          "source_code": null
+        },
+        {
+          "id": 439,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Как возникает race condition при изменении общего счётчика?",
+          "source_code": null
+        },
+        {
+          "id": 440,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Что такое Lock?",
+          "source_code": null
+        },
+        {
+          "id": 441,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Чем Lock отличается от RLock?",
+          "source_code": null
+        },
+        {
+          "id": 442,
+          "source_page": 20,
+          "is_priority": true,
+          "question": "Что такое Semaphore?",
+          "source_code": null
+        },
+        {
+          "id": 443,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Чем Semaphore отличается от обычного Lock?",
+          "source_code": null
+        },
+        {
+          "id": 444,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Что такое deadlock?",
+          "source_code": null
+        },
+        {
+          "id": 445,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Как избежать deadlock при работе с несколькими блокировками?",
+          "source_code": null
+        },
+        {
+          "id": 446,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Для чего используется ThreadPoolExecutor?",
+          "source_code": null
+        },
+        {
+          "id": 447,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Для чего используется ProcessPoolExecutor?",
+          "source_code": null
+        },
+        {
+          "id": 448,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Что такое asyncio.gather()?",
+          "source_code": null
+        },
+        {
+          "id": 449,
+          "source_page": 20,
+          "is_priority": false,
+          "question": "Как выбрать между asyncio, threading и multiprocessing для реального backend-сервиса?",
+          "source_code": null
+        }
+      ],
+      "category": "Async / Concurrency",
+      "subject_id": "async"
+    },
+    {
+      "id": 16,
+      "title": "Cloud — основы",
+      "questions": [
+        {
+          "id": 450,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Что такое Cloud Computing?",
+          "source_code": null
+        },
+        {
+          "id": 451,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Для чего backend-разработчику нужны облачные сервисы?",
+          "source_code": null
+        },
+        {
+          "id": 452,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Какие облачные платформы ты знаешь?",
+          "source_code": null
+        },
+        {
+          "id": 453,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Что такое AWS?",
+          "source_code": null
+        },
+        {
+          "id": 454,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Что такое AWS EC2?",
+          "source_code": null
+        },
+        {
+          "id": 455,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Для чего используется AWS S3?",
+          "source_code": null
+        },
+        {
+          "id": 456,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Что такое AWS RDS?",
+          "source_code": null
+        },
+        {
+          "id": 457,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Чем облачная виртуальная машина отличается от managed-сервиса?",
+          "source_code": null
+        },
+        {
+          "id": 458,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Что означают IaaS, PaaS и SaaS?",
+          "source_code": null
+        },
+        {
+          "id": 459,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Что такое регион и Availability Zone?",
+          "source_code": null
+        },
+        {
+          "id": 460,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Как разместить Django-приложение в облаке?",
+          "source_code": null
+        },
+        {
+          "id": 461,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Где в облаке лучше хранить загружаемые пользователями файлы?",
+          "source_code": null
+        },
+        {
+          "id": 462,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Зачем нужен Load Balancer?",
+          "source_code": null
+        },
+        {
+          "id": 463,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Для чего используются environment variables и secrets?",
+          "source_code": null
+        },
+        {
+          "id": 464,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Что такое вертикальное и горизонтальное масштабирование?",
+          "source_code": null
+        },
+        {
+          "id": 465,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Что такое IAM и принцип Least Privilege?",
+          "source_code": null
+        }
+      ],
+      "category": "Cloud / DevOps",
+      "subject_id": "cloud"
+    },
+    {
+      "id": 17,
+      "title": "CI/CD и автоматизация",
+      "questions": [
+        {
+          "id": 466,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Что такое CI/CD?",
+          "source_code": null
+        },
+        {
+          "id": 467,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Что означает Continuous Integration?",
+          "source_code": null
+        },
+        {
+          "id": 468,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Что означает Continuous Delivery?",
+          "source_code": null
+        },
+        {
+          "id": 469,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Чем Continuous Delivery отличается от Continuous Deployment?",
+          "source_code": null
+        },
+        {
+          "id": 470,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Для чего вообще нужен CI/CD pipeline?",
+          "source_code": null
+        },
+        {
+          "id": 471,
+          "source_page": 21,
+          "is_priority": true,
+          "question": "Какие этапы обычно включает pipeline backend-приложения?",
+          "source_code": null
+        },
+        {
+          "id": 472,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Что такое линтер?",
+          "source_code": null
+        },
+        {
+          "id": 473,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Для чего используют Ruff, Flake8 или Pylint?",
+          "source_code": null
+        },
+        {
+          "id": 474,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Что такое форматтер кода?",
+          "source_code": null
+        },
+        {
+          "id": 475,
+          "source_page": 21,
+          "is_priority": false,
+          "question": "Для чего используют Black?",
+          "source_code": null
+        },
+        {
+          "id": 476,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "Зачем запускать автоматические тесты перед деплоем?",
+          "source_code": null
+        },
+        {
+          "id": 477,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Что делать, если один из тестов не прошёл?",
+          "source_code": null
+        },
+        {
+          "id": 478,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "Зачем собирать Docker image в CI/CD?",
+          "source_code": null
+        },
+        {
+          "id": 479,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Что такое Docker Registry?",
+          "source_code": null
+        },
+        {
+          "id": 480,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Куда можно загрузить готовый Docker image?",
+          "source_code": null
+        },
+        {
+          "id": 481,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Как обновить приложение на сервере после успешного pipeline?",
+          "source_code": null
+        },
+        {
+          "id": 482,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "Что такое GitHub Actions?",
+          "source_code": null
+        },
+        {
+          "id": 483,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Что такое GitHub Actions workflow?",
+          "source_code": null
+        },
+        {
+          "id": 484,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Для чего используется файл .github/workflows/*.yml?",
+          "source_code": null
+        },
+        {
+          "id": 485,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Что такое Secrets в GitHub Actions?",
+          "source_code": null
+        },
+        {
+          "id": 486,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Что делать, если после деплоя приложение перестало работать?",
+          "source_code": null
+        },
+        {
+          "id": 487,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Как реализовать rollback на предыдущую рабочую версию приложения?",
+          "source_code": null
+        }
+      ],
+      "category": "Cloud / DevOps",
+      "subject_id": "ci-cd"
+    },
+    {
+      "id": 18,
+      "title": "Практика: как бы ты это сделал?",
+      "questions": [
+        {
+          "id": 488,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "Тебе нужно создать API регистрации пользователей. Как бы ты это реализовал?",
+          "source_code": null
+        },
+        {
+          "id": 489,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "Как бы ты реализовал API авторизации пользователя?",
+          "source_code": null
+        },
+        {
+          "id": 490,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "Как бы ты реализовал CRUD для товаров интернет-магазина?",
+          "source_code": null
+        },
+        {
+          "id": 491,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Как бы ты организовал структуру Django-проекта интернет-магазина?",
+          "source_code": null
+        },
+        {
+          "id": 492,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Как бы ты организовал структуру FastAPI-проекта с десятью endpoint'ами?",
+          "source_code": null
+        },
+        {
+          "id": 493,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "Как бы ты реализовал поиск товаров по названию и цене?",
+          "source_code": null
+        },
+        {
+          "id": 494,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Как бы ты добавил сортировку и фильтрацию в API?",
+          "source_code": null
+        },
+        {
+          "id": 495,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Как бы ты реализовал пагинацию списка из миллиона товаров?",
+          "source_code": null
+        },
+        {
+          "id": 496,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "Что бы ты сделал, если endpoint внезапно стал работать очень медленно?",
+          "source_code": null
+        },
+        {
+          "id": 497,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Как бы ты организовал обработку ошибок в REST API?",
+          "source_code": null
+        },
+        {
+          "id": 498,
+          "source_page": 22,
+          "is_priority": true,
+          "question": "У тебя есть User и Order. Как бы ты организовал их связь в базе данных?",
+          "source_code": null
+        },
+        {
+          "id": 499,
+          "source_page": 22,
+          "is_priority": false,
+          "question": "Как бы ты реализовал связь товаров и категорий?",
+          "source_code": null
+        },
+        {
+          "id": 500,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты реализовал систему заказов, где один заказ содержит несколько товаров?",
+          "source_code": null
+        },
+        {
+          "id": 501,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Как бы ты защитился от ситуации, когда два пользователя одновременно покупают последний товар?",
+          "source_code": null
+        },
+        {
+          "id": 502,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Как бы ты реализовал перевод денег между двумя счетами?",
+          "source_code": null
+        },
+        {
+          "id": 503,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты обеспечил откат всех операций, если одна из них завершилась ошибкой?",
+          "source_code": null
+        },
+        {
+          "id": 504,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Как бы ты решил проблему N+1 в списке заказов?",
+          "source_code": null
+        },
+        {
+          "id": 505,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты реализовал подсчёт количества заказов для каждого пользователя?",
+          "source_code": null
+        },
+        {
+          "id": 506,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты оптимизировал SQL-запрос, который выполняется пять секунд?",
+          "source_code": null
+        },
+        {
+          "id": 507,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты определил, нужен ли индекс для определённого столбца?",
+          "source_code": null
+        },
+        {
+          "id": 508,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты изменил структуру таблицы с миллионами записей без потери данных?",
+          "source_code": null
+        },
+        {
+          "id": 509,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты предотвратил создание двух одинаковых пользователей с одним email?",
+          "source_code": null
+        },
+        {
+          "id": 510,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты реализовал историю изменений цены товара?",
+          "source_code": null
+        },
+        {
+          "id": 511,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Как бы ты упаковал Django-приложение в Docker?",
+          "source_code": null
+        },
+        {
+          "id": 512,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Как бы ты запустил Django и PostgreSQL через Docker Compose?",
+          "source_code": null
+        },
+        {
+          "id": 513,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты передал секретные настройки в контейнер?",
+          "source_code": null
+        },
+        {
+          "id": 514,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты проверил, почему контейнер постоянно перезапускается?",
+          "source_code": null
+        },
+        {
+          "id": 515,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты организовал хранение пользовательских фотографий, чтобы они не исчезли после перезапуска контейнера?",
+          "source_code": null
+        },
+        {
+          "id": 516,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты перенёс приложение с локального компьютера на Linux-сервер?",
+          "source_code": null
+        },
+        {
+          "id": 517,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты обновил приложение на сервере без длительного простоя?",
+          "source_code": null
+        },
+        {
+          "id": 518,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Твоё API должно отправлять запросы к пяти внешним сервисам. Как бы ты ускорил выполнение?",
+          "source_code": null
+        },
+        {
+          "id": 519,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Пользователь загружает файл, который обрабатывается две минуты. Как бы ты построил обработку?",
+          "source_code": null
+        },
+        {
+          "id": 520,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты реализовал отправку email после регистрации пользователя?",
+          "source_code": null
+        },
+        {
+          "id": 521,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты организовал одновременную загрузку нескольких файлов?",
+          "source_code": null
+        },
+        {
+          "id": 522,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Что бы ты сделал, если API получает тысячу запросов в секунду?",
+          "source_code": null
+        },
+        {
+          "id": 523,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты ограничил количество запросов от одного пользователя?",
+          "source_code": null
+        },
+        {
+          "id": 524,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты реализовал кэширование часто запрашиваемых данных?",
+          "source_code": null
+        },
+        {
+          "id": 525,
+          "source_page": 23,
+          "is_priority": false,
+          "question": "Как бы ты предотвратил повторную обработку одного и того же платежа?",
+          "source_code": null
+        },
+        {
+          "id": 526,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Как бы ты убедился, что новый код не сломал существующую функциональность?",
+          "source_code": null
+        },
+        {
+          "id": 527,
+          "source_page": 23,
+          "is_priority": true,
+          "question": "Что бы ты делал, если после твоего коммита CI pipeline стал красным?",
+          "source_code": null
+        },
+        {
+          "id": 528,
+          "source_page": 24,
+          "is_priority": true,
+          "question": "Как бы ты нашёл причину ошибки 500, возникающей только на production?",
+          "source_code": null
+        },
+        {
+          "id": 529,
+          "source_page": 24,
+          "is_priority": false,
+          "question": "Как бы ты организовал логирование backend-приложения?",
+          "source_code": null
+        },
+        {
+          "id": 530,
+          "source_page": 24,
+          "is_priority": false,
+          "question": "Как бы ты защитил приватный endpoint от неавторизованных пользователей?",
+          "source_code": null
+        },
+        {
+          "id": 531,
+          "source_page": 24,
+          "is_priority": false,
+          "question": "Как бы ты поступил, если внешний API иногда не отвечает или возвращает ошибку?",
+          "source_code": null
+        },
+        {
+          "id": 532,
+          "source_page": 24,
+          "is_priority": false,
+          "question": "Как бы ты спроектировал приложение так, чтобы несколько экземпляров backend могли работать одновременно без потери данных?",
+          "source_code": null
+        }
+      ],
+      "category": "Практика / Сценарии",
+      "subject_id": "architecture"
+    },
+    {
+      "id": 19,
+      "title": "Практические задачи с кодом",
+      "questions": [
+        {
+          "id": 533,
+          "source_page": 24,
+          "is_priority": true,
+          "question": "Напиши функцию, которая принимает список чисел и возвращает только уникальные значения.",
+          "source_code": null
+        },
+        {
+          "id": 534,
+          "source_page": 24,
+          "is_priority": true,
+          "question": "Напиши функцию для подсчёта частоты слов в строке.",
+          "source_code": null
+        },
+        {
+          "id": 535,
+          "source_page": 24,
+          "is_priority": true,
+          "question": "Напиши функцию, которая определяет, является ли строка палиндромом.",
+          "source_code": null
+        },
+        {
+          "id": 536,
+          "source_page": 24,
+          "is_priority": false,
+          "question": "Напиши функцию, которая сортирует список словарей по возрасту пользователя.",
+          "source_code": null
+        },
+        {
+          "id": 537,
+          "source_page": 24,
+          "is_priority": true,
+          "question": "Объясни, какой результат даст этот код и почему.",
+          "source_code": {
+            "language": "python",
+            "code": "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)"
+          }
+        },
+        {
+          "id": 538,
+          "source_page": 24,
+          "is_priority": true,
+          "question": "Объясни результат выполнения кода с изменяемым значением аргумента по умолчанию.",
+          "source_code": {
+            "language": "python",
+            "code": "def add_item(item, items=[]):\n    items.append(item)\n    return items\n\nprint(add_item(1))\nprint(add_item(2))"
+          }
+        },
+        {
+          "id": 539,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Объясни, что выведет программа при сравнении списков с == и is.",
+          "source_code": {
+            "language": "python",
+            "code": "a = [1, 2, 3]\nb = [1, 2, 3]\n\nprint(a == b)\nprint(a is b)"
+          }
+        },
+        {
+          "id": 540,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши собственный генератор, возвращающий чётные числа от 0 до N.",
+          "source_code": null
+        },
+        {
+          "id": 541,
+          "source_page": 25,
+          "is_priority": false,
+          "question": "Напиши класс с методами __init__, __str__ и __repr__.",
+          "source_code": null
+        },
+        {
+          "id": 542,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши декоратор, измеряющий время выполнения функции.",
+          "source_code": null
+        },
+        {
+          "id": 543,
+          "source_page": 25,
+          "is_priority": false,
+          "question": "Напиши декоратор, который выводит аргументы вызываемой функции.",
+          "source_code": null
+        },
+        {
+          "id": 544,
+          "source_page": 25,
+          "is_priority": false,
+          "question": "Напиши свой контекстный менеджер.",
+          "source_code": null
+        },
+        {
+          "id": 545,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши SQL-запрос, который находит пять пользователей с наибольшим числом заказов.",
+          "source_code": null
+        },
+        {
+          "id": 546,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши SQL-запрос с INNER JOIN между таблицами пользователей и заказов.",
+          "source_code": null
+        },
+        {
+          "id": 547,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши SQL-запрос, который находит пользователей без заказов.",
+          "source_code": null
+        },
+        {
+          "id": 548,
+          "source_page": 25,
+          "is_priority": false,
+          "question": "Напиши SQL-запрос с GROUP BY и HAVING для поиска клиентов с суммой заказов больше 1000.",
+          "source_code": null
+        },
+        {
+          "id": 549,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши Django ORM-запрос, который выбирает книги дороже £100.",
+          "source_code": null
+        },
+        {
+          "id": 550,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши Django ORM-запрос, который использует Q для поиска по нескольким условиям.",
+          "source_code": null
+        },
+        {
+          "id": 551,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши Django ORM-запрос, который увеличивает цену всех товаров на 10% через F.",
+          "source_code": null
+        },
+        {
+          "id": 552,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши Django ORM-запрос, который подсчитывает число книг в каждой категории через annotate.",
+          "source_code": null
+        },
+        {
+          "id": 553,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Покажи, как оптимизировать получение книг и их категорий с помощью select_related.",
+          "source_code": null
+        },
+        {
+          "id": 554,
+          "source_page": 25,
+          "is_priority": false,
+          "question": "Покажи, как оптимизировать получение авторов и всех их книг через prefetch_related.",
+          "source_code": null
+        },
+        {
+          "id": 555,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши код атомарного перевода денег между двумя счетами в Django.",
+          "source_code": null
+        },
+        {
+          "id": 556,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши простой GET endpoint в FastAPI, который возвращает пользователя по ID.",
+          "source_code": null
+        },
+        {
+          "id": 557,
+          "source_page": 25,
+          "is_priority": false,
+          "question": "Напиши POST endpoint FastAPI с валидацией входящих данных через Pydantic.",
+          "source_code": null
+        },
+        {
+          "id": 558,
+          "source_page": 25,
+          "is_priority": false,
+          "question": "Напиши FastAPI dependency для проверки API-ключа.",
+          "source_code": null
+        },
+        {
+          "id": 559,
+          "source_page": 25,
+          "is_priority": true,
+          "question": "Напиши асинхронную функцию, выполняющую несколько независимых HTTP-запросов одновременно.",
+          "source_code": null
+        },
+        {
+          "id": 560,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Покажи на небольшом примере, как может возникнуть race condition, и исправь её с помощью Lock.",
+          "source_code": null
+        }
+      ],
+      "category": "Практика / Код",
+      "subject_id": "coding"
+    },
+    {
+      "id": 20,
+      "title": "Python: память, typing и внутренние механизмы",
+      "questions": [
+        {
+          "id": 561,
+          "source_page": 26,
+          "is_priority": true,
+          "question": "Как Python передаёт аргументы в функцию: по значению, по ссылке или иначе?",
+          "source_code": null
+        },
+        {
+          "id": 562,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Что означает, что в Python переменные являются именами, привязанными к объектам?",
+          "source_code": null
+        },
+        {
+          "id": 563,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Чем отличаются id(), type() и isinstance()?",
+          "source_code": null
+        },
+        {
+          "id": 564,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Как работает распаковка коллекций через * и **?",
+          "source_code": null
+        },
+        {
+          "id": 565,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "В каких случаях полезна функция enumerate()?",
+          "source_code": null
+        },
+        {
+          "id": 566,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Чем zip() отличается от последовательного обхода двух списков по индексам?",
+          "source_code": null
+        },
+        {
+          "id": 567,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Почему zip() по умолчанию прекращает работу по самой короткой последовательности?",
+          "source_code": null
+        },
+        {
+          "id": 568,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Что такое collections.Counter и где его удобно применять?",
+          "source_code": null
+        },
+        {
+          "id": 569,
+          "source_page": 26,
+          "is_priority": true,
+          "question": "Когда использовать defaultdict, а когда обычный словарь?",
+          "source_code": null
+        },
+        {
+          "id": 570,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Какую задачу решает collections.deque?",
+          "source_code": null
+        },
+        {
+          "id": 571,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Чем операция добавления в начало списка отличается по затратам от добавления в начало deque?",
+          "source_code": null
+        },
+        {
+          "id": 572,
+          "source_page": 26,
+          "is_priority": true,
+          "question": "Что такое Big O и зачем backend-разработчику понимать сложность алгоритмов?",
+          "source_code": null
+        },
+        {
+          "id": 573,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Какова типичная сложность проверки наличия значения в списке, множестве и словаре?",
+          "source_code": null
+        },
+        {
+          "id": 574,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Как найти утечку памяти или необоснованное увеличение потребления RAM в Python-процессе?",
+          "source_code": null
+        },
+        {
+          "id": 575,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Что такое reference counting и сборщик мусора в CPython?",
+          "source_code": null
+        },
+        {
+          "id": 576,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Для чего нужна функция gc.collect() и когда не следует вызывать её вручную?",
+          "source_code": null
+        },
+        {
+          "id": 577,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Чем bytes отличаются от str?",
+          "source_code": null
+        },
+        {
+          "id": 578,
+          "source_page": 26,
+          "is_priority": true,
+          "question": "Что такое кодировка UTF-8 и как возникают ошибки декодирования?",
+          "source_code": null
+        },
+        {
+          "id": 579,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Как правильно читать большой файл, не загружая его целиком в память?",
+          "source_code": null
+        },
+        {
+          "id": 580,
+          "source_page": 26,
+          "is_priority": false,
+          "question": "Чем отличаются файловые режимы r, w, a, rb?",
+          "source_code": null
+        },
+        {
+          "id": 581,
+          "source_page": 27,
+          "is_priority": true,
+          "question": "Что такое аннотации типов (type hints) и проверяет ли их Python автоматически?",
+          "source_code": null
+        },
+        {
+          "id": 582,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Чем list[str] отличается от list в аннотации типа?",
+          "source_code": null
+        },
+        {
+          "id": 583,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Как использовать Optional, Union и оператор | в аннотациях типов?",
+          "source_code": null
+        },
+        {
+          "id": 584,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Для чего полезны TypedDict, Protocol и dataclass?",
+          "source_code": null
+        },
+        {
+          "id": 585,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Что такое dataclass и чем он отличается от обычного класса?",
+          "source_code": null
+        },
+        {
+          "id": 586,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Чем @dataclass(frozen=True) отличается от обычного @dataclass?",
+          "source_code": null
+        },
+        {
+          "id": 587,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Для чего предназначены __slots__ и какие у них ограничения?",
+          "source_code": null
+        },
+        {
+          "id": 588,
+          "source_page": 27,
+          "is_priority": true,
+          "question": "Что такое PEP 8 и зачем соблюдать соглашения об оформлении кода?",
+          "source_code": null
+        },
+        {
+          "id": 589,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Зачем нужны виртуальные окружения и как они изолируют зависимости?",
+          "source_code": null
+        },
+        {
+          "id": 590,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Чем requirements.txt отличается от pyproject.toml?",
+          "source_code": null
+        }
+      ],
+      "category": "Python Core",
+      "subject_id": "python"
+    },
+    {
+      "id": 21,
+      "title": "ООП и паттерны на примерах",
+      "questions": [
+        {
+          "id": 591,
+          "source_page": 27,
+          "is_priority": true,
+          "question": "Как применить принцип Single Responsibility Principle к классу обработки заказов?",
+          "source_code": null
+        },
+        {
+          "id": 592,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Почему большой класс, отвечающий за API, SQL и отправку email, сложно поддерживать?",
+          "source_code": null
+        },
+        {
+          "id": 593,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Что означает Open/Closed Principle на практическом примере?",
+          "source_code": null
+        },
+        {
+          "id": 594,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Как объяснить Liskov Substitution Principle без заученного определения?",
+          "source_code": null
+        },
+        {
+          "id": 595,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Что такое Interface Segregation Principle и как его применить в Python?",
+          "source_code": null
+        },
+        {
+          "id": 596,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Что означает Dependency Inversion Principle?",
+          "source_code": null
+        },
+        {
+          "id": 597,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Почему зависимость от интерфейса удобнее прямой зависимости от внешнего сервиса?",
+          "source_code": null
+        },
+        {
+          "id": 598,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Чем абстрактный базовый класс отличается от Protocol?",
+          "source_code": null
+        },
+        {
+          "id": 599,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Что такое duck typing в Python?",
+          "source_code": null
+        },
+        {
+          "id": 600,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Почему использование isinstance() в каждом условии может указывать на проблему дизайна?",
+          "source_code": null
+        },
+        {
+          "id": 601,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "В чём идея паттерна Factory Method?",
+          "source_code": null
+        },
+        {
+          "id": 602,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "Когда полезен паттерн Strategy?",
+          "source_code": null
+        },
+        {
+          "id": 603,
+          "source_page": 27,
+          "is_priority": false,
+          "question": "В чём назначение Adapter?",
+          "source_code": null
+        },
+        {
+          "id": 604,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Как паттерн Repository может облегчить тестирование кода?",
+          "source_code": null
+        },
+        {
+          "id": 605,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Как реализовать Dependency Injection без специального фреймворка?",
+          "source_code": null
+        },
+        {
+          "id": 606,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Что такое Singleton и почему его часто критикуют?",
+          "source_code": null
+        },
+        {
+          "id": 607,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Как избежать жёсткой связи классов между собой?",
+          "source_code": null
+        },
+        {
+          "id": 608,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Какие недостатки имеет глубокая иерархия наследования?",
+          "source_code": null
+        },
+        {
+          "id": 609,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Когда стоит предпочесть объект с поведением набору отдельных функций?",
+          "source_code": null
+        },
+        {
+          "id": 610,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Как объяснить свой архитектурный выбор на собеседовании, если существует несколько хороших вариантов?",
+          "source_code": null
+        }
+      ],
+      "category": "Python Core",
+      "subject_id": "oop"
+    },
+    {
+      "id": 22,
+      "title": "Django ORM, DRF и продвинутые особенности",
+      "questions": [
+        {
+          "id": 611,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Что такое Django REST Framework и для каких задач его обычно подключают?",
+          "source_code": null
+        },
+        {
+          "id": 612,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Чем Serializer отличается от ModelSerializer в DRF?",
+          "source_code": null
+        },
+        {
+          "id": 613,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "В чём разница между serializer.is_valid() и serializer.save()?",
+          "source_code": null
+        },
+        {
+          "id": 614,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Чем APIView отличается от ViewSet в DRF?",
+          "source_code": null
+        },
+        {
+          "id": 615,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Для чего используются routers в DRF?",
+          "source_code": null
+        },
+        {
+          "id": 616,
+          "source_page": 28,
+          "is_priority": true,
+          "question": "Чем permissions отличаются от authentication classes?",
+          "source_code": null
+        },
+        {
+          "id": 617,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Как ограничить доступ к объекту, принадлежащему другому пользователю?",
+          "source_code": null
+        },
+        {
+          "id": 618,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Что такое object-level permissions?",
+          "source_code": null
+        },
+        {
+          "id": 619,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Как организовать пагинацию через DRF?",
+          "source_code": null
+        },
+        {
+          "id": 620,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Как реализовать фильтрацию и поиск в DRF?",
+          "source_code": null
+        },
+        {
+          "id": 621,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Что такое nested serializer и какие риски производительности он создаёт?",
+          "source_code": null
+        },
+        {
+          "id": 622,
+          "source_page": 28,
+          "is_priority": true,
+          "question": "Как убрать N+1 при сериализации списка объектов?",
+          "source_code": null
+        },
+        {
+          "id": 623,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Для чего используется select_related() с несколькими связями?",
+          "source_code": null
+        },
+        {
+          "id": 624,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Как задать собственный Prefetch() с фильтрацией связанной коллекции?",
+          "source_code": null
+        },
+        {
+          "id": 625,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "В чём разница между QuerySet.update() и изменением объекта с последующим save() для сигналов и методов модели?",
+          "source_code": null
+        },
+        {
+          "id": 626,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Почему bulk_create() и bulk_update() требуют внимания к сигналам и кастомной логике save()?",
+          "source_code": null
+        },
+        {
+          "id": 627,
+          "source_page": 28,
+          "is_priority": false,
+          "question": "Для чего нужен update_or_create() и от каких гонок он не всегда защищает?",
+          "source_code": null
+        },
+        {
+          "id": 628,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как настроить UniqueConstraint для двух полей одновременно?",
+          "source_code": null
+        },
+        {
+          "id": 629,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Что такое CheckConstraint и какую задачу решает?",
+          "source_code": null
+        },
+        {
+          "id": 630,
+          "source_page": 29,
+          "is_priority": true,
+          "question": "Что такое db_index=True и чем он отличается от объявления индекса через Meta.indexes?",
+          "source_code": null
+        },
+        {
+          "id": 631,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как увидеть SQL, сгенерированный QuerySet?",
+          "source_code": null
+        },
+        {
+          "id": 632,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Что делает QuerySet.iterator() и когда он полезен?",
+          "source_code": null
+        },
+        {
+          "id": 633,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Почему QuerySet может выполнить запрос повторно при другом способе оценки?",
+          "source_code": null
+        },
+        {
+          "id": 634,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как правильно реализовать сортировку с учётом отсутствующих значений?",
+          "source_code": null
+        },
+        {
+          "id": 635,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как безопасно обработать гонку при попытке создать запись с уникальным ключом?",
+          "source_code": null
+        },
+        {
+          "id": 636,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Когда Django signal лучше заменить явным вызовом сервиса?",
+          "source_code": null
+        },
+        {
+          "id": 637,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Чем on_commit() отличается от немедленного запуска побочного действия внутри транзакции?",
+          "source_code": null
+        },
+        {
+          "id": 638,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как избежать отправки email, если транзакция по созданию заказа была откатана?",
+          "source_code": null
+        },
+        {
+          "id": 639,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "В чём разница между select_for_update() и обновлением через F()?",
+          "source_code": null
+        },
+        {
+          "id": 640,
+          "source_page": 29,
+          "is_priority": true,
+          "question": "Как тестировать откат транзакции при возникновении исключения?",
+          "source_code": null
+        },
+        {
+          "id": 641,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как ограничить количество одновременно открытых соединений к PostgreSQL?",
+          "source_code": null
+        },
+        {
+          "id": 642,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как бы ты оптимизировал страницу Django Admin с тысячами связанных записей?",
+          "source_code": null
+        }
+      ],
+      "category": "Django ORM",
+      "subject_id": "django"
+    },
+    {
+      "id": 23,
+      "title": "SQL: практические запросы и оптимизация",
+      "questions": [
+        {
+          "id": 643,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Напиши SQL-запрос для выбора второго по величине значения зарплаты.",
+          "source_code": null
+        },
+        {
+          "id": 644,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как найти дублирующиеся email в таблице пользователей?",
+          "source_code": null
+        },
+        {
+          "id": 645,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как удалить дубли, оставив запись с наименьшим ID?",
+          "source_code": null
+        },
+        {
+          "id": 646,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как найти три самых дорогих товара в каждой категории?",
+          "source_code": null
+        },
+        {
+          "id": 647,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как посчитать накопительную сумму заказов по дням?",
+          "source_code": null
+        },
+        {
+          "id": 648,
+          "source_page": 29,
+          "is_priority": true,
+          "question": "Как найти пользователей, совершивших больше трёх заказов за последний месяц?",
+          "source_code": null
+        },
+        {
+          "id": 649,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Как получить количество заказов по каждому месяцу, включая месяцы без заказов?",
+          "source_code": null
+        },
+        {
+          "id": 650,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Почему SELECT * может быть нежелателен в production-коде?",
+          "source_code": null
+        },
+        {
+          "id": 651,
+          "source_page": 29,
+          "is_priority": false,
+          "question": "Чем EXISTS отличается от IN и когда выбор может повлиять на план выполнения?",
+          "source_code": null
+        },
+        {
+          "id": 652,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что такое антисоединение (anti-join) и как его выразить через NOT EXISTS?",
+          "source_code": null
+        },
+        {
+          "id": 653,
+          "source_page": 30,
+          "is_priority": true,
+          "question": "Как работает COALESCE() и зачем он нужен?",
+          "source_code": null
+        },
+        {
+          "id": 654,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Как использовать CASE WHEN для группировки записей по диапазонам?",
+          "source_code": null
+        },
+        {
+          "id": 655,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что происходит при сравнении даты и timestamp в PostgreSQL?",
+          "source_code": null
+        },
+        {
+          "id": 656,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Чем timestamp with time zone отличается от timestamp without time zone?",
+          "source_code": null
+        },
+        {
+          "id": 657,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что такое ON CONFLICT в PostgreSQL?",
+          "source_code": null
+        },
+        {
+          "id": 658,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Как атомарно увеличить счётчик в одной SQL-команде?",
+          "source_code": null
+        },
+        {
+          "id": 659,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Как выполнить пакетное обновление нескольких тысяч строк эффективно?",
+          "source_code": null
+        },
+        {
+          "id": 660,
+          "source_page": 30,
+          "is_priority": true,
+          "question": "Чем пагинация через OFFSET отличается от keyset pagination?",
+          "source_code": null
+        },
+        {
+          "id": 661,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Почему большой OFFSET может приводить к медленному ответу?",
+          "source_code": null
+        },
+        {
+          "id": 662,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Почему индекс может не использоваться, даже если он существует?",
+          "source_code": null
+        },
+        {
+          "id": 663,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что означают Seq Scan и Index Scan в плане запроса?",
+          "source_code": null
+        },
+        {
+          "id": 664,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "В чём польза частичного (partial) индекса?",
+          "source_code": null
+        },
+        {
+          "id": 665,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Для чего нужны соединения по пулу (connection pooling)?",
+          "source_code": null
+        },
+        {
+          "id": 666,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что такое MVCC и как он связан с конкурентными транзакциями?",
+          "source_code": null
+        }
+      ],
+      "category": "SQL / PostgreSQL",
+      "subject_id": "sql"
+    },
+    {
+      "id": 24,
+      "title": "Тестирование, отладка и качество кода",
+      "questions": [
+        {
+          "id": 667,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что такое unit test и чем он отличается от integration test?",
+          "source_code": null
+        },
+        {
+          "id": 668,
+          "source_page": 30,
+          "is_priority": true,
+          "question": "Чем end-to-end тест отличается от интеграционного?",
+          "source_code": null
+        },
+        {
+          "id": 669,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что такое pytest и почему его часто используют с Python?",
+          "source_code": null
+        },
+        {
+          "id": 670,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Как написать простой тест с assert в pytest?",
+          "source_code": null
+        },
+        {
+          "id": 671,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Для чего нужны pytest fixtures?",
+          "source_code": null
+        },
+        {
+          "id": 672,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Чем fixture со scope function отличается от session?",
+          "source_code": null
+        },
+        {
+          "id": 673,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что такое parameterized test?",
+          "source_code": null
+        },
+        {
+          "id": 674,
+          "source_page": 30,
+          "is_priority": true,
+          "question": "Для чего используются mock-объекты?",
+          "source_code": null
+        },
+        {
+          "id": 675,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Когда mocking помогает, а когда скрывает реальные проблемы?",
+          "source_code": null
+        },
+        {
+          "id": 676,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Как протестировать endpoint Django или FastAPI без запуска отдельного сервера?",
+          "source_code": null
+        },
+        {
+          "id": 677,
+          "source_page": 30,
+          "is_priority": false,
+          "question": "Что такое TestClient в FastAPI?",
+          "source_code": null
+        },
+        {
+          "id": 678,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Как протестировать обращение к базе данных с откатом изменений после теста?",
+          "source_code": null
+        },
+        {
+          "id": 679,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Как проверить, что API возвращает правильный код ошибки?",
+          "source_code": null
+        },
+        {
+          "id": 680,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Как протестировать endpoint с авторизацией и permissions?",
+          "source_code": null
+        },
+        {
+          "id": 681,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что такое test coverage и почему 100% coverage не гарантирует качество?",
+          "source_code": null
+        },
+        {
+          "id": 682,
+          "source_page": 31,
+          "is_priority": true,
+          "question": "Чем линтер отличается от статического анализатора типов?",
+          "source_code": null
+        },
+        {
+          "id": 683,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что проверяют mypy или pyright?",
+          "source_code": null
+        },
+        {
+          "id": 684,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что такое traceback в Python?",
+          "source_code": null
+        },
+        {
+          "id": 685,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Как использовать breakpoint() или отладчик IDE для поиска ошибки?",
+          "source_code": null
+        },
+        {
+          "id": 686,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Чем logging отличается от print() при отладке backend?",
+          "source_code": null
+        },
+        {
+          "id": 687,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Почему нельзя писать пароли, токены и персональные данные в логи?",
+          "source_code": null
+        },
+        {
+          "id": 688,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Как воспроизвести баг, который возникает только у одного пользователя?",
+          "source_code": null
+        },
+        {
+          "id": 689,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Как искать причину нестабильного теста (flaky test)?",
+          "source_code": null
+        },
+        {
+          "id": 690,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что такое regression test и зачем он нужен после исправления бага?",
+          "source_code": null
+        },
+        {
+          "id": 691,
+          "source_page": 31,
+          "is_priority": true,
+          "question": "Как бы ты построил минимальный набор тестов для API интернет-магазина?",
+          "source_code": null
+        }
+      ],
+      "category": "Тестирование",
+      "subject_id": "testing"
+    },
+    {
+      "id": 25,
+      "title": "Git, Linux, окружение, командная работа",
+      "questions": [
+        {
+          "id": 692,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что такое Git и чем он отличается от GitHub?",
+          "source_code": null
+        },
+        {
+          "id": 693,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Чем рабочая директория отличается от staging area?",
+          "source_code": null
+        },
+        {
+          "id": 694,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что делают git add, git commit и git push?",
+          "source_code": null
+        },
+        {
+          "id": 695,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Зачем нужны ветки (branches) в Git?",
+          "source_code": null
+        },
+        {
+          "id": 696,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Чем git merge отличается от git rebase?",
+          "source_code": null
+        },
+        {
+          "id": 697,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что такое merge conflict и как его разрешить?",
+          "source_code": null
+        },
+        {
+          "id": 698,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Как отменить изменения в ещё не добавленном в commit файле?",
+          "source_code": null
+        },
+        {
+          "id": 699,
+          "source_page": 31,
+          "is_priority": true,
+          "question": "Чем git revert отличается от git reset?",
+          "source_code": null
+        },
+        {
+          "id": 700,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Когда полезен git stash?",
+          "source_code": null
+        },
+        {
+          "id": 701,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Как найти коммит, который сломал приложение?",
+          "source_code": null
+        },
+        {
+          "id": 702,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что такое Pull Request и зачем делать code review?",
+          "source_code": null
+        },
+        {
+          "id": 703,
+          "source_page": 31,
+          "is_priority": false,
+          "question": "Что стоит проверить перед отправкой PR?",
+          "source_code": null
+        },
+        {
+          "id": 704,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Почему нельзя коммитить .env и секреты?",
+          "source_code": null
+        },
+        {
+          "id": 705,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Что такое .gitignore и почему уже отслеживаемый файл не исчезает после его добавления?",
+          "source_code": null
+        },
+        {
+          "id": 706,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Как работает команда pwd в Linux?",
+          "source_code": null
+        },
+        {
+          "id": 707,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Чем команды ls, cd, mkdir, rm и cp отличаются по назначению?",
+          "source_code": null
+        },
+        {
+          "id": 708,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Как вывести последние 100 строк лог-файла?",
+          "source_code": null
+        },
+        {
+          "id": 709,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Для чего используются grep, find и tail?",
+          "source_code": null
+        },
+        {
+          "id": 710,
+          "source_page": 32,
+          "is_priority": true,
+          "question": "Чем права доступа r, w, x отличаются друг от друга?",
+          "source_code": null
+        },
+        {
+          "id": 711,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Что означает chmod 755?",
+          "source_code": null
+        },
+        {
+          "id": 712,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Как посмотреть запущенные процессы в Linux?",
+          "source_code": null
+        },
+        {
+          "id": 713,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Как завершить процесс, занявший нужный порт?",
+          "source_code": null
+        },
+        {
+          "id": 714,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Что такое переменные окружения и как прочитать их в Python?",
+          "source_code": null
+        },
+        {
+          "id": 715,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Зачем нужен SSH и чем ключи удобнее входа по паролю?",
+          "source_code": null
+        },
+        {
+          "id": 716,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Как диагностировать ситуацию, когда backend отвечает локально, но недоступен снаружи сервера?",
+          "source_code": null
+        }
+      ],
+      "category": "Git / Linux",
+      "subject_id": "git-linux"
+    },
+    {
+      "id": 26,
+      "title": "Redis, Celery и кэширование",
+      "questions": [
+        {
+          "id": 717,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Что такое Redis и какие задачи он решает в backend?",
+          "source_code": null
+        },
+        {
+          "id": 718,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Чем in-memory хранилище отличается от PostgreSQL?",
+          "source_code": null
+        },
+        {
+          "id": 719,
+          "source_page": 32,
+          "is_priority": true,
+          "question": "Для чего Redis используют как cache?",
+          "source_code": null
+        },
+        {
+          "id": 720,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Что такое TTL записи в кэше?",
+          "source_code": null
+        },
+        {
+          "id": 721,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Что такое cache hit и cache miss?",
+          "source_code": null
+        },
+        {
+          "id": 722,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Какой риск возникает при устаревших данных в кэше?",
+          "source_code": null
+        },
+        {
+          "id": 723,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Что такое cache invalidation и почему это сложная задача?",
+          "source_code": null
+        },
+        {
+          "id": 724,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Чем cache-aside отличается от write-through?",
+          "source_code": null
+        },
+        {
+          "id": 725,
+          "source_page": 32,
+          "is_priority": true,
+          "question": "Что такое Celery и зачем он нужен в Django-проекте?",
+          "source_code": null
+        },
+        {
+          "id": 726,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Что такое task queue и почему она полезна?",
+          "source_code": null
+        },
+        {
+          "id": 727,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Чем брокер сообщений отличается от backend для хранения результатов задач?",
+          "source_code": null
+        },
+        {
+          "id": 728,
+          "source_page": 32,
+          "is_priority": false,
+          "question": "Почему Redis может использоваться как брокер Celery?",
+          "source_code": null
+        },
+        {
+          "id": 729,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Как передать задачу на выполнение через delay()?",
+          "source_code": null
+        },
+        {
+          "id": 730,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Что происходит, если worker Celery не запущен?",
+          "source_code": null
+        },
+        {
+          "id": 731,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Как реализовать повторную попытку обработки задачи после временного сбоя?",
+          "source_code": null
+        },
+        {
+          "id": 732,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Почему фоновую задачу желательно делать идемпотентной?",
+          "source_code": null
+        },
+        {
+          "id": 733,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Что может произойти при повторной доставке сообщения в очередь?",
+          "source_code": null
+        },
+        {
+          "id": 734,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Когда стоит использовать периодические задачи Celery Beat?",
+          "source_code": null
+        },
+        {
+          "id": 735,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Почему долгую задачу не стоит выполнять непосредственно в HTTP-request?",
+          "source_code": null
+        },
+        {
+          "id": 736,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Чем Celery отличается от FastAPI BackgroundTasks?",
+          "source_code": null
+        },
+        {
+          "id": 737,
+          "source_page": 33,
+          "is_priority": true,
+          "question": "Как отслеживать ошибки фоновых задач?",
+          "source_code": null
+        },
+        {
+          "id": 738,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Как избежать одновременного выполнения одной периодической задачи в нескольких worker'ах?",
+          "source_code": null
+        }
+      ],
+      "category": "Инфраструктура",
+      "subject_id": "redis"
+    },
+    {
+      "id": 27,
+      "title": "Безопасность и HTTP: углублённые вопросы",
+      "questions": [
+        {
+          "id": 739,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Чем Basic Auth отличается от Bearer Token?",
+          "source_code": null
+        },
+        {
+          "id": 740,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Почему access token не стоит передавать в query string?",
+          "source_code": null
+        },
+        {
+          "id": 741,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Что такое OAuth 2.0 на концептуальном уровне?",
+          "source_code": null
+        },
+        {
+          "id": 742,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Чем OAuth 2.0 отличается от OpenID Connect?",
+          "source_code": null
+        },
+        {
+          "id": 743,
+          "source_page": 33,
+          "is_priority": true,
+          "question": "Что такое принцип минимальных привилегий при доступе к API?",
+          "source_code": null
+        },
+        {
+          "id": 744,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Почему нельзя доверять ID пользователя, переданному клиентом при изменении чужих данных?",
+          "source_code": null
+        },
+        {
+          "id": 745,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Что такое IDOR (небезопасный доступ к объектам по идентификатору)?",
+          "source_code": null
+        },
+        {
+          "id": 746,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Как сделать проверку принадлежности объекта пользователю?",
+          "source_code": null
+        },
+        {
+          "id": 747,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Почему HTTPS не заменяет авторизацию и проверку входных данных?",
+          "source_code": null
+        },
+        {
+          "id": 748,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Чем отличается валидация данных от экранирования данных?",
+          "source_code": null
+        },
+        {
+          "id": 749,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Для чего нужен Content-Type в HTTP?",
+          "source_code": null
+        },
+        {
+          "id": 750,
+          "source_page": 33,
+          "is_priority": true,
+          "question": "Что такое Accept и как API использует согласование формата ответа?",
+          "source_code": null
+        },
+        {
+          "id": 751,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Как работает preflight-запрос CORS?",
+          "source_code": null
+        },
+        {
+          "id": 752,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Что означает SameSite=Lax и чем он отличается от Strict и None?",
+          "source_code": null
+        },
+        {
+          "id": 753,
+          "source_page": 33,
+          "is_priority": false,
+          "question": "Почему CSRF-защита особенно важна при аутентификации через cookies?",
+          "source_code": null
+        },
+        {
+          "id": 754,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как хранить JWT в браузере и какие компромиссы безопасности есть у разных вариантов?",
+          "source_code": null
+        },
+        {
+          "id": 755,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Что такое rate limiting и как выбрать ключ ограничения запросов?",
+          "source_code": null
+        },
+        {
+          "id": 756,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Для чего используются request ID и correlation ID в логах?",
+          "source_code": null
+        },
+        {
+          "id": 757,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Какие данные нельзя возвращать в тексте ошибки API?",
+          "source_code": null
+        },
+        {
+          "id": 758,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как безопасно принимать файлы, загружаемые пользователями?",
+          "source_code": null
+        }
+      ],
+      "category": "HTTP / Security",
+      "subject_id": "security"
+    },
+    {
+      "id": 28,
+      "title": "Дополнительные архитектурные сценарии",
+      "questions": [
+        {
+          "id": 759,
+          "source_page": 34,
+          "is_priority": true,
+          "question": "Как бы ты разделил backend на слои API, business logic и data access?",
+          "source_code": null
+        },
+        {
+          "id": 760,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты спроектировал API списка друзей с запросами на добавление в друзья?",
+          "source_code": null
+        },
+        {
+          "id": 761,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты организовал роли admin, volunteer и user с разными правами?",
+          "source_code": null
+        },
+        {
+          "id": 762,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты реализовал поиск ближайших заявок по городу без точной геолокации пользователя?",
+          "source_code": null
+        },
+        {
+          "id": 763,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты добавил аудит важных действий администратора?",
+          "source_code": null
+        },
+        {
+          "id": 764,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты реализовал soft delete и восстановление удалённых записей?",
+          "source_code": null
+        },
+        {
+          "id": 765,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты избежал дублирования заказа при повторной отправке POST-запроса?",
+          "source_code": null
+        },
+        {
+          "id": 766,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты безопасно обработал webhook от внешней платёжной системы?",
+          "source_code": null
+        },
+        {
+          "id": 767,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты проверял подпись webhook и защищался от повторной доставки?",
+          "source_code": null
+        },
+        {
+          "id": 768,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты добавил версионирование API без поломки старых клиентов?",
+          "source_code": null
+        },
+        {
+          "id": 769,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты организовал загрузку аватаров с ограничением размера и типа файла?",
+          "source_code": null
+        },
+        {
+          "id": 770,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты реализовал фильтрацию, сортировку и пагинацию с проверкой разрешённых параметров?",
+          "source_code": null
+        },
+        {
+          "id": 771,
+          "source_page": 34,
+          "is_priority": true,
+          "question": "Как бы ты ограничил частоту отправки писем восстановления пароля?",
+          "source_code": null
+        },
+        {
+          "id": 772,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты реализовал журнал операций без возможности незаметного изменения истории?",
+          "source_code": null
+        },
+        {
+          "id": 773,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты реализовал кэш для популярных товаров и обновлял его при смене цены?",
+          "source_code": null
+        },
+        {
+          "id": 774,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты спроектировал систему уведомлений после выполнения фоновой задачи?",
+          "source_code": null
+        },
+        {
+          "id": 775,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Что бы ты делал, если PostgreSQL на production перестал отвечать?",
+          "source_code": null
+        },
+        {
+          "id": 776,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты нашёл узкое место при пиковом количестве запросов?",
+          "source_code": null
+        },
+        {
+          "id": 777,
+          "source_page": 34,
+          "is_priority": false,
+          "question": "Как бы ты сделал откат деплоя после неудачной миграции базы данных?",
+          "source_code": null
+        },
+        {
+          "id": 778,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как бы ты организовал мониторинг статуса API и проверку здоровья сервиса?",
+          "source_code": null
+        },
+        {
+          "id": 779,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как бы ты обеспечил секретность пользовательских данных при создании тестовой базы?",
+          "source_code": null
+        },
+        {
+          "id": 780,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как бы ты оценил задачу, если половина требований заказчика не определена?",
+          "source_code": null
+        }
+      ],
+      "category": "Практика / Сценарии",
+      "subject_id": "architecture"
+    },
+    {
+      "id": 29,
+      "title": "Вопросы про опыт, решения и обучение",
+      "questions": [
+        {
+          "id": 781,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Расскажи о самом сложном Python-проекте, который ты делал самостоятельно.",
+          "source_code": null
+        },
+        {
+          "id": 782,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Почему ты выбрал Django или FastAPI для своего проекта?",
+          "source_code": null
+        },
+        {
+          "id": 783,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Опиши ошибку, которую было трудно найти: как ты её диагностировал?",
+          "source_code": null
+        },
+        {
+          "id": 784,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как ты организуешь работу с Git в собственном проекте?",
+          "source_code": null
+        },
+        {
+          "id": 785,
+          "source_page": 35,
+          "is_priority": true,
+          "question": "Какие части backend-проекта ты можешь объяснить от HTTP-запроса до записи в базе данных?",
+          "source_code": null
+        },
+        {
+          "id": 786,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Какую задачу ты сначала реализовал неправильно и затем улучшил?",
+          "source_code": null
+        },
+        {
+          "id": 787,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как ты проверяешь, что нашёл верное решение, если сталкиваешься с неизвестной технологией?",
+          "source_code": null
+        },
+        {
+          "id": 788,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как бы ты объяснил нетехническому человеку, зачем нужен Docker?",
+          "source_code": null
+        },
+        {
+          "id": 789,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Что для тебя означает «код готов к production»?",
+          "source_code": null
+        },
+        {
+          "id": 790,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Какой принцип чистого кода ты стараешься соблюдать и почему?",
+          "source_code": null
+        },
+        {
+          "id": 791,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как бы ты поступил, если ревьюер попросил переделать твой код?",
+          "source_code": null
+        },
+        {
+          "id": 792,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как ты реагируешь на замечания, с которыми не согласен?",
+          "source_code": null
+        },
+        {
+          "id": 793,
+          "source_page": 35,
+          "is_priority": true,
+          "question": "Что будешь делать, если получил задачу, которую пока не умеешь выполнять?",
+          "source_code": null
+        },
+        {
+          "id": 794,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как ты разделишь большую задачу на небольшие этапы?",
+          "source_code": null
+        },
+        {
+          "id": 795,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Что делать, если дедлайн близко, а функциональность ещё не протестирована?",
+          "source_code": null
+        },
+        {
+          "id": 796,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "В какой момент стоит просить более опытного разработчика о помощи?",
+          "source_code": null
+        },
+        {
+          "id": 797,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как ты определяешь приоритет между исправлением бага и разработкой новой функции?",
+          "source_code": null
+        },
+        {
+          "id": 798,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Расскажи о том, как ты освоил новую библиотеку или фреймворк.",
+          "source_code": null
+        },
+        {
+          "id": 799,
+          "source_page": 35,
+          "is_priority": false,
+          "question": "Как бы ты объяснил выбор SQL вместо NoSQL для своего приложения?",
+          "source_code": null
+        },
+        {
+          "id": 800,
+          "source_page": 36,
+          "is_priority": false,
+          "question": "Какие три темы backend-разработки ты хочешь подтянуть в ближайшие месяцы и почему?",
+          "source_code": null
+        }
+      ],
+      "category": "Поведенческие",
+      "subject_id": "experience"
+    }
+  ]
+}

@@ -1,0 +1,832 @@
+{
+  "subject_id": "git-linux",
+  "questions": [
+    {
+      "id": "bank-692",
+      "version": 1,
+      "source_question_id": 692,
+      "lesson_id": "git-linux-25-git-basics",
+      "concept_id": "concept-692",
+      "type": "single_choice",
+      "prompt": "Что такое Git и чем он отличается от GitHub?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Git — система контроля версий, GitHub — сервис для хостинга репозиториев",
+          "explanation": "Верно. Git работает и без GitHub, а GitHub добавляет хостинг, PR, review и CI."
+        },
+        {
+          "id": "b",
+          "text": "Git — сокращённое название GitHub, это один и тот же продукт",
+          "explanation": "Git — независимая программа. GitHub лишь один из сервисов, использующих Git."
+        },
+        {
+          "id": "c",
+          "text": "Git — облачный сервис, а GitHub — консольная программа для коммитов",
+          "explanation": "Роли перепутаны: коммиты делает локальный Git, а GitHub работает в облаке."
+        },
+        {
+          "id": "d",
+          "text": "Git хранит только последнюю версию файлов, а всю историю коммитов хранит сервер GitHub",
+          "explanation": "Полная история лежит в каждом локальном клоне в каталоге .git."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-693",
+      "version": 1,
+      "source_question_id": 693,
+      "lesson_id": "git-linux-25-git-basics",
+      "concept_id": "concept-693",
+      "type": "single_choice",
+      "prompt": "Чем рабочая директория отличается от staging area?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Рабочая директория хранит локальные коммиты, а staging area — копии удалённых веток с сервера",
+          "explanation": "Коммиты хранит репозиторий, а удалённые ветки — отдельные ссылки вроде origin/main."
+        },
+        {
+          "id": "b",
+          "text": "Рабочая директория — файлы на диске, staging area — изменения для следующего коммита",
+          "explanation": "Верно. git add переносит состояние файла из рабочей директории в индекс."
+        },
+        {
+          "id": "c",
+          "text": "Staging area — это копия репозитория на сервере перед git push",
+          "explanation": "Индекс локален и описывает следующий коммит. С сервером он не связан."
+        },
+        {
+          "id": "d",
+          "text": "Это одно и то же: git add лишь проверяет синтаксис файлов",
+          "explanation": "git add не проверяет код. Он добавляет текущее содержимое файла в индекс."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-694",
+      "version": 1,
+      "source_question_id": 694,
+      "lesson_id": "git-linux-25-git-basics",
+      "concept_id": "concept-693",
+      "type": "single_choice",
+      "prompt": "Что делают git add, git commit и git push?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "add создаёт ветку, commit сливает её с main, push удаляет ветку",
+          "explanation": "Ветки создают git branch или git switch -c, а сливают через git merge."
+        },
+        {
+          "id": "b",
+          "text": "add отправляет файл на сервер, commit сохраняет его там, push проверяет тесты в CI",
+          "explanation": "add работает локально, а тесты запускает CI, а не git push."
+        },
+        {
+          "id": "c",
+          "text": "add помещает изменения в индекс, commit сохраняет локально, push отправляет",
+          "explanation": "Верно. push отправляет локальные коммиты в удалённый репозиторий."
+        },
+        {
+          "id": "d",
+          "text": "add и commit синонимы, а push сохраняет коммит в локальной истории",
+          "explanation": "Коммит уже локальный. push передаёт его на сервер."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-695",
+      "version": 1,
+      "source_question_id": 695,
+      "lesson_id": "git-linux-25-git-basics",
+      "concept_id": "concept-695",
+      "type": "single_choice",
+      "prompt": "Зачем нужны ветки (branches) в Git?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы хранить резервные копии репозитория на разных серверах",
+          "explanation": "Копии на серверах — это удалённые репозитории, а не ветки."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы разделить проект на независимые репозитории для каждой команды",
+          "explanation": "Ветки живут в одном репозитории и имеют общую историю."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы Git мог сжимать историю и удалять старые коммиты",
+          "explanation": "Ветки не сжимают историю. Это делают упаковка объектов и сборка мусора."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы вести фичу или фикс изолированно от main и затем слить",
+          "explanation": "Верно. Ветка — дешёвый указатель на коммит для параллельной работы."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-696",
+      "version": 1,
+      "source_question_id": 696,
+      "lesson_id": "git-linux-25-git-basics",
+      "concept_id": "concept-695",
+      "type": "single_choice",
+      "prompt": "Чем git merge отличается от git rebase?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "merge объединяет истории, rebase переносит коммиты с новыми хешами",
+          "explanation": "Верно. Поэтому rebase не делают для опубликованной общей ветки."
+        },
+        {
+          "id": "b",
+          "text": "rebase сохраняет хеши коммитов, а merge всегда их пересоздаёт",
+          "explanation": "Наоборот: merge не меняет существующие коммиты, а rebase создаёт копии."
+        },
+        {
+          "id": "c",
+          "text": "merge работает только локально, а rebase только на сервере",
+          "explanation": "Обе команды выполняются в локальном репозитории."
+        },
+        {
+          "id": "d",
+          "text": "rebase удаляет вторую ветку, а merge оставляет обе ветки",
+          "explanation": "Ни одна из команд не удаляет ветки. Их удаляют через git branch -d."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-697",
+      "version": 1,
+      "source_question_id": 697,
+      "lesson_id": "git-linux-25-git-basics",
+      "concept_id": "concept-697",
+      "type": "single_choice",
+      "prompt": "Что такое merge conflict и как его разрешить?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Ошибка сети при push; нужно повторить push с флагом --force",
+          "explanation": "Конфликт возникает локально при слиянии, а --force перезапишет чужую работу."
+        },
+        {
+          "id": "b",
+          "text": "Ветки изменили одни строки; правим файл, git add и завершаем слияние",
+          "explanation": "Верно. После удаления маркеров файл добавляют в индекс и делают коммит."
+        },
+        {
+          "id": "c",
+          "text": "Две ветки с одним именем; одну из них нужно переименовать",
+          "explanation": "Имена веток в репозитории уникальны, конфликт касается содержимого файлов."
+        },
+        {
+          "id": "d",
+          "text": "Git сам выбрал новую версию файла; достаточно сделать git pull",
+          "explanation": "При конфликте Git останавливается и не выбирает версию сам."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-698",
+      "version": 1,
+      "source_question_id": 698,
+      "lesson_id": "git-linux-25-git-basics",
+      "concept_id": "concept-698",
+      "type": "single_choice",
+      "prompt": "Как отменить изменения в отслеживаемом файле, которые ещё не добавлены в индекс и не закоммичены?",
+      "adaptation_reason": "Исходный вопрос не уточняет, добавлены ли правки в индекс. Для staged-изменений нужна другая команда, поэтому ситуация конкретизирована.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Выполнить git revert HEAD, чтобы отменить последние правки",
+          "explanation": "revert отменяет коммит, а незакоммиченные правки файла он не затрагивает."
+        },
+        {
+          "id": "b",
+          "text": "Выполнить git push --force, чтобы сервер перезаписал файл",
+          "explanation": "push отправляет коммиты на сервер и не меняет рабочую директорию."
+        },
+        {
+          "id": "c",
+          "text": "Выполнить git restore <файл>, чтобы вернуть версию из индекса",
+          "explanation": "Верно. В старых версиях Git то же делает git checkout -- <файл>."
+        },
+        {
+          "id": "d",
+          "text": "Выполнить git rm --cached <файл>, чтобы вернуть прежний текст",
+          "explanation": "Эта команда убирает файл из отслеживания, а правки на диске остаются."
+        }
+      ],
+      "code": null,
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-699",
+      "version": 1,
+      "source_question_id": 699,
+      "lesson_id": "git-linux-25-git-basics",
+      "concept_id": "concept-698",
+      "type": "single_choice",
+      "prompt": "Чем git revert отличается от git reset?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "revert удаляет коммит из истории, а reset создаёт обратный коммит",
+          "explanation": "Роли перепутаны: обратный коммит создаёт revert, а reset сдвигает ветку."
+        },
+        {
+          "id": "b",
+          "text": "revert отменяет только индекс, а reset только рабочую директорию",
+          "explanation": "revert работает с коммитами. reset в разных режимах меняет указатель, индекс и файлы."
+        },
+        {
+          "id": "c",
+          "text": "Это синонимы, revert просто оставлен для совместимости",
+          "explanation": "Команды работают по-разному и подходят для разных ситуаций."
+        },
+        {
+          "id": "d",
+          "text": "revert добавляет коммит-отмену, а reset сдвигает ветку назад",
+          "explanation": "Верно. reset переписывает историю, поэтому для общих веток выбирают revert."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-700",
+      "version": 1,
+      "source_question_id": 700,
+      "lesson_id": "git-linux-25-team-workflow",
+      "concept_id": "concept-700",
+      "type": "single_choice",
+      "prompt": "Когда полезен git stash?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Когда нужно срочно сменить ветку, не коммитя незаконченные правки",
+          "explanation": "Верно. stash откладывает правки, а pop потом возвращает их."
+        },
+        {
+          "id": "b",
+          "text": "Когда нужно навсегда удалить старые коммиты из истории ветки",
+          "explanation": "stash не трогает историю коммитов, он работает с незакоммиченными правками."
+        },
+        {
+          "id": "c",
+          "text": "Когда нужно отправить незаконченные правки коллеге на сервер",
+          "explanation": "Записи stash локальные и по умолчанию не отправляются через push."
+        },
+        {
+          "id": "d",
+          "text": "Когда нужно слить две ветки без создания merge-коммита",
+          "explanation": "Для этого служат fast-forward merge или rebase, а не stash."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-701",
+      "version": 1,
+      "source_question_id": 701,
+      "lesson_id": "git-linux-25-team-workflow",
+      "concept_id": "concept-700",
+      "type": "single_choice",
+      "prompt": "Как найти коммит, который сломал приложение?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Откатить ветку через git reset --hard на месяц назад и сравнить",
+          "explanation": "Это теряет коммиты и не показывает, какой именно из них сломал код."
+        },
+        {
+          "id": "b",
+          "text": "Запустить git bisect с хорошим и плохим коммитами и проверкой",
+          "explanation": "Верно. Бинарный поиск находит первый плохой коммит за O(log n) шагов."
+        },
+        {
+          "id": "c",
+          "text": "Выполнить git stash, ведь он хранит список сломанных коммитов",
+          "explanation": "stash откладывает незакоммиченные правки и ничего не знает об ошибках."
+        },
+        {
+          "id": "d",
+          "text": "Выполнить git status, он отмечает коммиты с упавшими тестами",
+          "explanation": "git status показывает состояние файлов, а не результаты тестов."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-702",
+      "version": 1,
+      "source_question_id": 702,
+      "lesson_id": "git-linux-25-team-workflow",
+      "concept_id": "concept-702",
+      "type": "single_choice",
+      "prompt": "Что такое Pull Request и зачем делать code review?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Команда git для скачивания изменений; review ускоряет git pull",
+          "explanation": "PR — функция хостинга, а не команда Git, и с git pull не связан."
+        },
+        {
+          "id": "b",
+          "text": "Автоматический деплой ветки; review заменяет тесты в CI",
+          "explanation": "PR сам по себе не деплоит, а review дополняет тесты, но не заменяет их."
+        },
+        {
+          "id": "c",
+          "text": "Запрос на слияние ветки; review ловит ошибки до попадания в main",
+          "explanation": "Верно. Review также распространяет знание кода по команде."
+        },
+        {
+          "id": "d",
+          "text": "Запрос доступа к репозиторию; review проверяет права участника",
+          "explanation": "Права выдаются в настройках репозитория, а PR предлагает изменения кода."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-703",
+      "version": 1,
+      "source_question_id": 703,
+      "lesson_id": "git-linux-25-team-workflow",
+      "concept_id": "concept-702",
+      "type": "single_choice",
+      "prompt": "Что стоит проверить перед отправкой PR?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Только то, что ветка называется по шаблону, остальное проверит ревьюер",
+          "explanation": "Перекладывать очевидные проверки на ревьюера — пустая трата его времени."
+        },
+        {
+          "id": "b",
+          "text": "Что все коммиты сжаты в один и отправлены через push --force в main",
+          "explanation": "В main напрямую не пушат, а force push в общую ветку опасен."
+        },
+        {
+          "id": "c",
+          "text": "Что в diff попал .env, чтобы ревьюер мог запустить проект",
+          "explanation": "Секреты нельзя коммитить. Для запуска служит .env.example без значений."
+        },
+        {
+          "id": "d",
+          "text": "Актуальность с main, линтер, тесты, чистый diff и понятное описание",
+          "explanation": "Верно. Так ревьюер сосредоточится на логике, а не на очевидных ошибках."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-704",
+      "version": 1,
+      "source_question_id": 704,
+      "lesson_id": "git-linux-25-team-workflow",
+      "concept_id": "concept-704",
+      "type": "single_choice",
+      "prompt": "Почему нельзя коммитить .env и секреты?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Секрет навсегда остаётся в истории и во всех клонах репозитория",
+          "explanation": "Верно. Удаление файла новым коммитом не стирает его из прошлых коммитов."
+        },
+        {
+          "id": "b",
+          "text": "Git не умеет хранить файлы, имя которых начинается с точки",
+          "explanation": "Git хранит такие файлы, например .gitignore. Проблема в утечке данных."
+        },
+        {
+          "id": "c",
+          "text": "В приватном репозитории можно, риск есть только в публичном",
+          "explanation": "Приватный репозиторий читают все участники, CI и любые утёкшие клоны."
+        },
+        {
+          "id": "d",
+          "text": "Git шифрует .env, и другие разработчики не смогут его прочитать",
+          "explanation": "Git ничего не шифрует: содержимое доступно любому с доступом к репозиторию."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-705",
+      "version": 1,
+      "source_question_id": 705,
+      "lesson_id": "git-linux-25-team-workflow",
+      "concept_id": "concept-704",
+      "type": "single_choice",
+      "prompt": "Что такое .gitignore и почему уже отслеживаемый файл не исчезает после его добавления?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Это список удаляемых файлов; он сработает после следующего git pull",
+          "explanation": ".gitignore ничего не удаляет и не зависит от pull."
+        },
+        {
+          "id": "b",
+          "text": "Шаблоны для неотслеживаемых файлов; отслеживаемый убирают git rm --cached",
+          "explanation": "Верно. Правила не действуют на файлы, уже находящиеся в индексе."
+        },
+        {
+          "id": "c",
+          "text": "Это настройка сервера; правила применяются только на GitHub",
+          "explanation": ".gitignore читает локальный Git при git status и git add."
+        },
+        {
+          "id": "d",
+          "text": "Это файл шифрования; отслеживаемый файл скрыт, но пока виден в выводе",
+          "explanation": ".gitignore не шифрует файлы, а лишь исключает их из добавления."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-706",
+      "version": 1,
+      "source_question_id": 706,
+      "lesson_id": "git-linux-25-shell",
+      "concept_id": "concept-706",
+      "type": "single_choice",
+      "prompt": "Как работает команда pwd в Linux?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Меняет пароль текущего пользователя в системе",
+          "explanation": "Пароль меняет команда passwd, а не pwd."
+        },
+        {
+          "id": "b",
+          "text": "Показывает список файлов в текущем каталоге",
+          "explanation": "Содержимое каталога показывает ls."
+        },
+        {
+          "id": "c",
+          "text": "Выводит абсолютный путь текущего рабочего каталога",
+          "explanation": "Верно. От этого каталога считаются относительные пути."
+        },
+        {
+          "id": "d",
+          "text": "Выводит абсолютный путь к домашнему каталогу пользователя",
+          "explanation": "pwd показывает текущий каталог, а он не обязательно домашний."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-707",
+      "version": 1,
+      "source_question_id": 707,
+      "lesson_id": "git-linux-25-shell",
+      "concept_id": "concept-706",
+      "type": "single_choice",
+      "prompt": "Чем команды ls, cd, mkdir, rm и cp отличаются по назначению?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "ls удаляет, cd копирует, mkdir показывает, rm создаёт, cp переходит",
+          "explanation": "Назначения перепутаны: ls показывает, rm удаляет, cp копирует."
+        },
+        {
+          "id": "b",
+          "text": "Все они показывают файлы, но в разных форматах вывода",
+          "explanation": "Только ls показывает содержимое, остальные меняют каталог или файлы."
+        },
+        {
+          "id": "c",
+          "text": "ls и cd создают каталоги, а mkdir, rm и cp работают с правами",
+          "explanation": "Каталоги создаёт mkdir, а права меняют chmod и chown."
+        },
+        {
+          "id": "d",
+          "text": "ls показывает, cd переходит, mkdir создаёт, rm удаляет, cp копирует",
+          "explanation": "Верно. Это базовые операции с файлами и каталогами."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-708",
+      "version": 1,
+      "source_question_id": 708,
+      "lesson_id": "git-linux-25-shell",
+      "concept_id": "concept-708",
+      "type": "single_choice",
+      "prompt": "Как вывести последние 100 строк лог-файла?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "tail -n 100 app.log",
+          "explanation": "Верно. tail читает файл с конца и выводит нужное число строк."
+        },
+        {
+          "id": "b",
+          "text": "head -n 100 app.log",
+          "explanation": "head выводит первые 100 строк, а не последние."
+        },
+        {
+          "id": "c",
+          "text": "grep -n 100 app.log",
+          "explanation": "grep ищет строки с шаблоном «100», а не выводит хвост файла."
+        },
+        {
+          "id": "d",
+          "text": "cat -n 100 app.log",
+          "explanation": "cat -n нумерует строки и попытается прочитать файл с именем 100."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-709",
+      "version": 1,
+      "source_question_id": 709,
+      "lesson_id": "git-linux-25-shell",
+      "concept_id": "concept-708",
+      "type": "single_choice",
+      "prompt": "Для чего используются grep, find и tail?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "grep ищет файлы по имени, find — строки в тексте, tail — процессы",
+          "explanation": "Перепутано: строки ищет grep, файлы — find, а tail выводит конец файла."
+        },
+        {
+          "id": "b",
+          "text": "grep ищет строки по шаблону, find — файлы, tail выводит конец файла",
+          "explanation": "Верно. Вместе они помогают разбирать логи и искать файлы."
+        },
+        {
+          "id": "c",
+          "text": "Все три редактируют файлы на месте и сохраняют резервную копию",
+          "explanation": "Эти команды только читают и выводят данные, файлы они не меняют."
+        },
+        {
+          "id": "d",
+          "text": "grep сжимает логи, find удаляет старые файлы, tail их ротирует",
+          "explanation": "Сжатием и ротацией занимаются gzip и logrotate."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-710",
+      "version": 1,
+      "source_question_id": 710,
+      "lesson_id": "git-linux-25-shell",
+      "concept_id": "concept-710",
+      "type": "single_choice",
+      "prompt": "Чем права доступа r, w, x отличаются друг от друга?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "r — запуск, w — чтение, x — удаление файла",
+          "explanation": "Буквы перепутаны: r — чтение, w — запись, x — выполнение."
+        },
+        {
+          "id": "b",
+          "text": "r — root, w — владелец, x — все остальные",
+          "explanation": "Это не категории пользователей, а виды прав для каждой категории."
+        },
+        {
+          "id": "c",
+          "text": "r — чтение, w — изменение, x — запуск или вход в каталог",
+          "explanation": "Верно. Для каталога x разрешает войти и обращаться к файлам по имени."
+        },
+        {
+          "id": "d",
+          "text": "r и w действуют только на каталоги, а x применяется только к обычным файлам",
+          "explanation": "Все три права есть и у файлов, и у каталогов, но смысл у них разный."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-711",
+      "version": 1,
+      "source_question_id": 711,
+      "lesson_id": "git-linux-25-shell",
+      "concept_id": "concept-710",
+      "type": "single_choice",
+      "prompt": "Что означает chmod 755?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Все пользователи получают полные права rwx",
+          "explanation": "Полные права для всех дают 777."
+        },
+        {
+          "id": "b",
+          "text": "Владелец читает и пишет, остальные только читают",
+          "explanation": "Это 644: rw-r--r--, без права запуска."
+        },
+        {
+          "id": "c",
+          "text": "Файл доступен только владельцу на чтение и запись",
+          "explanation": "Это 600: rw-------."
+        },
+        {
+          "id": "d",
+          "text": "Владелец rwx, группа и остальные r-x",
+          "explanation": "Верно. 7 = 4+2+1, 5 = 4+1."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-712",
+      "version": 1,
+      "source_question_id": 712,
+      "lesson_id": "git-linux-25-server-ops",
+      "concept_id": "concept-712",
+      "type": "single_choice",
+      "prompt": "Как посмотреть запущенные процессы в Linux?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "ps aux для снимка или top/htop в реальном времени",
+          "explanation": "Верно. ps показывает PID, пользователя, CPU, память и команду."
+        },
+        {
+          "id": "b",
+          "text": "ls /bin, где лежат файлы всех запущенных программ",
+          "explanation": "В /bin лежат исполняемые файлы, а не список запущенных процессов."
+        },
+        {
+          "id": "c",
+          "text": "pwd -a, который выводит процессы текущего каталога",
+          "explanation": "pwd выводит путь текущего каталога и процессы не показывает."
+        },
+        {
+          "id": "d",
+          "text": "chmod -l, который перечисляет процессы и их права",
+          "explanation": "chmod меняет права файлов, флага для процессов у него нет."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-713",
+      "version": 1,
+      "source_question_id": 713,
+      "lesson_id": "git-linux-25-server-ops",
+      "concept_id": "concept-712",
+      "type": "single_choice",
+      "prompt": "Как завершить процесс, занявший нужный порт?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Перезагрузить сервер, потому что порт нельзя освободить иначе",
+          "explanation": "Это останавливает все сервисы. Достаточно завершить один процесс."
+        },
+        {
+          "id": "b",
+          "text": "Найти PID через ss -ltnp или lsof -i, затем kill PID",
+          "explanation": "Верно. kill без флагов шлёт SIGTERM, -9 — крайний случай."
+        },
+        {
+          "id": "c",
+          "text": "Выполнить kill 8000, указав номер порта вместо PID",
+          "explanation": "kill принимает PID, а не порт. Так можно убить посторонний процесс."
+        },
+        {
+          "id": "d",
+          "text": "Выполнить chmod 000 на порт, чтобы процесс потерял доступ",
+          "explanation": "Порт не файл, chmod к нему неприменим."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-714",
+      "version": 1,
+      "source_question_id": 714,
+      "lesson_id": "git-linux-25-server-ops",
+      "concept_id": "concept-714",
+      "type": "single_choice",
+      "prompt": "Что такое переменные окружения и как прочитать их в Python?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Глобальные переменные модуля; читаются через globals()",
+          "explanation": "globals() возвращает имена модуля Python, а не окружение процесса."
+        },
+        {
+          "id": "b",
+          "text": "Настройки Git-репозитория; читаются через git config",
+          "explanation": "git config хранит настройки Git, окружение процесса тут ни при чём."
+        },
+        {
+          "id": "c",
+          "text": "Строки имя–значение процесса; читаются через os.environ",
+          "explanation": "Верно. os.environ.get позволяет указать значение по умолчанию."
+        },
+        {
+          "id": "d",
+          "text": "Типизированные значения; os.environ сразу возвращает int и bool",
+          "explanation": "Все значения в os.environ — строки, типы приводят явно."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-715",
+      "version": 1,
+      "source_question_id": 715,
+      "lesson_id": "git-linux-25-server-ops",
+      "concept_id": "concept-715",
+      "type": "single_choice",
+      "prompt": "Зачем нужен SSH и чем ключи удобнее входа по паролю?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "SSH передаёт файлы без шифрования, а ключ ускоряет передачу",
+          "explanation": "SSH шифрует сессию, а ключ влияет на аутентификацию, а не скорость."
+        },
+        {
+          "id": "b",
+          "text": "SSH нужен только для GitHub, а ключ заменяет логин на сайте",
+          "explanation": "SSH — общий протокол удалённого доступа к любым серверам."
+        },
+        {
+          "id": "c",
+          "text": "SSH — веб-панель сервера, а ключ хранится на сервере в открытом виде",
+          "explanation": "Это консольный протокол. На сервере лежит только публичный ключ."
+        },
+        {
+          "id": "d",
+          "text": "SSH даёт шифрованный доступ, а приватный ключ не уходит в сеть",
+          "explanation": "Верно. Ключ нельзя подобрать перебором, и его удобно отзывать."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-716",
+      "version": 1,
+      "source_question_id": 716,
+      "lesson_id": "git-linux-25-server-ops",
+      "concept_id": "concept-716",
+      "type": "single_choice",
+      "prompt": "Как диагностировать ситуацию, когда backend отвечает локально, но недоступен снаружи сервера?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Проверить адрес прослушивания, firewall, security group, Docker и proxy",
+          "explanation": "Верно. Частая причина — сервер слушает 127.0.0.1 вместо 0.0.0.0."
+        },
+        {
+          "id": "b",
+          "text": "Переписать обработчики, ведь локальный ответ не гарантирует работы кода",
+          "explanation": "Локальный ответ показывает, что приложение работает. Проблема в сети."
+        },
+        {
+          "id": "c",
+          "text": "Сразу отключить firewall и открыть все порты, включая базу данных",
+          "explanation": "Это небезопасно и не объясняет причину недоступности."
+        },
+        {
+          "id": "d",
+          "text": "Увеличить число воркеров, так как снаружи приходит больше запросов",
+          "explanation": "Нехватка воркеров не делает сервис недоступным только снаружи."
+        }
+      ],
+      "correct_option_id": "a"
+    }
+  ],
+  "extra_practice": []
+}

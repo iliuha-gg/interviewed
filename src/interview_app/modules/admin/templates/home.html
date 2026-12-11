@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <h1>Обзор</h1>
+      <p>Аудитория, обучение и публикация материалов</p>
+    </div>
+    {% if "content" in permissions[staff.role] %}
+      <a class="button" href="/admin/content/lesson/new">＋ Создать урок</a>
+    {% endif %}
+  </div>
+  <div class="metrics">
+    {% for label,key,i in [('Пользователи','users','users'),('Активны за сутки','daily','pulse'),('Сданные тесты','completed','check'),('Точность ответов','accuracy','target')] %}
+      <section class="metric">
+        <div class="metric-icon">{{ icon(i) }}</div>
+        <p>{{ label }}</p>
+        <strong>{{ metrics[key] if metrics[key] is not none else '—' }}{% if key=="accuracy" and metrics[key] is not none %}%{% endif %}
+        </strong>
+      </section>
+    {% endfor %}
+  </div>
+  <div class="twocol">
+    <section class="card">
+      <h2>{{ icon("layers") }} Покрытие банка</h2>
+      {% for label,k in [('Теория','theory'),('Основной тест','quiz')] %}
+        <div class="statline">
+          <span>{{ label }}</span>
+          <b>{{ metrics[k] }} <small>из {{ metrics.bank }}</small>
+          </b>
+        </div>
+        <progress value="{{ metrics[k] }}" max="{{ metrics.bank or 1 }}">
+        </progress>
+      {% endfor %}
+      <div class="note">{{ metrics.lessons }} опубликованных уроков · {{ metrics.unpublished }} неопубликованных</div>
+    </section>
+    <section class="card">
+      <h2>{{ icon("pulse") }} Активная аудитория</h2>
+      {% for days,k in [('24 часа','daily'),('7 дней','weekly'),('30 дней','monthly')] %}
+        <div class="row">
+          <span>{{ days }}</span>
+          <b>{{ metrics[k] }}</b>
+        </div>
+      {% endfor %}
+    </section>
+    {% for title,items,k in [('Популярные предметы',popular,'title'),('Частые ошибки',missed,'id')] %}
+      <section class="card">
+        <h2>{{ title }}</h2>
+        <small>{{'Уникальные отвечавшие пользователи' if k=='title' else 'Количество видимых неверных ответов'}}</small>
+        {% for row in items %}
+          <div class="row">
+            <span>{{ row[k] }}</span>
+            <b>{{ row.n }}</b>
+          </div>
+        {% else %}
+          <p class="empty">Пока нет ответов</p>
+        {% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+  {% if "audit" in permissions[staff.role] %}
+    <section class="card">
+      <div class="heading small">
+        <h2>Последние действия</h2>
+        <a href="/admin/audit">Весь журнал →</a>
+      </div>
+      {% for e in events %}
+        <div class="row">
+          <span>
+            <b>{{ e.actor }}</b> · {{ e.summary }}</span>
+          <small>{{ e.at.strftime("%d.%m %H:%M") }} UTC</small>
+        </div>
+      {% else %}
+        <p>Записей пока нет</p>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endblock %}

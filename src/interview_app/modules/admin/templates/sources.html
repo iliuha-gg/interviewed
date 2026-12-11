@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block body %}
+  <h1>{{ title }}</h1>
+  <section class="card">
+    <form class="filters">
+      <label>
+        Номер, текст вопроса или ID предмета<input type="search" name="q" value="{{ q }}">
+      </label>
+      <button>Найти</button>
+    </form>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Исходный вопрос</th>
+            <th>Предмет и раздел</th>
+            <th>Связанные материалы</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>
+                <b>№ {{ row.id }}</b> {{ row.question }}
+              </td>
+              <td>
+                {{ row.title }}<small>{{ row.subject_id }}</small>
+              </td>
+              <td>
+                {% for link in row.concepts %}
+                  <a href="/admin/content/lesson/{{ link.split('/')[0] }}">{{ link }}</a>
+                  <br>
+                {% endfor %}
+                {% if row.quiz_id %}
+                  <a href="/admin/content/quiz/{{ row.quiz_id }}">{{ row.quiz_id }}</a>
+                {% endif %}
+                {% if not row.concepts and not row.quiz_id %}Пока нет привязок{% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="3">Вопросы не найдены</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pager() }}
+  </section>
+{% endblock %}

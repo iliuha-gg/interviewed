@@ -1,0 +1,30 @@
+# Контекст сборки: только то, что нужно образу. Секреты и данные — никогда.
+**
+!pyproject.toml
+!constraints.txt
+!alembic.ini
+!alembic/
+!src/
+!source_materials/source_materials/
+!scripts/telegram_setup.py
+!scripts/audit_retention.py
+!docker/entrypoint.sh
+!frontend/
+frontend/node_modules/
+frontend/.tools/
+frontend/dist/
+frontend/dev/
+frontend/screenshots/
+frontend/test-results/
+frontend/playwright-report/
+frontend/*.tsbuildinfo
+
+# Внутри разрешённых каталогов всё равно исключить
+**/__pycache__/
+**/*.py[cod]
+**/.DS_Store
+**/.env
+**/.env.*
+**/*.dump
+**/*.log
+src/*.egg-info/

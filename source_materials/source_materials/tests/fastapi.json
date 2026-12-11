@@ -1,0 +1,864 @@
+{
+  "subject_id": "fastapi",
+  "questions": [
+    {
+      "id": "bank-388",
+      "version": 1,
+      "source_question_id": 388,
+      "lesson_id": "fastapi-14-endpoints",
+      "concept_id": "concept-388",
+      "type": "single_choice",
+      "prompt": "Что такое FastAPI?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Сервер приложений, который заменяет Uvicorn и сам принимает TCP-соединения",
+          "explanation": "FastAPI — приложение, а принимает соединения ASGI-сервер, например Uvicorn."
+        },
+        {
+          "id": "b",
+          "text": "ASGI-фреймворк для API на Starlette и Pydantic с валидацией по аннотациям",
+          "explanation": "Верно: Starlette даёт маршрутизацию и ASGI, Pydantic — проверку данных, а из аннотаций строится OpenAPI."
+        },
+        {
+          "id": "c",
+          "text": "Асинхронная ORM для PostgreSQL с автоматической генерацией REST-эндпоинтов",
+          "explanation": "ORM в FastAPI нет, работу с базой подключают отдельно, например через SQLAlchemy."
+        },
+        {
+          "id": "d",
+          "text": "Расширение Django, которое делает его представления асинхронными",
+          "explanation": "FastAPI — самостоятельный фреймворк и от Django не зависит."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-389",
+      "version": 1,
+      "source_question_id": 389,
+      "lesson_id": "fastapi-14-endpoints",
+      "concept_id": "concept-388",
+      "type": "single_choice",
+      "prompt": "Чем FastAPI отличается от Django?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Django не поддерживает ASGI, поэтому в нём вообще нельзя писать async-представления",
+          "explanation": "Django поддерживает ASGI и async-представления с версии 3.x."
+        },
+        {
+          "id": "b",
+          "text": "FastAPI всегда быстрее, потому что отвечает на запросы без обращения к базе",
+          "explanation": "Задержка обычно определяется базой и внешними вызовами, а не фреймворком."
+        },
+        {
+          "id": "c",
+          "text": "FastAPI — лёгкий фреймворк для API без своих ORM и админки, Django — полный стек",
+          "explanation": "Верно: Django включает ORM, админку, шаблоны и миграции, а FastAPI фокусируется на API."
+        },
+        {
+          "id": "d",
+          "text": "Различий нет: FastAPI использует ORM и админку Django под другими именами",
+          "explanation": "FastAPI не включает компоненты Django; ORM выбирают отдельно."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-390",
+      "version": 1,
+      "source_question_id": 390,
+      "lesson_id": "fastapi-14-endpoints",
+      "concept_id": "concept-390",
+      "type": "single_choice",
+      "prompt": "Для чего используются декораторы @app.get() и @app.post()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Регистрируют функцию как обработчик GET или POST для указанного пути",
+          "explanation": "Верно: декоратор связывает метод и путь с функцией и задаёт параметры эндпоинта."
+        },
+        {
+          "id": "b",
+          "text": "Сразу вызывают функцию при импорте модуля и кешируют её ответ",
+          "explanation": "Декоратор только регистрирует маршрут; функция вызывается на каждом подходящем запросе."
+        },
+        {
+          "id": "c",
+          "text": "Отправляют исходящий HTTP-запрос к другому сервису методом GET или POST",
+          "explanation": "Это задача HTTP-клиента, например httpx, а не декоратора маршрута."
+        },
+        {
+          "id": "d",
+          "text": "Делают функцию асинхронной и запускают её в отдельном процессе",
+          "explanation": "Декоратор не меняет тип функции и не создаёт процессы."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-391",
+      "version": 1,
+      "source_question_id": 391,
+      "lesson_id": "fastapi-14-endpoints",
+      "concept_id": "concept-390",
+      "type": "single_choice",
+      "prompt": "Что такое endpoint в FastAPI?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Любая функция в модуле приложения, у которой есть аннотации типов",
+          "explanation": "Функция становится эндпоинтом только после регистрации маршрута."
+        },
+        {
+          "id": "b",
+          "text": "Последний middleware в цепочке, который закрывает соединение",
+          "explanation": "Middleware оборачивает обработку запроса, но не является эндпоинтом."
+        },
+        {
+          "id": "c",
+          "text": "Порт, на котором ASGI-сервер слушает входящие соединения",
+          "explanation": "Порт относится к серверу, а эндпоинт — к маршрутам приложения."
+        },
+        {
+          "id": "d",
+          "text": "Связка HTTP-метода и пути с функцией-обработчиком",
+          "explanation": "Верно: в терминах FastAPI это path operation и её функция."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-392",
+      "version": 1,
+      "source_question_id": 392,
+      "lesson_id": "fastapi-14-endpoints",
+      "concept_id": "concept-392",
+      "type": "single_choice",
+      "prompt": "Как передать path parameter в endpoint?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Объявить параметр функции с типом модели Pydantic",
+          "explanation": "Параметр с типом модели читается из тела запроса."
+        },
+        {
+          "id": "b",
+          "text": "Прочитать значение из request.query_params внутри функции",
+          "explanation": "query_params содержит строку запроса, а не части пути."
+        },
+        {
+          "id": "c",
+          "text": "Указать {user_id} в пути и параметр user_id с типом",
+          "explanation": "Верно: совпадение имён связывает часть пути с параметром, тип приводится и проверяется."
+        },
+        {
+          "id": "d",
+          "text": "Передать значение в заголовке X-Path-Param",
+          "explanation": "Такого механизма нет; заголовки читаются через Header()."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-393",
+      "version": 1,
+      "source_question_id": 393,
+      "lesson_id": "fastapi-14-endpoints",
+      "concept_id": "concept-392",
+      "type": "single_choice",
+      "prompt": "Как передать query parameter?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Добавить его в шаблон пути в фигурных скобках",
+          "explanation": "Так объявляется path-параметр, а не query."
+        },
+        {
+          "id": "b",
+          "text": "Объявить простой параметр функции, которого нет в пути",
+          "explanation": "Верно: такие параметры FastAPI берёт из строки ?key=value, значение по умолчанию делает их необязательными."
+        },
+        {
+          "id": "c",
+          "text": "Описать его полем модели Pydantic в параметре функции",
+          "explanation": "Параметр-модель по умолчанию читается из JSON-тела."
+        },
+        {
+          "id": "d",
+          "text": "Задать его аргументом декоратора @app.get(query=...)",
+          "explanation": "У декоратора нет такого аргумента; query объявляют в сигнатуре."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-394",
+      "version": 1,
+      "source_question_id": 394,
+      "lesson_id": "fastapi-14-endpoints",
+      "concept_id": "concept-394",
+      "type": "single_choice",
+      "prompt": "Как получить JSON из тела POST-запроса?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Объявить параметр с типом модели Pydantic, описывающей тело",
+          "explanation": "Верно: FastAPI прочитает JSON, проверит его и передаст объект модели."
+        },
+        {
+          "id": "b",
+          "text": "Объявить параметры name: str и price: float без модели",
+          "explanation": "Простые параметры без Body() FastAPI ищет в query-строке."
+        },
+        {
+          "id": "c",
+          "text": "Вызвать json.loads(request.url.query) внутри обработчика",
+          "explanation": "В URL находится строка запроса, а не тело."
+        },
+        {
+          "id": "d",
+          "text": "Использовать Form(), который разбирает JSON-тело",
+          "explanation": "Form() читает данные форм, а не application/json."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-395",
+      "version": 1,
+      "source_question_id": 395,
+      "lesson_id": "fastapi-14-pydantic",
+      "concept_id": "concept-395",
+      "type": "single_choice",
+      "prompt": "Что такое Pydantic?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Статический анализатор типов, который проверяет код до запуска",
+          "explanation": "Это задача mypy или pyright; Pydantic проверяет данные во время работы."
+        },
+        {
+          "id": "b",
+          "text": "Встроенный модуль стандартной библиотеки для JSON",
+          "explanation": "Pydantic — сторонний пакет; для JSON в stdlib есть модуль json."
+        },
+        {
+          "id": "c",
+          "text": "ORM, которая отображает модели BaseModel на таблицы",
+          "explanation": "Pydantic не работает с базой; для этого есть SQLAlchemy."
+        },
+        {
+          "id": "d",
+          "text": "Библиотека валидации и сериализации данных по аннотациям",
+          "explanation": "Верно: модели проверяют и приводят данные при создании объекта."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-396",
+      "version": 1,
+      "source_question_id": 396,
+      "lesson_id": "fastapi-14-pydantic",
+      "concept_id": "concept-395",
+      "type": "single_choice",
+      "prompt": "Для чего используются Pydantic-модели?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы хранить данные между запросами вместо базы данных",
+          "explanation": "Модель — схема данных, а не хранилище."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы описать схему данных, проверить и сериализовать их",
+          "explanation": "Верно: в FastAPI модели описывают запросы и ответы и попадают в OpenAPI."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы ускорить SQL-запросы за счёт кеширования строк",
+          "explanation": "Pydantic не выполняет и не кеширует SQL."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы проверять типы только при запуске mypy в CI",
+          "explanation": "Pydantic валидирует данные во время выполнения."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-397",
+      "version": 1,
+      "source_question_id": 397,
+      "lesson_id": "fastapi-14-pydantic",
+      "concept_id": "concept-397",
+      "type": "single_choice",
+      "prompt": "Как работает валидация данных в FastAPI?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Обработчик вызывается всегда, а ошибки лежат в request.errors",
+          "explanation": "При ошибке валидации обработчик не вызывается вовсе."
+        },
+        {
+          "id": "b",
+          "text": "Валидируется только тело, а path и query приходят строками",
+          "explanation": "Path, query, заголовки и cookie тоже приводятся к объявленным типам."
+        },
+        {
+          "id": "c",
+          "text": "Данные проверяются по сигнатуре до вызова, при ошибке — 422",
+          "explanation": "Верно: FastAPI собирает параметры, проверяет их Pydantic и возвращает 422 со списком ошибок."
+        },
+        {
+          "id": "d",
+          "text": "Ошибки валидации возвращаются клиенту кодом 500",
+          "explanation": "500 означает ошибку сервера; неверные входные данные дают 422."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-398",
+      "version": 1,
+      "source_question_id": 398,
+      "lesson_id": "fastapi-14-pydantic",
+      "concept_id": "concept-398",
+      "type": "single_choice",
+      "prompt": "Чем request model отличается от response model?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Request model задаёт вход клиента, response model фильтрует ответ",
+          "explanation": "Верно: например, пароль есть во входной модели, но не попадает в ответ."
+        },
+        {
+          "id": "b",
+          "text": "Response model проверяется только в режиме debug=True",
+          "explanation": "Модель ответа применяется всегда, независимо от debug."
+        },
+        {
+          "id": "c",
+          "text": "Request model используют только для GET, а response model — только для POST",
+          "explanation": "Обе модели не привязаны к HTTP-методу."
+        },
+        {
+          "id": "d",
+          "text": "Это синонимы, FastAPI использует один класс для обоих",
+          "explanation": "Можно и одну модель, но тогда наружу утекут внутренние поля."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-399",
+      "version": 1,
+      "source_question_id": 399,
+      "lesson_id": "fastapi-14-dependencies",
+      "concept_id": "concept-399",
+      "type": "single_choice",
+      "prompt": "Что такое Depends()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Декоратор, который делает функцию асинхронной",
+          "explanation": "Depends не меняет функцию; он объявляет зависимость параметра."
+        },
+        {
+          "id": "b",
+          "text": "Список пакетов, которые pip ставит при старте",
+          "explanation": "Пакеты задают в pyproject.toml или requirements, а не в Depends."
+        },
+        {
+          "id": "c",
+          "text": "Middleware, выполняемый до каждого запроса",
+          "explanation": "Middleware оборачивает все запросы; зависимость объявляется на конкретном параметре или роутере."
+        },
+        {
+          "id": "d",
+          "text": "Маркер параметра, значение которого даст функция",
+          "explanation": "Верно: FastAPI вызывает зависимость перед обработчиком и подставляет её результат."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-400",
+      "version": 1,
+      "source_question_id": 400,
+      "lesson_id": "fastapi-14-dependencies",
+      "concept_id": "concept-399",
+      "type": "single_choice",
+      "prompt": "Для чего нужен Dependency Injection?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы FastAPI сам устанавливал недостающие пакеты",
+          "explanation": "DI не работает с пакетами; он передаёт объекты в обработчики."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы переиспользовать общий код и подменять его в тестах",
+          "explanation": "Верно: авторизация, сессия и пагинация пишутся один раз и подменяются через dependency_overrides."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы ускорить сериализацию JSON-ответов",
+          "explanation": "Сериализация от DI не зависит."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы хранить состояние пользователя между его разными запросами",
+          "explanation": "Зависимости по умолчанию вычисляются на каждый запрос заново."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-401",
+      "version": 1,
+      "source_question_id": 401,
+      "lesson_id": "fastapi-14-dependencies",
+      "concept_id": "concept-401",
+      "type": "single_choice",
+      "prompt": "Кэшируются ли зависимости FastAPI внутри одного запроса?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Да: повторно объявленная зависимость вызывается один раз за запрос",
+          "explanation": "Верно: результат переиспользуется в пределах запроса, а следующий запрос вызовет её снова."
+        },
+        {
+          "id": "b",
+          "text": "Да: результат хранится между всеми запросами до перезапуска приложения",
+          "explanation": "Кеш Depends живёт только в одном запросе; для процесса нужен lru_cache."
+        },
+        {
+          "id": "c",
+          "text": "Нет: каждое объявление всегда вызывает функцию заново",
+          "explanation": "Так ведёт себя только use_cache=False."
+        },
+        {
+          "id": "d",
+          "text": "Только async-зависимости, а def-зависимости не кешируются",
+          "explanation": "Кеширование не зависит от того, async функция или нет."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-402",
+      "version": 1,
+      "source_question_id": 402,
+      "lesson_id": "fastapi-14-dependencies",
+      "concept_id": "concept-401",
+      "type": "single_choice",
+      "prompt": "Как отключить повторное использование результата зависимости?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Обернуть функцию в functools.lru_cache(maxsize=0)",
+          "explanation": "lru_cache управляет своим кешем функции, а не кешем запроса FastAPI."
+        },
+        {
+          "id": "b",
+          "text": "Сделать зависимость генератором с yield",
+          "explanation": "yield добавляет завершающий код, но кеширование остаётся."
+        },
+        {
+          "id": "c",
+          "text": "Объявить её как Depends(func, use_cache=False)",
+          "explanation": "Верно: тогда функция вызывается при каждом объявлении в графе."
+        },
+        {
+          "id": "d",
+          "text": "Передать no_cache=True в декоратор маршрута",
+          "explanation": "У декоратора нет такого параметра."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-403",
+      "version": 1,
+      "source_question_id": 403,
+      "lesson_id": "fastapi-14-dependencies",
+      "concept_id": "concept-403",
+      "type": "single_choice",
+      "prompt": "Как создать вложенные зависимости?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Вызвать одну зависимость внутри другой как обычную функцию",
+          "explanation": "Прямой вызов обходит FastAPI: параметры не будут подставлены, кеш не сработает."
+        },
+        {
+          "id": "b",
+          "text": "Передать список функций в один Depends([f1, f2])",
+          "explanation": "Depends принимает один вызываемый объект, а не список."
+        },
+        {
+          "id": "c",
+          "text": "Наследовать класс зависимости от другого класса",
+          "explanation": "Наследование не создаёт граф зависимостей FastAPI."
+        },
+        {
+          "id": "d",
+          "text": "Объявить в параметрах зависимости другую через Depends()",
+          "explanation": "Верно: FastAPI построит граф и вызовет звенья по порядку."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-404",
+      "version": 1,
+      "source_question_id": 404,
+      "lesson_id": "fastapi-14-dependencies",
+      "concept_id": "concept-404",
+      "type": "single_choice",
+      "prompt": "Как организовать подключение к базе данных через Depends()?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Создавать новый engine внутри зависимости на каждый запрос",
+          "explanation": "Пул соединений не переиспользуется, и база упрётся в лимит подключений."
+        },
+        {
+          "id": "b",
+          "text": "Отдавать сессию через yield из зависимости на каждый запрос",
+          "explanation": "Верно: engine создаётся один раз, а сессия живёт один запрос и закрывается после yield."
+        },
+        {
+          "id": "c",
+          "text": "Хранить одну AsyncSession в глобальной переменной модуля",
+          "explanation": "Сессия не рассчитана на конкурентное использование и смешает транзакции."
+        },
+        {
+          "id": "d",
+          "text": "Открывать соединение в middleware и не закрывать его",
+          "explanation": "Незакрытые соединения исчерпают пул и базу."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-405",
+      "version": 1,
+      "source_question_id": 405,
+      "lesson_id": "fastapi-14-structure",
+      "concept_id": "concept-405",
+      "type": "single_choice",
+      "prompt": "Для чего используется APIRouter?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Группирует эндпоинты модуля с общим префиксом и тегами",
+          "explanation": "Верно: роутер подключается к приложению через include_router."
+        },
+        {
+          "id": "b",
+          "text": "Распределяет запросы между серверами как балансировщик",
+          "explanation": "Балансировка — задача nginx или облачного балансировщика."
+        },
+        {
+          "id": "c",
+          "text": "Запускает каждую группу маршрутов в отдельном процессе",
+          "explanation": "Роутеры работают в том же процессе и приложении."
+        },
+        {
+          "id": "d",
+          "text": "Перенаправляет HTTP-запросы на HTTPS автоматически",
+          "explanation": "Для этого есть HTTPSRedirectMiddleware или прокси."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-406",
+      "version": 1,
+      "source_question_id": 406,
+      "lesson_id": "fastapi-14-structure",
+      "concept_id": "concept-405",
+      "type": "single_choice",
+      "prompt": "Как структурировать большой FastAPI-проект?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Держать всё в main.py, чтобы не было циклических импортов",
+          "explanation": "Монолитный файл быстро растёт и мешает командной работе."
+        },
+        {
+          "id": "b",
+          "text": "Вынести каждый эндпоинт в отдельное FastAPI-приложение",
+          "explanation": "Это дробит проект без пользы и усложняет общие зависимости."
+        },
+        {
+          "id": "c",
+          "text": "Делить по доменам: router, schemas, service, repository",
+          "explanation": "Верно: HTTP, логика и доступ к данным разделены, а фича живёт в одном модуле."
+        },
+        {
+          "id": "d",
+          "text": "Писать бизнес-логику в роутерах, а сервисы не создавать",
+          "explanation": "Логика окажется привязана к HTTP и плохо тестируется."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-407",
+      "version": 1,
+      "source_question_id": 407,
+      "lesson_id": "fastapi-14-structure",
+      "concept_id": "concept-407",
+      "type": "single_choice",
+      "prompt": "Как вернуть пользовательскую HTTP-ошибку?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Сделать return HTTPException(status_code=404)",
+          "explanation": "Исключение нужно бросать; return не установит нужный статус."
+        },
+        {
+          "id": "b",
+          "text": "Вернуть словарь {\"status\": 404} из обработчика",
+          "explanation": "Это обычный JSON со статусом 200."
+        },
+        {
+          "id": "c",
+          "text": "Вызвать sys.exit(404) внутри обработчика",
+          "explanation": "SystemExit не предназначен для HTTP-ответов."
+        },
+        {
+          "id": "d",
+          "text": "Бросить HTTPException или своё исключение с обработчиком",
+          "explanation": "Верно: raise HTTPException даёт статус и detail, а exception_handler — свой формат."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-408",
+      "version": 1,
+      "source_question_id": 408,
+      "lesson_id": "fastapi-14-structure",
+      "concept_id": "concept-407",
+      "type": "single_choice",
+      "prompt": "Для чего используется HTTPException?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для логирования исключений без изменения ответа",
+          "explanation": "HTTPException меняет ответ; логирование — задача logging."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы прервать обработку и вернуть код ошибки и detail",
+          "explanation": "Верно: работает и из обработчика, и из зависимостей."
+        },
+        {
+          "id": "c",
+          "text": "Для повторной отправки запроса при сетевой ошибке",
+          "explanation": "Повторы делает HTTP-клиент, а не HTTPException."
+        },
+        {
+          "id": "d",
+          "text": "Чтобы перехватывать все исключения приложения и всегда возвращать 200",
+          "explanation": "Это скрыло бы ошибки; HTTPException возвращает ошибочный статус."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-409",
+      "version": 1,
+      "source_question_id": 409,
+      "lesson_id": "fastapi-14-structure",
+      "concept_id": "concept-409",
+      "type": "single_choice",
+      "prompt": "Чем синхронный endpoint отличается от асинхронного?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "async def работает в цикле событий, def — в пуле потоков",
+          "explanation": "Верно: поэтому блокирующий код безопасен в def, но опасен в async def."
+        },
+        {
+          "id": "b",
+          "text": "def блокирует весь сервер, поэтому его нельзя использовать",
+          "explanation": "FastAPI выполняет def-эндпоинты в пуле потоков, они не блокируют цикл."
+        },
+        {
+          "id": "c",
+          "text": "async def выполняет SQL-запросы быстрее за счёт параллелизма",
+          "explanation": "Async повышает конкурентность при ожидании, но не ускоряет сам запрос."
+        },
+        {
+          "id": "d",
+          "text": "Разницы нет, FastAPI превращает def в корутину",
+          "explanation": "def не становится корутиной, он выполняется в рабочем потоке."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-410",
+      "version": 1,
+      "source_question_id": 410,
+      "lesson_id": "fastapi-14-structure",
+      "concept_id": "concept-410",
+      "type": "single_choice",
+      "prompt": "Что такое Swagger UI и OpenAPI?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Два названия одного HTML-интерфейса документации",
+          "explanation": "OpenAPI — формат описания, а Swagger UI — интерфейс поверх него."
+        },
+        {
+          "id": "b",
+          "text": "OpenAPI — библиотека валидации, Swagger UI — её отладчик",
+          "explanation": "Валидацию выполняет Pydantic; OpenAPI — спецификация."
+        },
+        {
+          "id": "c",
+          "text": "Swagger UI генерирует код эндпоинтов из OpenAPI",
+          "explanation": "FastAPI строит схему из кода, а Swagger UI её отображает."
+        },
+        {
+          "id": "d",
+          "text": "OpenAPI — спецификация API, Swagger UI — интерфейс к ней",
+          "explanation": "Верно: FastAPI отдаёт схему по /openapi.json, а Swagger UI — по /docs."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-411",
+      "version": 1,
+      "source_question_id": 411,
+      "lesson_id": "fastapi-14-runtime",
+      "concept_id": "concept-411",
+      "type": "single_choice",
+      "prompt": "Для чего используются Background Tasks?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для надёжных задач, которые переживут перезапуск сервера",
+          "explanation": "Задачи живут в памяти процесса и пропадут при падении."
+        },
+        {
+          "id": "b",
+          "text": "Для запуска задач по расписанию, как cron",
+          "explanation": "Расписания BackgroundTasks не поддерживает."
+        },
+        {
+          "id": "c",
+          "text": "Для коротких действий после отправки ответа клиенту",
+          "explanation": "Верно: например, письмо после регистрации без задержки ответа."
+        },
+        {
+          "id": "d",
+          "text": "Для тяжёлых вычислений в отдельном процессе-воркере",
+          "explanation": "Задачи выполняются в том же процессе, что и веб-приложение."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-412",
+      "version": 1,
+      "source_question_id": 412,
+      "lesson_id": "fastapi-14-runtime",
+      "concept_id": "concept-412",
+      "type": "single_choice",
+      "prompt": "Что такое lifespan в FastAPI?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Время жизни одного запроса до таймаута сервера",
+          "explanation": "Lifespan относится ко всему приложению, а не к запросу."
+        },
+        {
+          "id": "b",
+          "text": "Контекстный менеджер старта и остановки приложения",
+          "explanation": "Верно: до yield создают ресурсы, после yield закрывают их."
+        },
+        {
+          "id": "c",
+          "text": "Срок действия cookie сессии в секундах",
+          "explanation": "Срок cookie задают атрибутами Max-Age или Expires."
+        },
+        {
+          "id": "d",
+          "text": "Зависимость, которая выполняется на каждый запрос",
+          "explanation": "Lifespan выполняется один раз на процесс при старте и остановке."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-413",
+      "version": 1,
+      "source_question_id": 413,
+      "lesson_id": "fastapi-14-runtime",
+      "concept_id": "concept-413",
+      "type": "single_choice",
+      "prompt": "Чем Uvicorn отличается от Gunicorn и зачем они могут использоваться вместе?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Uvicorn — ASGI-сервер, Gunicorn — менеджер его процессов",
+          "explanation": "Верно: Gunicorn запускает и перезапускает воркеры, а Uvicorn в каждом исполняет приложение."
+        },
+        {
+          "id": "b",
+          "text": "Gunicorn — ASGI-сервер, Uvicorn — балансировщик нагрузки",
+          "explanation": "Роли перепутаны, и Uvicorn не балансирует нагрузку между серверами."
+        },
+        {
+          "id": "c",
+          "text": "Uvicorn для разработки, Gunicorn выполняет async-код в prod",
+          "explanation": "Async-код исполняет Uvicorn-воркер; Gunicorn управляет процессами."
+        },
+        {
+          "id": "d",
+          "text": "Это одно и то же, Gunicorn — старое название Uvicorn",
+          "explanation": "Это разные проекты с разными задачами."
+        }
+      ],
+      "correct_option_id": "a"
+    }
+  ],
+  "extra_practice": []
+}

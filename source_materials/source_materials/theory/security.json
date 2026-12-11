@@ -1,0 +1,1814 @@
+{
+  "subject_id": "security",
+  "chapters": [
+    {
+      "id": "chapter-07",
+      "source_section_id": 7,
+      "title": "Авторизация и безопасность",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "security-07-identity",
+          "version": 1,
+          "title": "Идентификация, аутентификация и авторизация",
+          "overview": "Любой защищённый эндпоинт отвечает на три вопроса: кто это заявляет, правда ли это он и что ему разрешено. Если смешать эти шаги, легко выдать чужие данные или пустить пользователя туда, куда ему нельзя.",
+          "practice": "Возьми эндпоинт PATCH /articles/{id}. Опиши по шагам, где в нём происходит идентификация, аутентификация и авторизация, и какой HTTP-статус вернуть при ошибке на каждом шаге.",
+          "concepts": [
+            {
+              "id": "concept-166",
+              "source_question_ids": [
+                166,
+                169
+              ],
+              "title": "Идентификация и её отличие от аутентификации",
+              "explanation": "Идентификация — это заявление «я такой-то». Пользователь вводит логин, email или номер телефона, и система находит соответствующую учётную запись. Само заявление ничего не доказывает: чужой email знает кто угодно. Аутентификация — следующий шаг, на котором система проверяет, что заявитель действительно владелец учётной записи.",
+              "example": {
+                "language": "python",
+                "code": "accounts = {\"anna@example.com\": 7}\n\nrequest = {\"login\": \"anna@example.com\", \"password\": \"guess\"}\nuser_id = accounts.get(request[\"login\"])\nidentified = user_id is not None\nauthenticated = False  # пароль ещё не проверен\n\nprint(user_id)\nprint(f\"identified={identified}, authenticated={authenticated}\")",
+                "output": "7\nidentified=True, authenticated=False",
+                "walkthrough": "По логину система нашла учётную запись с ID 7 — это идентификация. Пароль ещё не проверен, поэтому доверять запросу нельзя. Только успешная проверка секрета превращает заявление в подтверждённую личность."
+              },
+              "table": {
+                "columns": [
+                  "Шаг",
+                  "Вопрос",
+                  "Пример"
+                ],
+                "rows": [
+                  [
+                    "Идентификация",
+                    "Кто ты?",
+                    "Ввод email или логина"
+                  ],
+                  [
+                    "Аутентификация",
+                    "Чем докажешь?",
+                    "Пароль, одноразовый код, passkey"
+                  ],
+                  [
+                    "Авторизация",
+                    "Что тебе можно?",
+                    "Роль editor может править статьи"
+                  ]
+                ]
+              },
+              "details": "Идентификатор должен быть уникальным, но не обязан быть секретным. Поэтому сообщения об ошибке входа лучше делать одинаковыми: «неверный логин или пароль». Иначе по разным ответам можно перебрать существующие email. В API идентификатор часто приходит внутри токена или сессии, и тогда он уже результат прошлой аутентификации, а не просто заявление.",
+              "common_mistake": "Доверять telegram_id или user_id из тела запроса как доказательству личности. Это лишь заявление, его может подставить любой клиент.",
+              "interview": {
+                "sample_answer": "Идентификация — это когда пользователь называет себя, например вводит email, и система находит его учётную запись. Аутентификация — проверка, что он действительно владелец этой записи: пароль, код из SMS, ключ passkey. Идентификатор не секретен, поэтому сам по себе ничего не доказывает. На практике я не доверяю ID из тела запроса и беру личность только из проверенной сессии или токена.",
+                "follow_up": "Почему при неудачном входе лучше не писать «пользователь не найден»?",
+                "follow_up_answer": "Такой ответ раскрывает, какие логины существуют. Злоумышленник сможет собрать список учётных записей и атаковать только их."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+                "https://pages.nist.gov/800-63-3/sp800-63b.html"
+              ]
+            },
+            {
+              "id": "concept-167",
+              "source_question_ids": [
+                167
+              ],
+              "title": "Аутентификация",
+              "explanation": "Аутентификация — проверка того, что пользователь действительно тот, за кого себя выдаёт. Для этого он предъявляет фактор: что-то, что он знает (пароль), имеет (телефон, ключ) или чем является (биометрия). Сервер сравнивает предъявленное с тем, что хранит, и при успехе выдаёт сессию или токен. Дальше запросы аутентифицируются уже по ним, а не по паролю.",
+              "example": {
+                "language": "python",
+                "code": "import hashlib\nimport hmac\n\nSALT = b\"demo-salt\"  # в реальности у каждого пользователя своя случайная соль\nstored = hashlib.pbkdf2_hmac(\"sha256\", b\"correct horse\", SALT, 600_000)\n\n\ndef verify(password: str) -> bool:\n    candidate = hashlib.pbkdf2_hmac(\"sha256\", password.encode(), SALT, 600_000)\n    return hmac.compare_digest(candidate, stored)\n\n\nprint(verify(\"guess\"))\nprint(verify(\"correct horse\"))",
+                "output": "False\nTrue",
+                "walkthrough": "Сервер хранит не пароль, а его медленный хеш. При входе он вычисляет хеш от присланного пароля с той же солью и сравнивает. compare_digest сравнивает за время, не зависящее от места первого расхождения."
+              },
+              "table": null,
+              "details": "Многофакторная аутентификация (MFA) требует факторы разных типов: пароль плюс одноразовый код. Два пароля — это всё ещё один фактор. После успешного входа нужно выдать новую сессию, чтобы не сработала фиксация сессии. В HTTP статус 401 Unauthorized по смыслу означает «не аутентифицирован», несмотря на название.",
+              "common_mistake": "Проверять пароль обычным == по открытому тексту из базы. Пароль нельзя хранить открыто, а сравнение хешей лучше делать через hmac.compare_digest или функцию проверки из библиотеки.",
+              "interview": {
+                "sample_answer": "Аутентификация — это проверка подлинности заявленной личности. Пользователь предъявляет фактор: пароль, одноразовый код, аппаратный ключ. Сервер сверяет его с хранимыми данными, например вычисляет хеш пароля и сравнивает с сохранённым. После успеха я выдаю сессию или токен, и последующие запросы аутентифицируются по ним. Для важных операций добавляю второй фактор.",
+                "follow_up": "Какой статус вернуть, если токен не передан или просрочен?",
+                "follow_up_answer": "401 Unauthorized. Он означает, что запрос не аутентифицирован, и клиенту нужно заново войти или обновить токен."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+                "https://docs.python.org/3/library/hmac.html",
+                "https://www.rfc-editor.org/rfc/rfc9110"
+              ]
+            },
+            {
+              "id": "concept-168",
+              "source_question_ids": [
+                168
+              ],
+              "title": "Авторизация",
+              "explanation": "Авторизация решает, что разрешено уже аутентифицированному пользователю. Сервер проверяет роль, права или владение конкретным объектом. Например, редактор может править статьи, но только свои. Авторизация выполняется на каждом запросе к защищённому ресурсу и всегда на сервере.",
+              "example": {
+                "language": "python",
+                "code": "PERMISSIONS = {\"reader\": {\"article:read\"}, \"editor\": {\"article:read\", \"article:write\"}}\n\n\ndef can(role: str, action: str, owner_id: int, user_id: int) -> bool:\n    if action not in PERMISSIONS.get(role, set()):\n        return False\n    return action == \"article:read\" or owner_id == user_id\n\n\nprint(can(\"reader\", \"article:write\", owner_id=7, user_id=7))\nprint(can(\"editor\", \"article:write\", owner_id=8, user_id=7))\nprint(can(\"editor\", \"article:write\", owner_id=7, user_id=7))",
+                "output": "False\nFalse\nTrue",
+                "walkthrough": "Читателю запись запрещена ролью. Редактору запрещено менять чужую статью: роль позволяет действие, но объект ему не принадлежит. Только третья проверка проходит обе ступени."
+              },
+              "table": {
+                "columns": [
+                  "Модель",
+                  "Как решает"
+                ],
+                "rows": [
+                  [
+                    "RBAC",
+                    "По ролям пользователя"
+                  ],
+                  [
+                    "Проверка владельца",
+                    "По связи пользователя с объектом"
+                  ],
+                  [
+                    "ABAC",
+                    "По атрибутам пользователя, объекта и контекста"
+                  ]
+                ]
+              },
+              "details": "Самая частая уязвимость API по OWASP — ошибка авторизации на уровне объекта (BOLA, IDOR): эндпоинт находит запись по ID и не проверяет, чья она. Правило по умолчанию — запрещать, если явного разрешения нет. Отказ в правах обычно возвращают как 403 Forbidden, а чтобы не раскрывать существование объекта, иногда отвечают 404.",
+              "common_mistake": "Прятать кнопку «Удалить» на фронтенде и считать это защитой. Клиент можно обойти, проверка должна быть на сервере.",
+              "interview": {
+                "sample_answer": "Авторизация — проверка прав уже аутентифицированного пользователя на конкретное действие с конкретным ресурсом. Обычно я сочетаю роли и проверку владения объектом: редактор может редактировать, но только свои статьи. Проверку делаю на сервере в каждом запросе, по умолчанию запрещаю. Типичная ошибка — искать объект по ID из URL и не сверять владельца.",
+                "follow_up": "Чем 401 отличается от 403?",
+                "follow_up_answer": "401 значит, что личность не подтверждена. 403 значит, что личность известна, но прав на действие нет."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+                "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-07-sessions",
+          "version": 1,
+          "title": "Сессии и cookies",
+          "overview": "HTTP не помнит прошлых запросов. Сессии и cookies позволяют серверу узнать уже вошедшего пользователя. Разберём, где хранится состояние и почему клиенту нельзя доверять данные без подписи.",
+          "practice": "Опиши, что сервер должен сделать с сессией при входе, при выходе и при смене пароля пользователя.",
+          "concepts": [
+            {
+              "id": "concept-170",
+              "source_question_ids": [
+                170,
+                171
+              ],
+              "title": "Сессия и session ID",
+              "explanation": "После успешного входа сервер создаёт запись сессии в хранилище: базе, Redis или памяти. Ключ этой записи — session ID, длинная случайная строка. Сервер отправляет её клиенту в cookie, и браузер возвращает её в каждом запросе. По ID сервер находит сессию и понимает, какой пользователь пришёл.",
+              "example": {
+                "language": "python",
+                "code": "import secrets\n\nsessions: dict[str, int] = {}\n\n\ndef login(user_id: int) -> str:\n    session_id = secrets.token_urlsafe(32)\n    sessions[session_id] = user_id\n    return session_id\n\n\ndef current_user(session_id: str | None) -> int | None:\n    return sessions.get(session_id) if session_id else None\n\n\nsid = login(user_id=7)\nprint(len(sid))\nprint(current_user(sid))\nprint(current_user(\"forged-value\"))\nsessions.pop(sid)\nprint(current_user(sid))",
+                "output": "43\n7\nNone\nNone",
+                "walkthrough": "token_urlsafe(32) даёт 32 случайных байта в виде 43 символов. Сервер находит пользователя по известному ID. Выдуманный ID ничего не даёт. После удаления записи (выход) тот же ID больше не работает."
+              },
+              "table": null,
+              "details": "Session ID сам не содержит данных о пользователе. Он ценен только как ключ, поэтому должен быть непредсказуемым: генерируй его через модуль secrets, а не random. При входе выдают новый ID, чтобы предотвратить фиксацию сессии. При выходе и смене пароля сессию удаляют на сервере. Поиск сессии — один запрос к хранилищу на каждый HTTP-запрос.",
+              "common_mistake": "Использовать предсказуемый ID, например автоинкремент или хеш от логина. Тогда чужую сессию можно угадать.",
+              "interview": {
+                "sample_answer": "При входе сервер проверяет пароль, создаёт запись сессии в хранилище и генерирует для неё случайный session ID. ID уходит клиенту в cookie с флагами HttpOnly, Secure и SameSite. В каждом запросе браузер присылает cookie, сервер находит сессию и пользователя. Выход — это удаление записи на сервере, поэтому сессию можно отозвать мгновенно.",
+                "follow_up": "Что такое фиксация сессии и как от неё защититься?",
+                "follow_up_answer": "Злоумышленник заранее подсовывает жертве известный ему ID. Защита — выдавать новый session ID после успешного входа."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+                "https://docs.python.org/3/library/secrets.html",
+                "https://docs.djangoproject.com/en/5.2/topics/http/sessions/"
+              ]
+            },
+            {
+              "id": "concept-172",
+              "source_question_ids": [
+                172
+              ],
+              "title": "Cookies",
+              "explanation": "Cookie — небольшая пара «имя=значение», которую сервер задаёт заголовком Set-Cookie. Браузер сохраняет её и автоматически прикладывает к следующим запросам на тот же сайт в заголовке Cookie. Атрибуты управляют сроком жизни, путём, доменом и безопасностью. Так передают session ID, язык интерфейса, настройки темы.",
+              "example": {
+                "language": "python",
+                "code": "from http.cookies import SimpleCookie\n\ncookie = SimpleCookie()\ncookie[\"theme\"] = \"dark\"\ncookie[\"theme\"][\"path\"] = \"/\"\ncookie[\"theme\"][\"max-age\"] = 3600\ncookie[\"theme\"][\"samesite\"] = \"Lax\"\nprint(cookie.output())\n\nincoming = SimpleCookie(\"theme=dark; lang=ru\")\nprint({key: morsel.value for key, morsel in incoming.items()})",
+                "output": "Set-Cookie: theme=dark; Max-Age=3600; Path=/; SameSite=Lax\n{'theme': 'dark', 'lang': 'ru'}",
+                "walkthrough": "Сервер формирует заголовок Set-Cookie с атрибутами. Браузер в ответ присылает только пары имя=значение, без атрибутов. Второй вызов разбирает такой заголовок Cookie."
+              },
+              "table": {
+                "columns": [
+                  "Атрибут",
+                  "Назначение"
+                ],
+                "rows": [
+                  [
+                    "Max-Age / Expires",
+                    "Срок жизни; без них cookie сессионная"
+                  ],
+                  [
+                    "Domain / Path",
+                    "На какие адреса отправлять"
+                  ],
+                  [
+                    "HttpOnly",
+                    "Недоступна JavaScript"
+                  ],
+                  [
+                    "Secure",
+                    "Только по HTTPS"
+                  ],
+                  [
+                    "SameSite",
+                    "Отправка при межсайтовых запросах"
+                  ]
+                ]
+              },
+              "details": "Браузеры гарантированно поддерживают cookie размером около 4 КБ, поэтому большие данные в них не кладут. Все cookie для адреса уходят в каждом запросе и увеличивают трафик. Значение cookie полностью контролирует клиент: он может его прочитать и изменить. Спецификация — RFC 6265.",
+              "common_mistake": "Хранить в cookie роль или user_id без подписи и доверять им. Пользователь поменяет значение в инструментах разработчика.",
+              "interview": {
+                "sample_answer": "Cookie — это пара имя-значение, которую сервер ставит через Set-Cookie, а браузер автоматически возвращает в заголовке Cookie. Атрибуты задают срок жизни, область действия и безопасность: HttpOnly, Secure, SameSite. Обычно в cookie храню только непрозрачный session ID. Любое значение из cookie считаю пользовательским вводом.",
+                "follow_up": "Что будет с cookie без Max-Age и Expires?",
+                "follow_up_answer": "Это сессионная cookie. Браузер удалит её, когда завершит сеанс, обычно при закрытии."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc6265",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies",
+                "https://docs.python.org/3/library/http.cookies.html"
+              ]
+            },
+            {
+              "id": "concept-173",
+              "source_question_ids": [
+                173
+              ],
+              "title": "Cookie и серверная сессия",
+              "explanation": "Cookie — это механизм хранения и передачи на стороне клиента. Серверная сессия — это данные о пользователе, которые лежат на сервере. Обычно они работают вместе: cookie несёт только session ID, а данные сессии остаются на сервере. Клиент может менять cookie, но не может изменить серверную запись.",
+              "example": {
+                "language": "python",
+                "code": "import base64\nimport json\n\ncart = {\"items\": [42], \"discount\": 0}\ncookie_value = base64.urlsafe_b64encode(json.dumps(cart).encode()).decode()\n\ntampered = json.loads(base64.urlsafe_b64decode(cookie_value))\ntampered[\"discount\"] = 100\nprint(tampered)\n\nserver_store = {\"sess-1\": {\"items\": [42], \"discount\": 0}}\nprint(server_store[\"sess-1\"][\"discount\"])",
+                "output": "{'items': [42], 'discount': 100}\n0",
+                "walkthrough": "Данные, закодированные в cookie, клиент легко декодирует и меняет: base64 не защищает. Данные в серверном хранилище клиенту недоступны, он передаёт только ключ sess-1."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "Cookie",
+                  "Серверная сессия"
+                ],
+                "rows": [
+                  [
+                    "Где хранится",
+                    "В браузере",
+                    "В БД, Redis, памяти"
+                  ],
+                  [
+                    "Размер",
+                    "Около 4 КБ",
+                    "Ограничен хранилищем"
+                  ],
+                  [
+                    "Кто может изменить",
+                    "Клиент",
+                    "Только сервер"
+                  ],
+                  [
+                    "Отзыв",
+                    "Нельзя стереть у клиента принудительно",
+                    "Удаление записи"
+                  ]
+                ]
+              },
+              "details": "Существуют подписанные cookie-сессии, например бэкенд signed_cookies в Django. Подпись не даёт подделать данные, но не скрывает их и не позволяет отозвать сессию до истечения. Серверная сессия требует хранилища и запроса к нему, зато её легко отозвать.",
+              "common_mistake": "Говорить, что cookie и сессия — одно и то же. Cookie — транспорт, сессия — состояние на сервере.",
+              "interview": {
+                "sample_answer": "Cookie хранится в браузере и отправляется с каждым запросом, её содержимое контролирует клиент. Серверная сессия — это данные в хранилище сервера, а в cookie лежит только ключ к ним. Поэтому в cookie я не кладу ничего, чему сервер должен доверять без подписи. Серверную сессию можно отозвать в любой момент, удалив запись.",
+                "follow_up": "Можно ли хранить сессию целиком в cookie?",
+                "follow_up_answer": "Можно, если подписать данные, как в signed_cookies Django. Но данные будут видны клиенту, а отозвать такую сессию до истечения срока сложно."
+              },
+              "references": [
+                "https://docs.djangoproject.com/en/5.2/topics/http/sessions/",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-07-jwt",
+          "version": 1,
+          "title": "JWT: устройство, проверка и время жизни",
+          "overview": "JWT позволяет проверять запросы без поиска сессии в базе. Это удобно, но требует понимать, что токен подписан, а не зашифрован, и что его трудно отозвать.",
+          "practice": "Спроектируй схему access + refresh токенов: сроки жизни, где хранить каждый токен, как обновлять и как выйти со всех устройств.",
+          "concepts": [
+            {
+              "id": "concept-174",
+              "source_question_ids": [
+                174,
+                175
+              ],
+              "title": "Что такое JWT и из чего он состоит",
+              "explanation": "JWT (JSON Web Token) — компактный формат для передачи утверждений (claims) между сторонами, описанный в RFC 7519. Подписанный JWT состоит из трёх частей через точку: header, payload и signature. Header говорит, каким алгоритмом подписан токен. Payload содержит claims, например sub (кто), exp (до какого момента действует). Signature позволяет проверить, что первые две части не меняли.",
+              "example": {
+                "language": "python",
+                "code": "import base64\nimport hashlib\nimport hmac\nimport json\n\n\ndef b64url(data: bytes) -> str:\n    return base64.urlsafe_b64encode(data).rstrip(b\"=\").decode()\n\n\nheader = {\"alg\": \"HS256\", \"typ\": \"JWT\"}\npayload = {\"sub\": \"7\", \"exp\": 1767225600}\nsigning_input = \".\".join(\n    b64url(json.dumps(part, separators=(\",\", \":\")).encode())\n    for part in (header, payload)\n)\nsignature = hmac.new(b\"server-secret\", signing_input.encode(), hashlib.sha256)\ntoken = f\"{signing_input}.{b64url(signature.digest())}\"\n\nprint(token.count(\".\"))\nprint(token.split(\".\")[0])",
+                "output": "2\neyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                "walkthrough": "Header и payload кодируются base64url без знаков =. От строки header.payload считается HMAC-SHA256 с секретом сервера. Две точки делят токен на три части. Первая часть — знакомое начало многих токенов eyJ..., это закодированный {\"alg\":..."
+              },
+              "table": {
+                "columns": [
+                  "Часть",
+                  "Содержимое"
+                ],
+                "rows": [
+                  [
+                    "Header",
+                    "alg, typ, иногда kid"
+                  ],
+                  [
+                    "Payload",
+                    "Claims: sub, exp, iat, iss, aud и свои поля"
+                  ],
+                  [
+                    "Signature",
+                    "Подпись от header.payload"
+                  ]
+                ]
+              },
+              "details": "Три части — это компактная форма JWS (RFC 7515). Зашифрованный вариант JWE (RFC 7516) состоит из пяти частей, но в веб-API чаще встречается именно подписанный JWT. Base64url — кодирование, а не шифрование. В реальном коде токены создают библиотекой, например PyJWT, а не вручную.",
+              "common_mistake": "Класть в payload пароль, персональные данные или секреты. Payload читается любым, у кого есть токен.",
+              "interview": {
+                "sample_answer": "JWT — это стандартный формат токена из RFC 7519. Подписанный токен состоит из header, payload и signature, закодированных в base64url и разделённых точками. В header указан алгоритм, в payload — claims, например sub и exp, signature защищает их от изменения. Сервер может проверить токен без обращения к базе, используя только ключ.",
+                "follow_up": "Какие стандартные claims ты проверяешь?",
+                "follow_up_answer": "exp и при наличии nbf, а также iss и aud, чтобы токен был выпущен нужным сервером и для моего сервиса."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc7519",
+                "https://www.rfc-editor.org/rfc/rfc7515"
+              ]
+            },
+            {
+              "id": "concept-176",
+              "source_question_ids": [
+                176,
+                179
+              ],
+              "title": "Access и refresh токены, истечение JWT",
+              "explanation": "Access token короткоживущий, например 5–15 минут, и передаётся в каждом запросе к API. Refresh token живёт дольше, дни или недели, и используется только для получения нового access token. Когда JWT истекает, сервер отклоняет запрос с 401. Клиент отправляет refresh token на эндпоинт обновления и получает новую пару. Если истёк и refresh token, пользователь входит заново.",
+              "example": {
+                "language": "python",
+                "code": "ACCESS_TTL = 15 * 60\nREFRESH_TTL = 30 * 24 * 3600\n\n\ndef is_valid(token: dict, now: int) -> bool:\n    return now < token[\"exp\"]\n\n\nissued_at = 1_000_000\naccess = {\"type\": \"access\", \"exp\": issued_at + ACCESS_TTL}\nrefresh = {\"type\": \"refresh\", \"exp\": issued_at + REFRESH_TTL}\n\nnow = issued_at + 20 * 60\nprint(is_valid(access, now))\nprint(is_valid(refresh, now))",
+                "output": "False\nTrue",
+                "walkthrough": "Через 20 минут access token уже просрочен, и API ответит 401. Refresh token ещё действует, поэтому клиент обновит пару без повторного ввода пароля."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "Access token",
+                  "Refresh token"
+                ],
+                "rows": [
+                  [
+                    "Срок жизни",
+                    "Минуты",
+                    "Дни или недели"
+                  ],
+                  [
+                    "Куда отправляется",
+                    "В каждый запрос к API",
+                    "Только на эндпоинт обновления"
+                  ],
+                  [
+                    "Проверка",
+                    "Обычно без БД",
+                    "Обычно с хранилищем: отзыв, ротация"
+                  ]
+                ]
+              },
+              "details": "Сервер сам ничего не делает с истёкшим JWT: он просто перестаёт его принимать при проверке exp. Короткий срок access token ограничивает ущерб от утечки, ведь отозвать stateless-токен до exp нельзя без чёрного списка. Refresh token стоит хранить на сервере (или его хеш) и ротировать: при каждом обновлении выдавать новый и аннулировать старый. Повторное использование старого refresh token — признак кражи, и тогда отзывают всю цепочку.",
+              "common_mistake": "Делать access token на месяц, чтобы не возиться с обновлением. Украденный токен тогда работает месяц.",
+              "interview": {
+                "sample_answer": "Access token короткий и ходит с каждым запросом, его проверяют по подписи и exp без базы. Refresh token долгий, его отправляют только на эндпоинт обновления, и сервер проверяет его по хранилищу. После истечения access token API отвечает 401, клиент обменивает refresh token на новую пару. Я включаю ротацию refresh token: старый токен после использования становится недействительным.",
+                "follow_up": "Как выйти со всех устройств при JWT?",
+                "follow_up_answer": "Отозвать все refresh token пользователя в хранилище. Уже выданные access token доживут свои минуты, если нет чёрного списка или версии токена в БД."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc6749",
+                "https://www.rfc-editor.org/rfc/rfc9700",
+                "https://www.rfc-editor.org/rfc/rfc7519"
+              ]
+            },
+            {
+              "id": "concept-177",
+              "source_question_ids": [
+                177,
+                180
+              ],
+              "title": "Проверка подписи JWT и почему он не зашифрован",
+              "explanation": "Сервер берёт header и payload из токена и заново вычисляет подпись своим ключом. Если результат совпал с третьей частью, данные не меняли. Потом сервер проверяет exp, iss, aud. При этом payload — это просто base64url-JSON: любой может его декодировать и прочитать. Подпись защищает от изменения, но не скрывает содержимое.",
+              "example": {
+                "language": "python",
+                "code": "import base64\nimport hashlib\nimport hmac\nimport json\n\nSECRET = b\"server-secret\"\n\n\ndef b64url(data: bytes) -> str:\n    return base64.urlsafe_b64encode(data).rstrip(b\"=\").decode()\n\n\ndef b64url_decode(text: str) -> bytes:\n    return base64.urlsafe_b64decode(text + \"=\" * (-len(text) % 4))\n\n\ndef sign(payload: dict) -> str:\n    header = b64url(b'{\"alg\":\"HS256\",\"typ\":\"JWT\"}')\n    body = b64url(json.dumps(payload, separators=(\",\", \":\")).encode())\n    mac = hmac.new(SECRET, f\"{header}.{body}\".encode(), hashlib.sha256).digest()\n    return f\"{header}.{body}.{b64url(mac)}\"\n\n\ndef verify(token: str) -> bool:\n    header, body, signature = token.split(\".\")\n    expected = hmac.new(SECRET, f\"{header}.{body}\".encode(), hashlib.sha256).digest()\n    return hmac.compare_digest(expected, b64url_decode(signature))\n\n\ntoken = sign({\"sub\": \"7\", \"role\": \"user\"})\nheader, body, signature = token.split(\".\")\nprint(json.loads(b64url_decode(body)))\n\nforged_body = b64url(b'{\"sub\":\"7\",\"role\":\"admin\"}')\nprint(verify(token))\nprint(verify(f\"{header}.{forged_body}.{signature}\"))",
+                "output": "{'sub': '7', 'role': 'user'}\nTrue\nFalse",
+                "walkthrough": "Payload прочитан без всякого ключа. Исходный токен проходит проверку. Подменённая роль admin со старой подписью не проходит: без секрета правильную подпись не посчитать."
+              },
+              "table": {
+                "columns": [
+                  "Алгоритм",
+                  "Подпись",
+                  "Проверка"
+                ],
+                "rows": [
+                  [
+                    "HS256",
+                    "Общий секрет",
+                    "Тем же секретом"
+                  ],
+                  [
+                    "RS256 / ES256",
+                    "Закрытый ключ издателя",
+                    "Открытым ключом"
+                  ]
+                ]
+              },
+              "details": "Алгоритм нельзя брать из header без ограничений: сервер должен явно задать список разрешённых алгоритмов. Иначе возможны атаки с alg=none или подменой RS256 на HS256. Для асимметричных алгоритмов сервисы получают открытые ключи через JWKS. Рекомендации собраны в RFC 8725. Если содержимое действительно нужно скрыть, используют JWE или не кладут секреты в токен.",
+              "common_mistake": "Декодировать payload без проверки подписи (например, verify_signature=False) и доверять ему. Это равносильно доверию любому клиенту.",
+              "interview": {
+                "sample_answer": "Сервер пересчитывает подпись от header.payload своим ключом: для HS256 — общим секретом, для RS256 — проверяет открытым ключом. Сравнивает с третьей частью, затем проверяет exp, iss и aud. Алгоритм я задаю явно, а не беру из токена. Сам JWT не зашифрован: payload — base64url-JSON, его читает кто угодно, поэтому секретов там быть не должно.",
+                "follow_up": "Зачем фиксировать список алгоритмов при проверке?",
+                "follow_up_answer": "Иначе злоумышленник поставит alg=none или подменит асимметричный алгоритм на HS256 с открытым ключом в роли секрета, и плохо написанная проверка примет поддельный токен."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc7515",
+                "https://www.rfc-editor.org/rfc/rfc8725",
+                "https://docs.python.org/3/library/hmac.html"
+              ]
+            },
+            {
+              "id": "concept-178",
+              "source_question_ids": [
+                178
+              ],
+              "title": "JWT против серверной сессии",
+              "explanation": "Сессия хранит состояние на сервере, а клиент держит только ключ. JWT несёт данные в себе, и сервер проверяет их подписью без хранилища. Поэтому JWT удобен, когда много сервисов должны проверять пользователя независимо. Зато сессию легко отозвать, а JWT действует до exp.",
+              "example": {
+                "scenario": "Администратор блокирует пользователя, который сейчас работает в приложении. В одной системе вход построен на серверных сессиях, в другой — на JWT с access token на 15 минут.",
+                "outcome": "В системе с сессиями запись удаляется, и следующий запрос получает 401. В системе с JWT уже выданный access token продолжает проходить проверку подписи до истечения, если сервис дополнительно не сверяется с чёрным списком или статусом пользователя.",
+                "walkthrough": "Сессия — это stateful-подход с мгновенным отзывом и обращением к хранилищу на каждый запрос. JWT — stateless-подход без хранилища для проверки, но с отложенным отзывом. Выбор зависит от архитектуры и требований к отзыву."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "Сессия",
+                  "JWT"
+                ],
+                "rows": [
+                  [
+                    "Состояние",
+                    "На сервере",
+                    "В самом токене"
+                  ],
+                  [
+                    "Проверка",
+                    "Поиск в хранилище",
+                    "Проверка подписи"
+                  ],
+                  [
+                    "Отзыв",
+                    "Сразу",
+                    "После exp или через чёрный список"
+                  ],
+                  [
+                    "Где удобен",
+                    "Монолит, веб с cookie",
+                    "Микросервисы, мобильные клиенты, SSO"
+                  ]
+                ]
+              },
+              "details": "JWT не обязан передаваться в заголовке Authorization: его можно положить и в cookie, а сессия может обслуживать мобильное приложение. Разница не в транспорте, а в том, где живёт состояние. Для одного монолита серверные сессии часто проще и безопаснее.",
+              "common_mistake": "Считать JWT безусловно лучше сессий, потому что он «stateless». Без хранилища теряется быстрый отзыв, а с чёрным списком часть преимущества исчезает.",
+              "interview": {
+                "sample_answer": "При сессиях состояние хранится на сервере, клиент держит только случайный ID, и сессию можно отозвать мгновенно. JWT самодостаточен: сервис проверяет подпись и exp без базы, что удобно для нескольких сервисов. Цена — сложный отзыв до истечения токена. Для монолита с веб-клиентом я чаще выбираю сессии, для распределённой системы — короткие JWT с refresh token.",
+                "follow_up": "Можно ли хранить JWT в cookie?",
+                "follow_up_answer": "Да, в HttpOnly cookie его не украдёт JavaScript. Но тогда браузер отправляет токен автоматически, и нужна защита от CSRF."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc7519",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-07-passwords",
+          "version": 1,
+          "title": "Хранение паролей",
+          "overview": "Утечки баз случаются даже у крупных компаний. От того, как ты хранишь пароли, зависит, получит ли злоумышленник готовые пароли пользователей или только дорогие для перебора хеши.",
+          "practice": "Опиши, как при входе пользователя прозрачно перевести его пароль со старого быстрого хеша на Argon2id или scrypt.",
+          "concepts": [
+            {
+              "id": "concept-181",
+              "source_question_ids": [
+                181
+              ],
+              "title": "Зачем хранить пароли в виде хешей",
+              "explanation": "Хеш — результат односторонней функции: по нему нельзя вычислить исходный пароль. Сервер хранит только хеш и при входе сравнивает хеш введённого пароля с сохранённым. Если база утечёт, злоумышленнику придётся перебирать пароли, а не просто читать их. Для паролей используют специально медленные функции с солью: Argon2id, scrypt, bcrypt или PBKDF2.",
+              "example": {
+                "language": "python",
+                "code": "import hashlib\nimport hmac\n\n\ndef hash_password(password: str, salt: bytes) -> bytes:\n    return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)\n\n\nsalt_anna = bytes.fromhex(\"a1\" * 16)  # в реальном коде os.urandom(16)\nsalt_boris = bytes.fromhex(\"b2\" * 16)\nanna = hash_password(\"qwerty123\", salt_anna)\nboris = hash_password(\"qwerty123\", salt_boris)\n\nprint(len(anna))\nprint(anna == boris)\nprint(hmac.compare_digest(hash_password(\"qwerty123\", salt_anna), anna))",
+                "output": "64\nFalse\nTrue",
+                "walkthrough": "У двух пользователей одинаковый пароль, но разные соли, поэтому хеши разные. Значит, одна заранее подготовленная таблица хешей не подходит ко всем. При входе хеш пересчитывается с солью этого пользователя и совпадает."
+              },
+              "table": {
+                "columns": [
+                  "Функция",
+                  "Подходит для паролей"
+                ],
+                "rows": [
+                  [
+                    "MD5, SHA-1, SHA-256",
+                    "Нет: слишком быстрые"
+                  ],
+                  [
+                    "PBKDF2-HMAC-SHA256",
+                    "Да, с большим числом итераций"
+                  ],
+                  [
+                    "bcrypt, scrypt",
+                    "Да"
+                  ],
+                  [
+                    "Argon2id",
+                    "Да, рекомендуется OWASP"
+                  ]
+                ]
+              },
+              "details": "Соль — уникальное случайное значение для каждого пароля, её хранят рядом с хешем открыто. Она защищает от радужных таблиц и делает одинаковые пароли разными хешами. Медленность регулируется параметрами стоимости (итерации, память) и делает перебор на GPU дорогим. В Django хешированием занимается PASSWORD_HASHERS, по умолчанию PBKDF2, а Argon2 подключается отдельно.",
+              "common_mistake": "Хешировать пароль одним проходом SHA-256 без соли. Такой хеш быстро перебирается на GPU по словарям.",
+              "interview": {
+                "sample_answer": "Пароли храню в виде хеша медленной функции с уникальной солью: Argon2id, scrypt, bcrypt или PBKDF2 с большим числом итераций. Хеш необратим, поэтому при утечке базы пароли нельзя просто прочитать, а перебор становится дорогим. При входе вычисляю хеш введённого пароля с той же солью и сравниваю. Обычно использую готовую библиотеку или механизм фреймворка, а не пишу это сам.",
+                "follow_up": "Зачем нужна соль, если хеш и так необратим?",
+                "follow_up_answer": "Без соли одинаковые пароли дают одинаковые хеши, и их можно найти по заранее посчитанным таблицам. Соль делает каждый хеш уникальным."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+                "https://docs.python.org/3/library/hashlib.html",
+                "https://docs.djangoproject.com/en/5.2/topics/auth/passwords/"
+              ]
+            },
+            {
+              "id": "concept-182",
+              "source_question_ids": [
+                182
+              ],
+              "title": "Хеширование, шифрование и кодирование",
+              "explanation": "Хеширование — одностороннее преобразование: из хеша исходные данные не восстановить. Шифрование обратимо: зная ключ, можно получить исходный текст. Кодирование вроде base64 тоже обратимо, но не требует ключа и вообще не защищает. Пароли хешируют, потому что серверу не нужно знать их значение, достаточно проверить совпадение.",
+              "example": {
+                "language": "python",
+                "code": "import base64\nimport hashlib\n\nsecret = \"qwerty123\"\ndigest = hashlib.sha256(secret.encode()).hexdigest()\nencoded = base64.b64encode(secret.encode()).decode()\n\nprint(len(digest))\nprint(encoded)\nprint(base64.b64decode(encoded).decode())",
+                "output": "64\ncXdlcnR5MTIz\nqwerty123",
+                "walkthrough": "Хеш SHA-256 всегда имеет фиксированную длину, и функции для обратного преобразования нет. Base64 же декодируется обратно в исходную строку без всякого ключа. SHA-256 здесь только иллюстрирует необратимость: для паролей нужна медленная функция."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "Хеширование",
+                  "Шифрование",
+                  "Кодирование"
+                ],
+                "rows": [
+                  [
+                    "Обратимость",
+                    "Нет",
+                    "Да, с ключом",
+                    "Да, без ключа"
+                  ],
+                  [
+                    "Ключ",
+                    "Не нужен",
+                    "Нужен",
+                    "Не нужен"
+                  ],
+                  [
+                    "Пример",
+                    "SHA-256, Argon2id",
+                    "AES-GCM",
+                    "base64, URL-кодирование"
+                  ],
+                  [
+                    "Назначение",
+                    "Проверка, целостность",
+                    "Конфиденциальность",
+                    "Передача данных"
+                  ]
+                ]
+              },
+              "details": "Шифрование нужно там, где данные потом придётся прочитать: токены сторонних API, номера документов. Тогда главная задача — защита ключа, его хранят отдельно от базы. Хеш с ключом (HMAC) используют для проверки целостности и подписи, как в JWT HS256. Хранить пароли зашифрованными хуже, чем хешированными: утечка ключа раскрывает все пароли сразу.",
+              "common_mistake": "Называть base64 шифрованием. Это кодирование, оно ничего не скрывает.",
+              "interview": {
+                "sample_answer": "Хеширование необратимо и не требует ключа: из хеша нельзя получить данные, можно только проверить совпадение. Шифрование обратимо при наличии ключа и нужно для конфиденциальности данных, которые потом прочитают. Пароли я хеширую, потому что сервису не нужно знать их значение. Шифрую то, что нужно восстановить, например токены интеграций.",
+                "follow_up": "Почему не шифровать пароли, чтобы при необходимости их восстановить?",
+                "follow_up_answer": "Восстанавливать пароли не нужно, нужен сброс. Зашифрованные пароли раскроются все сразу, если утечёт ключ."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+                "https://docs.python.org/3/library/hashlib.html",
+                "https://docs.python.org/3/library/base64.html"
+              ]
+            },
+            {
+              "id": "concept-183",
+              "source_question_ids": [
+                183
+              ],
+              "title": "Почему пароль нельзя хранить в открытом виде",
+              "explanation": "Открытый пароль доступен любому, кто получит доступ к базе: через утечку, резервную копию, логи или SQL-инъекцию. Люди часто используют один пароль на многих сайтах. Поэтому утечка у тебя становится взломом их почты и банков. Хранить открытые пароли нет причин: для входа достаточно сравнить хеши.",
+              "example": {
+                "scenario": "Сервис хранит пароли в таблице users открытым текстом. Резервная копия базы случайно попадает в публичный бакет хранилища.",
+                "outcome": "Злоумышленник сразу получает пары email и пароль и пробует их на почтовых сервисах и в банках (credential stuffing). Если бы хранились хеши Argon2id с солью, ему пришлось бы перебирать каждый пароль отдельно, и стойкие пароли остались бы защищены.",
+                "walkthrough": "Защита паролей рассчитана на случай, когда остальная защита уже пробита. Открытый текст превращает любую утечку данных в утечку доступа к чужим аккаунтам."
+              },
+              "table": null,
+              "details": "Пароль не должен попадать и в другие места: логи запросов, трассировки ошибок, аналитику. Поля с паролем исключают из логирования. Восстановление доступа делают через одноразовую ссылку сброса, а не отправкой старого пароля. Если сервис может прислать тебе твой пароль, он хранит его обратимо.",
+              "common_mistake": "Хешировать пароль в базе, но писать тело запроса входа в лог целиком. Пароль утечёт через логи.",
+              "interview": {
+                "sample_answer": "Открытый пароль раскрывается при любой утечке: базы, бэкапа, логов. Пользователи часто повторяют пароли, поэтому утечка бьёт и по их другим аккаунтам. Серверу знать пароль не нужно, достаточно проверить хеш. Поэтому храню только медленный солёный хеш и слежу, чтобы пароль не попадал в логи.",
+                "follow_up": "Как тогда восстанавливать доступ?",
+                "follow_up_answer": "Через сброс: отправить одноразовую ссылку с коротким сроком жизни и позволить задать новый пароль."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+                "https://pages.nist.gov/800-63-3/sp800-63b.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-07-injections",
+          "version": 1,
+          "title": "SQL-инъекции и XSS",
+          "overview": "Обе атаки возникают, когда данные пользователя превращаются в код: SQL в базе или HTML и JavaScript в браузере. Защита строится на том, чтобы данные всегда оставались данными.",
+          "practice": "Найди в своём проекте все места с text() или сырым SQL и проверь, что пользовательские значения передаются параметрами, а не форматированием строки.",
+          "concepts": [
+            {
+              "id": "concept-184",
+              "source_question_ids": [
+                184
+              ],
+              "title": "SQL injection",
+              "explanation": "SQL-инъекция возникает, когда пользовательский ввод вставляют прямо в текст SQL-запроса. Тогда кавычки и операторы из ввода меняют структуру запроса. Злоумышленник может обойти проверку, прочитать чужие данные или изменить их. Главная защита — параметризованные запросы, где значение передаётся отдельно от текста SQL.",
+              "example": {
+                "language": "python",
+                "code": "user_input = \"' OR '1'='1\"\n\nunsafe_sql = f\"SELECT id FROM users WHERE email = '{user_input}'\"\nprint(unsafe_sql)\n\nsafe_sql = \"SELECT id FROM users WHERE email = $1\"\nparams = (user_input,)\nprint(safe_sql, params)",
+                "output": "SELECT id FROM users WHERE email = '' OR '1'='1'\nSELECT id FROM users WHERE email = $1 (\"' OR '1'='1\",)",
+                "walkthrough": "В первом запросе ввод закрыл кавычку и добавил условие, которое всегда истинно. Во втором текст SQL не меняется, а значение уходит в базу отдельным параметром и сравнивается как обычная строка."
+              },
+              "table": null,
+              "details": "Параметры нельзя использовать для имён таблиц, колонок и направления сортировки. Такие части выбирают из белого списка допустимых значений. Экранирование вручную ненадёжно. Дополнительно ограничивают права пользователя БД, чтобы приложение не могло, например, удалять таблицы.",
+              "common_mistake": "Считать, что f-строка безопасна, если ввод «проверен на фронтенде». Запрос к API можно отправить напрямую.",
+              "interview": {
+                "sample_answer": "SQL-инъекция — это когда ввод пользователя попадает в текст SQL и меняет логику запроса, например ' OR '1'='1 обходит условие. Защищаюсь параметризованными запросами: драйвер передаёт значения отдельно, и база не воспринимает их как код. Для динамических имён колонок использую белый список. Плюс принцип наименьших привилегий для учётной записи БД.",
+                "follow_up": "Как безопасно сделать сортировку по полю из query-параметра?",
+                "follow_up_answer": "Сопоставить параметр с белым списком разрешённых колонок и подставлять только колонку из этого списка."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html"
+              ]
+            },
+            {
+              "id": "concept-185",
+              "source_question_ids": [
+                185
+              ],
+              "title": "Как ORM защищает от SQL-инъекций",
+              "explanation": "ORM строит SQL из выражений Python и передаёт значения как связанные параметры (bind parameters). Ты пишешь условие User.email == value, а ORM генерирует плейсхолдер и отправляет value отдельно. Поэтому ввод не может изменить структуру запроса. Защита исчезает, если обойти ORM и собирать сырой SQL форматированием строк.",
+              "example": {
+                "language": "python",
+                "code": "from sqlalchemy import Integer, String, select\nfrom sqlalchemy.dialects import postgresql\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id: Mapped[int] = mapped_column(Integer, primary_key=True)\n    email: Mapped[str] = mapped_column(String(255))\n\n\nstmt = select(User.id).where(User.email == \"' OR '1'='1\")\ncompiled = stmt.compile(dialect=postgresql.asyncpg.dialect())\nprint(\" \".join(str(compiled).split()))\nprint(compiled.params)",
+                "output": "SELECT users.id FROM users WHERE users.email = $1::VARCHAR\n{'email_1': \"' OR '1'='1\"}",
+                "walkthrough": "SQLAlchemy скомпилировал запрос для asyncpg с плейсхолдером $1. Опасная строка попала в параметры, а не в текст SQL. База сравнит email с этой строкой целиком."
+              },
+              "table": {
+                "columns": [
+                  "Код",
+                  "Безопасно?"
+                ],
+                "rows": [
+                  [
+                    "select(User).where(User.email == value)",
+                    "Да"
+                  ],
+                  [
+                    "text(\"... WHERE email = :email\"), {\"email\": value}",
+                    "Да"
+                  ],
+                  [
+                    "text(f\"... WHERE email = '{value}'\")",
+                    "Нет"
+                  ],
+                  [
+                    "Django: User.objects.raw(\"... %s\", [value])",
+                    "Да"
+                  ],
+                  [
+                    "Django: .extra() или RawSQL с форматированием строки",
+                    "Нет"
+                  ]
+                ]
+              },
+              "details": "В SQLAlchemy text() поддерживает именованные параметры :name, а в Django raw() и cursor.execute() принимают параметры вторым аргументом. ORM не защищает от ошибок авторизации и от инъекций в имена колонок, если их подставлять из ввода. Плейсхолдеры зависят от драйвера: $1 у asyncpg, %s у psycopg.",
+              "common_mistake": "Думать, что любое использование ORM безопасно. text() с f-строкой или raw() с конкатенацией дают ту же инъекцию.",
+              "interview": {
+                "sample_answer": "ORM строит запрос из выражений и передаёт значения через bind parameters: в SQL попадает плейсхолдер, а значение уходит драйверу отдельно. Поэтому ввод не становится частью SQL. Но защита работает, только пока я не собираю сырой SQL форматированием строки. В text() и raw() тоже передаю значения параметрами.",
+                "follow_up": "Защищает ли ORM от инъекции в ORDER BY по имени поля из запроса?",
+                "follow_up_answer": "Не всегда. Имя колонки нельзя передать параметром, поэтому его проверяют по белому списку."
+              },
+              "references": [
+                "https://docs.sqlalchemy.org/en/20/tutorial/data_select.html",
+                "https://docs.djangoproject.com/en/5.2/topics/security/",
+                "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+              ]
+            },
+            {
+              "id": "concept-186",
+              "source_question_ids": [
+                186
+              ],
+              "title": "XSS-атака",
+              "explanation": "XSS (cross-site scripting) — внедрение чужого JavaScript в страницу, которую видят другие пользователи. Например, комментарий с тегом script сохраняется и выводится без экранирования. Скрипт выполняется в браузере жертвы от имени сайта: читает данные страницы, отправляет запросы, подменяет интерфейс. Защита — контекстное экранирование вывода и Content Security Policy.",
+              "example": {
+                "language": "python",
+                "code": "from html import escape\n\ncomment = '<img src=x onerror=\"alert(1)\">'\nprint(f\"<p>{comment}</p>\")\nprint(f\"<p>{escape(comment)}</p>\")",
+                "output": "<p><img src=x onerror=\"alert(1)\"></p>\n<p>&lt;img src=x onerror=&quot;alert(1)&quot;&gt;</p>",
+                "walkthrough": "Без экранирования браузер создаст тег img и выполнит обработчик onerror. После escape угловые скобки и кавычки стали HTML-сущностями, и браузер покажет текст, а не выполнит код."
+              },
+              "table": {
+                "columns": [
+                  "Тип",
+                  "Откуда берётся скрипт"
+                ],
+                "rows": [
+                  [
+                    "Stored",
+                    "Сохранён в БД и показан другим"
+                  ],
+                  [
+                    "Reflected",
+                    "Из параметра запроса сразу в ответ"
+                  ],
+                  [
+                    "DOM-based",
+                    "Клиентский JS вставляет данные в DOM"
+                  ]
+                ]
+              },
+              "details": "Шаблонизаторы Django и Jinja2 с автоэкранированием и React по умолчанию экранируют вывод. Опасны обходы: mark_safe, |safe, dangerouslySetInnerHTML, innerHTML. Экранирование зависит от контекста: HTML, атрибут, URL и JavaScript требуют разного. Флаг HttpOnly не даёт скрипту прочитать cookie сессии, но не останавливает сам XSS.",
+              "common_mistake": "Пытаться фильтровать ввод вырезанием слова script. Есть множество других векторов: обработчики событий, javascript:-ссылки, SVG.",
+              "interview": {
+                "sample_answer": "XSS — это внедрение JavaScript в страницу, который выполняется в браузере других пользователей от имени сайта. Бывает хранимый, отражённый и DOM-based. Главная защита — экранирование вывода по контексту, которое делают шаблонизаторы и React по умолчанию. Дополнительно ставлю Content-Security-Policy и HttpOnly для cookie сессии. Если нужно разрешить HTML, использую санитайзер с белым списком тегов.",
+                "follow_up": "Что даёт Content-Security-Policy против XSS?",
+                "follow_up_answer": "Браузер выполняет только скрипты из разрешённых источников и, при правильной политике, блокирует inline-скрипты. Это снижает ущерб, если экранирование где-то пропущено."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+                "https://owasp.org/www-community/attacks/xss/",
+                "https://docs.python.org/3/library/html.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-07-csrf",
+          "version": 1,
+          "title": "CSRF и флаги cookie",
+          "overview": "Браузер сам прикладывает cookie к запросам на твой сайт, даже если запрос инициировала чужая страница. На этом построена CSRF-атака. Разберём, как от неё защищаются токеном и атрибутами cookie.",
+          "practice": "Выпиши атрибуты Set-Cookie для сессионной cookie своего приложения и объясни, зачем нужен каждый.",
+          "concepts": [
+            {
+              "id": "concept-187",
+              "source_question_ids": [
+                187
+              ],
+              "title": "CSRF-атака",
+              "explanation": "CSRF (cross-site request forgery) — подделка межсайтового запроса. Пользователь вошёл на bank.example, и его браузер хранит cookie сессии. Затем он открывает страницу злоумышленника, которая отправляет форму на bank.example. Браузер может приложить cookie, и сервер выполнит действие от имени жертвы. Злоумышленник не видит ответ, но ему достаточно самого действия.",
+              "example": {
+                "scenario": "Пользователь вошёл в интернет-банк, сессия хранится в cookie без SameSite. В другой вкладке он открывает страницу, где скрытая форма автоматически отправляет POST /transfer с суммой и счётом злоумышленника.",
+                "outcome": "Браузер прикладывает cookie сессии к межсайтовому POST, и сервер без CSRF-защиты проводит перевод. С CSRF-токеном запрос отклоняется: чужая страница не знает токен, который сервер ожидает в форме.",
+                "walkthrough": "Атака использует автоматическую отправку cookie. Поэтому она касается аутентификации через cookie и не работает против API, где токен клиент сам кладёт в заголовок Authorization."
+              },
+              "table": null,
+              "details": "Цель CSRF — изменяющие операции: POST, PUT, PATCH, DELETE. GET-запросы не должны менять состояние, иначе атаку проводят простой картинкой. Защита: CSRF-токены, атрибут SameSite, проверка заголовков Origin и Sec-Fetch-Site. Django включает CsrfViewMiddleware по умолчанию.",
+              "common_mistake": "Считать, что CORS защищает от CSRF. Простой межсайтовый POST формы отправляется без preflight, CORS лишь мешает прочитать ответ.",
+              "interview": {
+                "sample_answer": "CSRF — это когда чужой сайт заставляет браузер пользователя отправить запрос на мой сайт, и браузер прикладывает cookie сессии. Сервер видит аутентифицированный запрос и выполняет действие. Атака опасна для изменяющих операций при аутентификации через cookie. Защищаюсь CSRF-токенами, SameSite для cookie и проверкой Origin, а GET оставляю безопасным.",
+                "follow_up": "Опасен ли CSRF для API, где токен передаётся в Authorization?",
+                "follow_up_answer": "Классический CSRF — нет: браузер не добавляет этот заголовок автоматически. Риск появляется, если API принимает аутентификацию через cookie."
+              },
+              "references": [
+                "https://owasp.org/www-community/attacks/csrf",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+              ]
+            },
+            {
+              "id": "concept-188",
+              "source_question_ids": [
+                188
+              ],
+              "title": "CSRF-токен",
+              "explanation": "CSRF-токен — секретное непредсказуемое значение, связанное с сессией пользователя. Сервер вставляет его в форму или отдаёт фронтенду, а при изменяющем запросе требует прислать его в поле формы или заголовке. Чужой сайт не может прочитать этот токен, поэтому не может сформировать правильный запрос. Cookie браузер приложит сам, а токен — нет.",
+              "example": {
+                "language": "python",
+                "code": "import hmac\nimport secrets\n\nsession = {\"user_id\": 7, \"csrf_token\": secrets.token_urlsafe(32)}\n\n\ndef accept_post(form_token: str | None) -> bool:\n    if form_token is None:\n        return False\n    return hmac.compare_digest(form_token, session[\"csrf_token\"])\n\n\nprint(accept_post(session[\"csrf_token\"]))\nprint(accept_post(None))\nprint(accept_post(\"guessed-token\"))",
+                "output": "True\nFalse\nFalse",
+                "walkthrough": "Форма с сайта содержит правильный токен и проходит. Межсайтовая форма без токена или с угаданным значением отклоняется. Сравнение через compare_digest не выдаёт совпадающие символы по времени ответа."
+              },
+              "table": null,
+              "details": "Есть две основные схемы: synchronizer token (токен хранится в сессии) и signed double-submit cookie (токен в cookie и в заголовке, связан с сессией подписью HMAC). В Django шаблон вставляет токен тегом {% csrf_token %}, а для AJAX его передают в заголовке X-CSRFToken. Токен нельзя передавать в URL: он попадёт в логи и заголовок Referer.",
+              "common_mistake": "Проверять токен только для POST и забыть про PUT, PATCH и DELETE.",
+              "interview": {
+                "sample_answer": "CSRF-токен — случайное значение, привязанное к сессии, которое сервер требует в каждом изменяющем запросе. Браузер автоматически приложит cookie, но не токен, а чужой сайт не может его прочитать из-за same-origin policy. Если токен не совпал, запрос отклоняется с 403. В Django это делает CsrfViewMiddleware.",
+                "follow_up": "Почему злоумышленник не может просто получить токен со страницы сайта?",
+                "follow_up_answer": "Same-origin policy не даёт скрипту чужого сайта прочитать ответ с другого origin. Если на сайте есть XSS, токен украсть можно, поэтому XSS ломает и CSRF-защиту."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+                "https://docs.djangoproject.com/en/5.2/ref/csrf/"
+              ]
+            },
+            {
+              "id": "concept-189",
+              "source_question_ids": [
+                189
+              ],
+              "title": "Флаги cookie HttpOnly, Secure и SameSite",
+              "explanation": "HttpOnly запрещает JavaScript читать cookie через document.cookie, поэтому XSS не украдёт сессию напрямую. Secure разрешает отправлять cookie только по HTTPS. SameSite управляет отправкой cookie в межсайтовых запросах и снижает риск CSRF. Для сессионной cookie обычно ставят все три.",
+              "example": {
+                "language": "python",
+                "code": "from http.cookies import SimpleCookie\n\ncookie = SimpleCookie()\ncookie[\"sessionid\"] = \"opaque-session-id\"\ncookie[\"sessionid\"][\"path\"] = \"/\"\ncookie[\"sessionid\"][\"httponly\"] = True\ncookie[\"sessionid\"][\"secure\"] = True\ncookie[\"sessionid\"][\"samesite\"] = \"Lax\"\nprint(cookie.output())",
+                "output": "Set-Cookie: sessionid=opaque-session-id; HttpOnly; Path=/; SameSite=Lax; Secure",
+                "walkthrough": "Заголовок содержит все три защитных атрибута. Порядок атрибутов в Set-Cookie не важен."
+              },
+              "table": {
+                "columns": [
+                  "SameSite",
+                  "Межсайтовые запросы"
+                ],
+                "rows": [
+                  [
+                    "Strict",
+                    "Cookie не отправляется"
+                  ],
+                  [
+                    "Lax",
+                    "Только при переходе по ссылке верхнего уровня безопасным методом, например GET"
+                  ],
+                  [
+                    "None",
+                    "Отправляется всегда, требует Secure"
+                  ]
+                ]
+              },
+              "details": "Некоторые браузеры, например Chrome, считают cookie без SameSite как Lax, но полагаться на это не стоит: задавай атрибут явно. SameSite — дополнительная защита, а не замена CSRF-токену: поддомены считаются одним сайтом. HttpOnly не предотвращает XSS, скрипт всё ещё может отправлять запросы от имени пользователя. В Django за это отвечают SESSION_COOKIE_HTTPONLY, SESSION_COOKIE_SECURE и SESSION_COOKIE_SAMESITE.",
+              "common_mistake": "Ставить SameSite=None без Secure. Современные браузеры такую cookie отклоняют.",
+              "interview": {
+                "sample_answer": "HttpOnly скрывает cookie от JavaScript, и при XSS сессию нельзя прочитать через document.cookie. Secure гарантирует, что cookie уходит только по HTTPS. SameSite ограничивает отправку при межсайтовых запросах: Lax блокирует межсайтовые POST, Strict — все. Для сессии ставлю HttpOnly, Secure и Lax, а CSRF-токен оставляю как основную защиту.",
+                "follow_up": "Когда нужен SameSite=None?",
+                "follow_up_answer": "Когда cookie должна уходить в межсайтовом контексте, например виджет во iframe на другом сайте. Тогда обязательно Secure и отдельная CSRF-защита."
+              },
+              "references": [
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+                "https://docs.python.org/3/library/http.cookies.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-07-cors-limits",
+          "version": 1,
+          "title": "CORS и ограничение запросов",
+          "overview": "Браузер ограничивает чтение ответов с чужих сайтов, а CORS позволяет серверу явно разрешить нужные источники. Последняя тема — защита API от перебора паролей и злоупотреблений лимитами.",
+          "practice": "Составь список лимитов для своего API: какие эндпоинты ограничивать, по какому ключу (IP, пользователь, логин) и с каким окном.",
+          "concepts": [
+            {
+              "id": "concept-190",
+              "source_question_ids": [
+                190,
+                191
+              ],
+              "title": "Same-origin policy и CORS",
+              "explanation": "Origin — это схема, хост и порт: https://app.example.com:443. Same-origin policy не даёт скрипту одного origin читать ответы другого. Поэтому fetch с app.example.com на api.example.com по умолчанию упирается в блокировку браузера. CORS — механизм, которым сервер заголовками Access-Control-Allow-* разрешает конкретным origin читать свои ответы.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"https://app.example.com\"],\n    allow_methods=[\"GET\", \"POST\"],\n    allow_headers=[\"Content-Type\"],\n    allow_credentials=True,\n)\n\n\n@app.get(\"/api/me\")\ndef me() -> dict[str, int]:\n    return {\"id\": 7}\n\n\nclient = TestClient(app)\nfor origin in (\"https://app.example.com\", \"https://evil.example\"):\n    response = client.options(\n        \"/api/me\",\n        headers={\"Origin\": origin, \"Access-Control-Request-Method\": \"GET\"},\n    )\n    print(response.status_code, response.headers.get(\"access-control-allow-origin\"))",
+                "output": "200 https://app.example.com\n400 None",
+                "walkthrough": "Это preflight-запросы OPTIONS. Разрешённый origin получает заголовок Access-Control-Allow-Origin, и браузер продолжит запрос. Для чужого origin заголовка нет, и браузер не даст скрипту прочитать ответ."
+              },
+              "table": {
+                "columns": [
+                  "URL",
+                  "Тот же origin, что https://app.example.com?"
+                ],
+                "rows": [
+                  [
+                    "https://app.example.com/api",
+                    "Да"
+                  ],
+                  [
+                    "http://app.example.com",
+                    "Нет: другая схема"
+                  ],
+                  [
+                    "https://api.example.com",
+                    "Нет: другой хост"
+                  ],
+                  [
+                    "https://app.example.com:8443",
+                    "Нет: другой порт"
+                  ]
+                ]
+              },
+              "details": "Простые запросы (GET, POST с формой) браузер отправляет сразу и лишь блокирует чтение ответа без разрешения. Для остальных, например с JSON или Authorization, сначала идёт preflight OPTIONS. Если он не разрешён, основной запрос не отправляется. С allow_credentials нельзя отвечать Access-Control-Allow-Origin: *. CORS ограничивает браузеры: curl и серверные клиенты его не соблюдают.",
+              "common_mistake": "Ставить allow_origins=[\"*\"] вместе с cookie или отражать любой Origin. Тогда любой сайт сможет читать ответы с данными пользователя.",
+              "interview": {
+                "sample_answer": "Браузер следует same-origin policy: скрипт может читать ответы только своего origin, то есть той же схемы, хоста и порта. Запрос к другому домену блокируется, если сервер не разрешил это через CORS. CORS — это заголовки Access-Control-Allow-Origin, -Methods, -Headers, которыми сервер явно перечисляет доверенные источники. Для сложных запросов браузер сначала делает preflight OPTIONS. Я указываю конкретные origin, а не звёздочку.",
+                "follow_up": "Защищает ли CORS сервер от запросов через curl?",
+                "follow_up_answer": "Нет. CORS выполняет браузер. Серверная авторизация нужна независимо от CORS."
+              },
+              "references": [
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS",
+                "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+                "https://fastapi.tiangolo.com/tutorial/cors/"
+              ]
+            },
+            {
+              "id": "concept-192",
+              "source_question_ids": [
+                192
+              ],
+              "title": "CORS и CSRF: в чём разница",
+              "explanation": "CORS — механизм браузера, который разрешает чужим сайтам читать ответы сервера. CSRF — атака, при которой чужой сайт заставляет браузер отправить запрос с cookie пользователя. CORS ослабляет защиту same-origin policy по воле сервера, а от CSRF нужно защищаться отдельно. Их часто путают, потому что оба касаются межсайтовых запросов.",
+              "example": {
+                "scenario": "API разрешает CORS только для https://app.example.com. Злоумышленник с evil.example отправляет скрытую HTML-форму POST /transfer на этот API, пользователь при этом вошёл, и сессионная cookie без SameSite.",
+                "outcome": "Браузер отправит запрос: обычная форма не требует preflight. Сервер без CSRF-защиты выполнит перевод. CORS лишь не даст evil.example прочитать ответ, но злоумышленнику ответ и не нужен.",
+                "walkthrough": "Строгий CORS не заменяет CSRF-токен и SameSite. А неправильный CORS с отражением любого origin и credentials создаёт другую проблему: чужой сайт сможет читать данные пользователя."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "CORS",
+                  "CSRF"
+                ],
+                "rows": [
+                  [
+                    "Что это",
+                    "Механизм разрешений",
+                    "Тип атаки"
+                  ],
+                  [
+                    "Кто применяет",
+                    "Браузер по заголовкам сервера",
+                    "Злоумышленник"
+                  ],
+                  [
+                    "Что контролирует",
+                    "Чтение ответа другим origin",
+                    "Выполнение действия от имени жертвы"
+                  ],
+                  [
+                    "Защита",
+                    "Узкий список origin",
+                    "CSRF-токен, SameSite, проверка Origin"
+                  ]
+                ]
+              },
+              "details": "CORS-preflight косвенно мешает части CSRF-атак: если API принимает только application/json, межсайтовая форма не сможет отправить такой запрос без preflight. Но полагаться на это опасно: сервер может принять другой Content-Type. Правильно иметь явную CSRF-защиту для аутентификации через cookie.",
+              "common_mistake": "Считать, что раз CORS настроен строго, CSRF-токен не нужен.",
+              "interview": {
+                "sample_answer": "CORS — это не защита, а контролируемое ослабление same-origin policy: сервер разрешает конкретным origin читать свои ответы. CSRF — атака, когда чужой сайт отправляет запрос от имени пользователя, используя его cookie. CORS не мешает отправке простого запроса формы, он только блокирует чтение ответа. Поэтому от CSRF защищаюсь токеном и SameSite независимо от настроек CORS.",
+                "follow_up": "Может ли неправильная настройка CORS сама стать уязвимостью?",
+                "follow_up_answer": "Да. Если сервер отражает любой Origin и разрешает credentials, любой сайт прочитает ответы с данными вошедшего пользователя."
+              },
+              "references": [
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+              ]
+            },
+            {
+              "id": "concept-193",
+              "source_question_ids": [
+                193
+              ],
+              "title": "Защита API от brute force и злоупотреблений",
+              "explanation": "Без ограничений злоумышленник может перебирать пароли, заваливать API запросами и расходовать ресурсы. Основной инструмент — rate limiting: не больше N запросов за окно времени на ключ. Ключом бывает IP, пользователь, API-ключ или логин. При превышении сервер отвечает 429 Too Many Requests с заголовком Retry-After.",
+              "example": {
+                "language": "python",
+                "code": "from collections import defaultdict\n\nLIMIT = 3\nWINDOW = 60\nhits: dict[tuple[str, int], int] = defaultdict(int)\n\n\ndef allow(client_key: str, now: int) -> bool:\n    bucket = (client_key, now // WINDOW)\n    hits[bucket] += 1\n    return hits[bucket] <= LIMIT\n\n\nprint([allow(\"login:anna@example.com\", t) for t in (0, 10, 20, 30)])\nprint(allow(\"login:anna@example.com\", 61))",
+                "output": "[True, True, True, False]\nTrue",
+                "walkthrough": "Фиксированное окно в 60 секунд пропускает три попытки входа для одного логина, четвёртую отклоняет. На 61-й секунде начинается новое окно и счётчик сбрасывается."
+              },
+              "table": {
+                "columns": [
+                  "Мера",
+                  "Против чего"
+                ],
+                "rows": [
+                  [
+                    "Rate limit по IP и по логину",
+                    "Перебор паролей, флуд"
+                  ],
+                  [
+                    "Задержка или временная блокировка после неудач",
+                    "Brute force одного аккаунта"
+                  ],
+                  [
+                    "CAPTCHA, MFA",
+                    "Автоматизированный вход"
+                  ],
+                  [
+                    "Пагинация, лимиты размера тела и времени",
+                    "Тяжёлые запросы"
+                  ],
+                  [
+                    "Квоты по API-ключу",
+                    "Злоупотребление тарифом"
+                  ]
+                ]
+              },
+              "details": "Фиксированное окно позволяет всплеск на границе окон. Скользящее окно или token bucket сглаживают нагрузку. Счётчики в памяти процесса не работают при нескольких воркерах, поэтому их хранят в общем хранилище, например Redis или PostgreSQL, или ограничивают на прокси. Лимит только по IP обходится ботнетом, поэтому для входа добавляют лимит по логину, но так, чтобы нельзя было заблокировать чужой аккаунт навсегда.",
+              "common_mistake": "Ограничивать только общий поток по IP. Медленный распределённый перебор одного аккаунта с разных адресов проходит незамеченным.",
+              "interview": {
+                "sample_answer": "Я ввожу rate limiting на нескольких уровнях: на прокси или шлюзе по IP и в приложении по пользователю или логину для чувствительных эндпоинтов вроде входа. При превышении отвечаю 429 с Retry-After. Для входа добавляю нарастающие задержки, CAPTCHA или MFA. Ограничиваю размер страницы и тела запроса. Счётчики храню в общем хранилище, чтобы лимит работал для всех воркеров.",
+                "follow_up": "Почему счётчик в словаре Python не подходит для продакшена с несколькими воркерами?",
+                "follow_up_answer": "У каждого процесса свой словарь, и реальный лимит умножается на число воркеров. Нужно общее хранилище или ограничение на уровне прокси."
+              },
+              "references": [
+                "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/",
+                "https://www.rfc-editor.org/rfc/rfc6585",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-27",
+      "source_section_id": 27,
+      "title": "Безопасность и HTTP: углублённые вопросы",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "security-27-auth-schemes",
+          "version": 1,
+          "title": "Схемы аутентификации и делегирование доступа",
+          "overview": "Backend-разработчик выбирает, как клиент докажет право на запрос: паролем, токеном или через внешний сервер авторизации. От этого выбора зависят утечки секретов, отзыв доступа и интеграция с «Войти через…».",
+          "practice": "Опиши, как мобильное приложение получает доступ к твоему API через OAuth 2.0 Authorization Code с PKCE: какие стороны участвуют, какой токен уходит в API и где проверяется ID Token.",
+          "concepts": [
+            {
+              "id": "concept-739",
+              "source_question_ids": [
+                739
+              ],
+              "title": "Basic Auth и Bearer Token",
+              "explanation": "Обе схемы передают секрет в заголовке Authorization. В Basic клиент отправляет логин и пароль в каждом запросе, закодированные в Base64. Base64 — это кодирование, а не шифрование: строку легко декодировать. В Bearer клиент отправляет токен, выданный заранее. Кто владеет токеном, тот и получает доступ, поэтому обе схемы требуют HTTPS.",
+              "example": {
+                "language": "python",
+                "code": "import base64\n\nbasic = \"Basic \" + base64.b64encode(b\"alice:s3cret\").decode()\nprint(basic)\nscheme, _, value = basic.partition(\" \")\nprint(base64.b64decode(value).decode())\n\nbearer = \"Bearer 9f1c2e7a\"\nscheme, _, token = bearer.partition(\" \")\nprint(scheme, token)",
+                "output": "Basic YWxpY2U6czNjcmV0\nalice:s3cret\nBearer 9f1c2e7a",
+                "walkthrough": "Заголовок Basic декодируется обратно в пару логин:пароль одной строкой кода. Значит, без TLS пароль виден любому, кто перехватит запрос. Bearer-токен тоже передаётся как есть, но это отдельный секрет, а не пароль пользователя."
+              },
+              "table": {
+                "columns": [
+                  "Свойство",
+                  "Basic",
+                  "Bearer"
+                ],
+                "rows": [
+                  [
+                    "Что передаётся",
+                    "Логин и пароль",
+                    "Выданный токен"
+                  ],
+                  [
+                    "Срок жизни",
+                    "Пока не сменят пароль",
+                    "Обычно минуты или часы"
+                  ],
+                  [
+                    "Ограничение прав",
+                    "Нет, полный доступ аккаунта",
+                    "Можно задать scope"
+                  ],
+                  [
+                    "Отзыв",
+                    "Только сменой пароля",
+                    "Отзывом токена"
+                  ],
+                  [
+                    "Стандарт",
+                    "RFC 7617",
+                    "RFC 6750"
+                  ]
+                ]
+              },
+              "details": "При Basic сервер проверяет пароль в каждом запросе. С медленным хешем вроде Argon2 или bcrypt это дорого и упрощает перебор, если нет rate limiting. Утечка заголовка Basic раскрывает пароль, который пользователь мог повторить на других сайтах. Bearer-токен бывает непрозрачным (сервер ищет его в хранилище) или самодостаточным, например JWT (сервер проверяет подпись и срок). Bearer не доказывает, что токен предъявил его законный владелец; для этого есть привязка токена к ключу клиента (mTLS, DPoP). При ошибке аутентификации сервер отвечает 401 и заголовком WWW-Authenticate со схемой.",
+              "common_mistake": "Считать Base64 защитой пароля. Это обратимое кодирование, оно лишь делает байты пригодными для заголовка.",
+              "interview": {
+                "sample_answer": "Basic передаёт логин и пароль в каждом запросе в Base64, то есть фактически открытым текстом, поэтому без HTTPS он небезопасен. Утечка раскрывает пароль и даёт полный доступ к аккаунту. Bearer передаёт заранее выданный токен. Его можно сделать короткоживущим, ограничить scope и отозвать, не меняя пароль. Но Bearer тоже работает по принципу «кто держит, тот и прав», так что HTTPS и аккуратное хранение обязательны в обоих случаях.",
+                "follow_up": "Где Basic Auth всё ещё уместен?",
+                "follow_up_answer": "Для простых служебных интеграций по HTTPS, например при обмене client_id и client_secret на токен у сервера авторизации. Для пользовательских сессий лучше токены или cookie-сессии."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc7617",
+                "https://www.rfc-editor.org/rfc/rfc6750",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication"
+              ]
+            },
+            {
+              "id": "concept-740",
+              "source_question_ids": [
+                740
+              ],
+              "title": "Почему токен не кладут в query string",
+              "explanation": "URL целиком сохраняется во многих местах: в логах веб-сервера и прокси, в истории браузера, в закладках и системах аналитики. Ссылку могут скопировать и переслать вместе с токеном. Заголовок Authorization по умолчанию в access-логи не попадает. Поэтому access token передают в заголовке, а не в параметре адреса.",
+              "example": {
+                "language": "python",
+                "code": "from urllib.parse import parse_qsl, urlencode, urlsplit\n\nSECRET_PARAMS = {\"access_token\", \"token\", \"code\"}\n\n\ndef redact(url: str) -> str:\n    \"\"\"Скрывает секретные параметры перед записью URL в лог.\"\"\"\n    parts = urlsplit(url)\n    pairs = [\n        (key, \"REDACTED\" if key in SECRET_PARAMS else value)\n        for key, value in parse_qsl(parts.query)\n    ]\n    return f\"{parts.path}?{urlencode(pairs)}\"\n\n\nurl = \"https://api.example.com/v1/orders?access_token=abc123&page=2\"\nprint(urlsplit(url).query)\nprint(redact(url))",
+                "output": "access_token=abc123&page=2\n/v1/orders?access_token=REDACTED&page=2",
+                "walkthrough": "Токен в query string виден любому коду, который пишет URL в лог. Маскирование помогает как дополнительная мера, но надёжнее не класть токен в адрес вообще."
+              },
+              "details": "RFC 6750 допускает параметр access_token в URI только как крайний вариант и прямо предупреждает об утечке через логи. Актуальные рекомендации OAuth (RFC 9700) советуют не передавать access token в query. Ещё один канал утечки — заголовок Referer: что в нём окажется, зависит от Referrer-Policy, а для переходов внутри своего сайта браузер по умолчанию отправляет полный URL. Если клиент не может задать заголовок (например, браузерный WebSocket), используют cookie или одноразовый короткоживущий билет, который сервер сразу погашает.",
+              "common_mistake": "Думать, что HTTPS решает проблему. TLS шифрует URL в пути, но на сервере, в прокси и в браузере адрес хранится в открытом виде.",
+              "interview": {
+                "sample_answer": "URL оседает в access-логах сервера и балансировщика, в истории браузера, в аналитике и может уйти в Referer. HTTPS защищает только передачу, а все эти места хранят адрес открытым текстом. В итоге долгоживущий токен оказывается у людей и систем, которым он не предназначен. Поэтому токен передают в заголовке Authorization, а если заголовок невозможен, используют одноразовый билет с коротким сроком.",
+                "follow_up": "Как быть с подтверждением email по ссылке, где токен обязательно в URL?",
+                "follow_up_answer": "Делать токен одноразовым, коротким по сроку и узким по действию, хранить на сервере только его хеш, а после использования сразу аннулировать."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc6750",
+                "https://www.rfc-editor.org/rfc/rfc9700",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy"
+              ]
+            },
+            {
+              "id": "concept-741",
+              "source_question_ids": [
+                741,
+                742
+              ],
+              "title": "OAuth 2.0 и OpenID Connect",
+              "explanation": "OAuth 2.0 — протокол делегированной авторизации. Пользователь разрешает приложению ограниченный доступ к своим данным в другом сервисе и не отдаёт ему пароль. Сервер авторизации выдаёт приложению access token с нужными правами (scope). OpenID Connect добавляет поверх OAuth слой идентификации: приложение получает ID Token с данными о том, кто вошёл и когда.",
+              "example": {
+                "scenario": "Сервис задач хочет читать календарь пользователя и показывать его имя. Он перенаправляет пользователя на сервер авторизации с scope «openid calendar.read». Пользователь входит там и соглашается. Сервис получает одноразовый код и обменивает его на токены по защищённому каналу между серверами.",
+                "outcome": "Сервис получает access token для API календаря и ID Token с идентификатором пользователя. Пароль пользователя сервис не видел ни на одном шаге.",
+                "walkthrough": "Access token предназначен API календаря: сервис предъявляет его, но не разбирает. ID Token предназначен самому сервису: он проверяет подпись, iss, aud, exp и nonce и только потом считает пользователя вошедшим."
+              },
+              "table": {
+                "columns": [
+                  "Вопрос",
+                  "OAuth 2.0",
+                  "OpenID Connect"
+                ],
+                "rows": [
+                  [
+                    "Что решает",
+                    "Доступ клиента к ресурсу",
+                    "Кто пользователь и как вошёл"
+                  ],
+                  [
+                    "Главный артефакт",
+                    "Access token",
+                    "ID Token (JWT)"
+                  ],
+                  [
+                    "Кому адресован токен",
+                    "API ресурса",
+                    "Клиентскому приложению"
+                  ],
+                  [
+                    "Дополнительно",
+                    "Scope, refresh token",
+                    "Claims, userinfo, discovery"
+                  ]
+                ]
+              },
+              "details": "Роли OAuth: владелец ресурса, клиент, сервер авторизации и сервер ресурсов. Для веб-, мобильных и SPA-клиентов рекомендован Authorization Code с PKCE (RFC 7636), для связи сервисов без пользователя — Client Credentials. Implicit и Resource Owner Password Credentials современные рекомендации (RFC 9700) не советуют использовать. OAuth сам по себе не говорит, кто пользователь: наличие access token не доказывает вход именно в твоё приложение. Поэтому для входа нужен OIDC с проверкой ID Token, а не «удалось вызвать /me с токеном».",
+              "common_mistake": "Использовать голый OAuth для входа и считать пользователем того, чей access token пришёл. Токен мог быть выдан другому приложению; для входа проверяют ID Token, в том числе aud.",
+              "interview": {
+                "sample_answer": "OAuth 2.0 — это делегирование доступа: пользователь разрешает клиенту ограниченные действия с его ресурсами, а сервер авторизации выдаёт access token со scope. Клиент не видит пароль. OpenID Connect надстраивается над OAuth и отвечает на вопрос, кто пользователь: он добавляет scope openid, ID Token в формате JWT и стандартные claims. Для входа пользователя я использую OIDC и проверяю подпись, issuer, audience, срок и nonce ID Token. Для доступа к API нужен access token.",
+                "follow_up": "Зачем PKCE, если есть одноразовый authorization code?",
+                "follow_up_answer": "Код могут перехватить, например через чужой redirect в мобильной ОС. PKCE привязывает обмен кода к секрету, который знает только клиент, начавший вход, поэтому украденный код бесполезен."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc6749",
+                "https://www.rfc-editor.org/rfc/rfc7636",
+                "https://www.rfc-editor.org/rfc/rfc9700",
+                "https://openid.net/specs/openid-connect-core-1_0.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-27-access-control",
+          "version": 1,
+          "title": "Авторизация на уровне объектов и доверие к данным",
+          "overview": "Большинство утечек в API происходит не из-за взлома криптографии, а из-за отсутствующей проверки «можно ли этому пользователю этот объект». Урок учит выдавать минимум прав, брать личность только из проверенной сессии и правильно обращаться с входными данными.",
+          "practice": "Возьми эндпоинт PATCH /orders/{order_id} и перечисли, откуда берётся текущий пользователь, какой запрос к базе проверяет владение и какой статус получит чужой пользователь.",
+          "concepts": [
+            {
+              "id": "concept-743",
+              "source_question_ids": [
+                743
+              ],
+              "title": "Принцип минимальных привилегий",
+              "explanation": "Каждый участник получает только те права, без которых не может выполнить свою задачу. Токен для отчётов умеет читать заказы, но не делать возвраты. Сервисный аккаунт работает с одной очередью, а не со всеми. Если такой токен утечёт, ущерб ограничится его узкими правами.",
+              "example": {
+                "language": "python",
+                "code": "REQUIRED_SCOPES = {\n    (\"GET\", \"/orders\"): {\"orders:read\"},\n    (\"POST\", \"/refunds\"): {\"refunds:write\"},\n}\n\n\ndef is_allowed(token_scopes: set[str], method: str, path: str) -> bool:\n    \"\"\"Разрешает вызов, только если у токена есть все нужные права.\"\"\"\n    required = REQUIRED_SCOPES.get((method, path))\n    if required is None:\n        return False\n    return required <= token_scopes\n\n\nreport_token = {\"orders:read\"}\nprint(is_allowed(report_token, \"GET\", \"/orders\"))\nprint(is_allowed(report_token, \"POST\", \"/refunds\"))\nprint(is_allowed(report_token, \"DELETE\", \"/orders\"))",
+                "output": "True\nFalse\nFalse",
+                "walkthrough": "Токен отчётов читает заказы, но не делает возвраты. Маршрут без описанных прав запрещён по умолчанию: это deny by default, второй важный принцип рядом с минимальными привилегиями."
+              },
+              "details": "Принцип применяют на всех уровнях: scope токенов, роли пользователей, права сервисных аккаунтов, пользователь базы данных приложения без прав суперпользователя и DDL, отдельные ключи для чтения и записи. Права должны быть ещё и короткими по времени: короткоживущие токены и временное повышение прав вместо постоянного. Проверка выполняется на сервере в каждом запросе, а не только скрытием кнопок в интерфейсе. Права периодически пересматривают и отзывают неиспользуемые.",
+              "common_mistake": "Выдавать интеграции административный ключ «чтобы точно всё работало». При утечке такой ключ даёт полный контроль над системой.",
+              "interview": {
+                "sample_answer": "Принцип минимальных привилегий означает, что клиент, пользователь или сервис получает ровно те права, которые нужны для его задачи, и не дольше, чем нужно. В API это scope у токенов, роли и проверка прав на каждом эндпоинте с запретом по умолчанию. То же касается инфраструктуры: приложение ходит в PostgreSQL под пользователем без прав суперпользователя. Так утечка одного ключа или ошибка в одном сервисе не превращается в компрометацию всей системы.",
+                "follow_up": "Как применить принцип к миграциям базы данных?",
+                "follow_up_answer": "Запускать миграции отдельной ролью с правами на DDL, а приложение — ролью, которой хватает чтения и записи данных."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+                "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
+              ]
+            },
+            {
+              "id": "concept-744",
+              "source_question_ids": [
+                744,
+                745
+              ],
+              "title": "Доверие к ID от клиента и IDOR",
+              "explanation": "Всё, что приходит в запросе, контролирует клиент: путь, параметры, тело и заголовки. Поле user_id в теле можно заменить на любое число. IDOR — уязвимость, при которой сервер выдаёт или меняет объект по идентификатору из запроса и не проверяет, принадлежит ли объект текущему пользователю. В OWASP API Security Top 10 она называется Broken Object Level Authorization.",
+              "example": {
+                "language": "python",
+                "code": "ORDERS = {\n    101: {\"owner_id\": 1, \"address\": \"ул. Ленина, 1\"},\n    102: {\"owner_id\": 2, \"address\": \"пр. Мира, 5\"},\n}\n\n\ndef get_order_unsafe(order_id: int) -> dict:\n    \"\"\"Уязвимо: возвращает любой заказ по ID.\"\"\"\n    return ORDERS[order_id]\n\n\ndef get_order_safe(order_id: int, current_user_id: int) -> dict | None:\n    \"\"\"Безопасно: ищет заказ среди заказов текущего пользователя.\"\"\"\n    order = ORDERS.get(order_id)\n    if order is None or order[\"owner_id\"] != current_user_id:\n        return None\n    return order\n\n\nprint(get_order_unsafe(102)[\"address\"])\nprint(get_order_safe(102, current_user_id=1))\nprint(get_order_safe(101, current_user_id=1)[\"address\"])",
+                "output": "пр. Мира, 5\nNone\nул. Ленина, 1",
+                "walkthrough": "Пользователь 1 подставил чужой ID 102 и в уязвимой версии получил чужой адрес. В безопасной версии current_user_id берётся из проверенной сессии, и чужой заказ не находится."
+              },
+              "details": "Личность пользователя сервер берёт только из проверенного артефакта: подписанного токена, серверной сессии или проверенной подписи данных платформы. Идентификатор из тела или query годится лишь как ссылка на объект, но не как доказательство прав. Последовательные числовые ID упрощают перебор, а UUID его усложняет, но не исправляет уязвимость: UUID может утечь в ссылке или логе. Защита — проверка владения или прав на объект в каждом эндпоинте, включая чтение, изменение, удаление и вложенные ресурсы.",
+              "common_mistake": "Считать, что раз пользователь аутентифицирован, ему можно любой объект. Аутентификация отвечает на вопрос «кто ты», а авторизация объекта — «можно ли тебе этот объект».",
+              "interview": {
+                "sample_answer": "ID в запросе полностью контролирует клиент, его можно подменить вручную или скриптом. Если сервер берёт из тела user_id и меняет данные этого пользователя, любой сможет менять чужие данные. Это и есть IDOR, или BOLA в терминах OWASP API Top 10: доступ к объекту по идентификатору без проверки прав. Правильно брать текущего пользователя из проверенной сессии или токена и проверять, что объект принадлежит ему или что у него есть явное право доступа.",
+                "follow_up": "Спасают ли UUID вместо числовых ID?",
+                "follow_up_answer": "Нет. Они только усложняют угадывание. ID может утечь через ссылку, лог или другой эндпоинт, поэтому проверка прав всё равно обязательна."
+              },
+              "references": [
+                "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+              ]
+            },
+            {
+              "id": "concept-746",
+              "source_question_ids": [
+                746
+              ],
+              "title": "Проверка принадлежности объекта",
+              "explanation": "Надёжнее всего встроить владельца в сам запрос к базе: искать заказ по id и owner_id одновременно. Тогда чужой объект просто не найдётся, и забыть проверку после загрузки невозможно. Если объект не найден, API обычно отвечает 404, чтобы не подтверждать существование чужой записи. Для изменения и удаления условие на владельца тоже входит в WHERE.",
+              "example": {
+                "language": "python",
+                "code": "from sqlalchemy import ForeignKey, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Order(Base):\n    __tablename__ = \"orders\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    owner_id: Mapped[int] = mapped_column(ForeignKey(\"users.id\"))\n\n\ndef owned_order_query(order_id: int, user_id: int):\n    \"\"\"Фильтр по владельцу входит в сам запрос.\"\"\"\n    return select(Order).where(Order.id == order_id, Order.owner_id == user_id)\n\n\nprint(\" \".join(str(owned_order_query(42, 7)).split()))",
+                "output": "SELECT orders.id, orders.owner_id FROM orders WHERE orders.id = :id_1 AND orders.owner_id = :owner_id_1",
+                "walkthrough": "Запрос сразу ограничен владельцем, значения передаются параметрами. user_id приходит из проверенной сессии, а не из тела запроса."
+              },
+              "table": {
+                "columns": [
+                  "Подход",
+                  "Плюс",
+                  "Риск"
+                ],
+                "rows": [
+                  [
+                    "Фильтр owner_id в запросе",
+                    "Нельзя забыть проверку",
+                    "Сложнее для общих объектов"
+                  ],
+                  [
+                    "Загрузить и сравнить владельца",
+                    "Гибкие правила",
+                    "Легко пропустить в новом эндпоинте"
+                  ],
+                  [
+                    "Политики в сервисном слое",
+                    "Единое место для правил",
+                    "Нужна дисциплина вызова"
+                  ],
+                  [
+                    "Row Level Security в PostgreSQL",
+                    "Защита на уровне БД",
+                    "Сложнее настройка и отладка"
+                  ]
+                ]
+              },
+              "details": "Проверку размещают в сервисе или репозитории домена, а не в шаблоне ответа. Для общих объектов (команды, организации) проверяют членство и роль, например через JOIN с таблицей участников. В Django это get_object_or_404(Order, pk=pk, owner=request.user), в DRF — фильтрация в get_queryset плюс has_object_permission для сложных правил. Массовые операции требуют того же условия: UPDATE orders SET … WHERE id = ANY(:ids) AND owner_id = :user. Обязателен тест, где второй пользователь пытается прочитать и изменить объект первого.",
+              "common_mistake": "Проверить владение в GET, но забыть в PATCH или DELETE. Проверка нужна в каждом действии над объектом.",
+              "interview": {
+                "sample_answer": "Я беру текущего пользователя из проверенной сессии и встраиваю его в запрос: SELECT … WHERE id = :id AND owner_id = :user_id. Если строки нет, отвечаю 404, не раскрывая, существует ли чужой объект. Для обновления и удаления условие на владельца тоже входит в WHERE, чтобы проверка и изменение были одной операцией. Для общих ресурсов проверяю членство и роль. И пишу тест, где второй пользователь пытается получить доступ к объекту первого.",
+                "follow_up": "Когда уместен 403, а не 404?",
+                "follow_up_answer": "Когда пользователь законно видит объект, но не имеет права на конкретное действие, например участник команды без роли администратора пытается удалить проект."
+              },
+              "references": [
+                "https://docs.sqlalchemy.org/en/20/orm/queryguide/select.html",
+                "https://www.django-rest-framework.org/api-guide/permissions/",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+              ]
+            },
+            {
+              "id": "concept-747",
+              "source_question_ids": [
+                747
+              ],
+              "title": "Что HTTPS защищает, а что нет",
+              "explanation": "HTTPS защищает канал между клиентом и сервером. Посторонний не прочитает и не изменит данные в пути, а клиент убедится, что говорит с настоящим сервером. Но HTTPS ничего не знает о правах и смысле данных. Злоумышленник может быть самим клиентом и отправлять по честному HTTPS чужие ID и вредные значения.",
+              "example": {
+                "scenario": "Пользователь входит в приложение по HTTPS, открывает инструменты разработчика и повторяет запрос PATCH /users/2 с полем role=admin. Соединение защищено TLS, сертификат валиден.",
+                "outcome": "Если сервер не проверяет права на объект и список разрешённых полей, пользователь изменит чужой профиль и выдаст себе роль администратора.",
+                "walkthrough": "TLS выполнил свою задачу: никто посторонний не видел и не менял запрос. Опасный запрос пришёл от легитимного, но недобросовестного клиента. Защищают авторизация объекта и схема входных данных, где поле role просто не принимается."
+              },
+              "details": "TLS даёт конфиденциальность, целостность в пути и аутентификацию сервера. Он не проверяет права, бизнес-правила, формат данных и не защищает от SQL-инъекций, XSS, IDOR и mass assignment. Данные расшифровываются на сервере, и дальше за них отвечает приложение. Внутри инфраструктуры TLS может завершаться на балансировщике, поэтому заголовки вроде X-Forwarded-For доверяют только от своего прокси.",
+              "common_mistake": "Говорить «у нас всё по HTTPS, значит безопасно». HTTPS — необходимая база, но не замена проверкам на сервере.",
+              "interview": {
+                "sample_answer": "HTTPS защищает данные в пути от прослушивания и подмены и подтверждает подлинность сервера. Но атакующим может быть сам клиент: он легально установит TLS-соединение и отправит запрос с чужим ID или вредным значением. TLS не знает, кто владелец объекта и какой формат допустим. Поэтому на сервере всё равно нужны аутентификация, авторизация на каждом объекте, валидация входа и параметризованные запросы.",
+                "follow_up": "Что такое mass assignment?",
+                "follow_up_answer": "Когда сервер копирует все поля из тела запроса в модель, и клиент меняет поля, которые не должен, например role или balance. Защита — явная схема входа с разрешёнными полями."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html"
+              ]
+            },
+            {
+              "id": "concept-748",
+              "source_question_ids": [
+                748
+              ],
+              "title": "Валидация и экранирование",
+              "explanation": "Валидация происходит на входе: сервер проверяет, что данные соответствуют ожиданиям по типу, формату, длине и диапазону, и отклоняет остальное. Экранирование происходит на выходе: данные кодируются под конкретный контекст, например HTML, чтобы интерпретатор воспринимал их как текст, а не как разметку или код. Валидация отвечает на вопрос «принимаем ли мы это», экранирование — «как безопасно это вывести здесь».",
+              "example": {
+                "language": "python",
+                "code": "import html\nimport re\n\nUSERNAME = re.compile(r\"[a-z0-9_]{3,20}\")\n\n\ndef validate_username(value: str) -> str:\n    \"\"\"Валидация: принимаем только ожидаемый формат.\"\"\"\n    if not USERNAME.fullmatch(value):\n        raise ValueError(\"недопустимое имя\")\n    return value\n\n\ncomment = \"<b>Привет</b> & пока\"\nprint(validate_username(\"alice_01\"))\ntry:\n    validate_username(\"alice<script>\")\nexcept ValueError as exc:\n    print(exc)\nprint(html.escape(comment))",
+                "output": "alice_01\nнедопустимое имя\n&lt;b&gt;Привет&lt;/b&gt; &amp; пока",
+                "walkthrough": "Имя пользователя проверяется по списку разрешённых символов и отклоняется при несоответствии. Комментарий же может законно содержать угловые скобки, поэтому его не отклоняют, а экранируют при выводе в HTML."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "Валидация",
+                  "Экранирование"
+                ],
+                "rows": [
+                  [
+                    "Когда",
+                    "При приёме данных",
+                    "При выводе в контекст"
+                  ],
+                  [
+                    "Результат",
+                    "Принять или отклонить",
+                    "Закодированная строка"
+                  ],
+                  [
+                    "Зависит от",
+                    "Бизнес-правил поля",
+                    "Места вывода: HTML, URL, shell"
+                  ],
+                  [
+                    "Пример",
+                    "Pydantic-схема, регулярное выражение",
+                    "html.escape, автоэкранирование шаблонов"
+                  ]
+                ]
+              },
+              "details": "Экранирование зависит от контекста: правила для тела HTML, атрибута, URL, JavaScript и командной строки различаются. Для SQL вместо ручного экранирования используют параметризованные запросы, где значения передаются отдельно от текста запроса. Валидация по разрешённому формату (allowlist) надёжнее, чем поиск «плохих» символов. Ни одна мера не заменяет другую: валидная строка всё равно должна экранироваться при выводе, а экранирование не проверяет, что возраст положительный.",
+              "common_mistake": "Экранировать HTML при сохранении в базу. Тогда данные портятся для других контекстов (JSON, CSV), а при повторном выводе получается двойное экранирование. Хранят исходные данные, экранируют при выводе.",
+              "interview": {
+                "sample_answer": "Валидация проверяет входные данные против ожидаемой схемы: тип, формат, длину, диапазон — и отклоняет неподходящее. Обычно это Pydantic-модель или форма. Экранирование преобразует данные при выводе в конкретный контекст, чтобы они не стали кодом: html.escape или автоэкранирование шаблонов для HTML, параметры запроса для SQL. Это разные слои защиты, и они не заменяют друг друга: свободный текст комментария пройдёт валидацию, но всё равно должен экранироваться при выводе.",
+                "follow_up": "Почему для SQL не экранируют строки вручную?",
+                "follow_up_answer": "Ручное экранирование легко сделать неполным. Параметризованный запрос передаёт значения отдельно от текста SQL, и драйвер или сервер никогда не исполняет их как код."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+                "https://docs.python.org/3/library/html.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-27-http-browser",
+          "version": 1,
+          "title": "Заголовки формата и браузерные механизмы защиты",
+          "overview": "API общается с браузером через заголовки: какой формат в теле, какой формат нужен в ответе, можно ли читать ответ с другого сайта и когда отправлять cookie. Ошибка в этих настройках открывает CSRF, кражу токенов или ломает фронтенд.",
+          "practice": "Фронтенд на https://app.example.com вызывает API на https://api.example.com с cookie-сессией. Перечисли, какие CORS-заголовки, атрибуты cookie и меры против CSRF нужны API.",
+          "concepts": [
+            {
+              "id": "concept-749",
+              "source_question_ids": [
+                749
+              ],
+              "title": "Content-Type: формат тела",
+              "explanation": "Content-Type сообщает получателю, в каком формате записано тело сообщения: application/json, multipart/form-data, text/html и так далее. В запросе он подсказывает серверу, каким парсером читать данные. В ответе он подсказывает клиенту, как интерпретировать байты. Параметры уточняют детали, например charset для текста или boundary для multipart.",
+              "example": {
+                "language": "python",
+                "code": "import json\nfrom email.message import Message\n\n\ndef parse_body(content_type: str, body: bytes) -> dict:\n    \"\"\"Разбирает тело по Content-Type или отказывает с 415.\"\"\"\n    header = Message()\n    header[\"Content-Type\"] = content_type\n    media_type = header.get_content_type()\n    if media_type != \"application/json\":\n        raise ValueError(f\"415 Unsupported Media Type: {media_type}\")\n    charset = header.get_param(\"charset\", \"utf-8\")\n    return json.loads(body.decode(charset))\n\n\nbody = '{\"name\": \"Аня\"}'.encode()\nprint(parse_body(\"application/json; charset=utf-8\", body))\ntry:\n    parse_body(\"text/plain\", b\"name=Anya\")\nexcept ValueError as exc:\n    print(exc)",
+                "output": "{'name': 'Аня'}\n415 Unsupported Media Type: text/plain",
+                "walkthrough": "Сервер читает тип и charset из заголовка и выбирает парсер. Неподдерживаемый формат отклоняется статусом 415, а не разбирается наугад."
+              },
+              "details": "Content-Type определён в RFC 9110. Если сервер не поддерживает формат тела запроса, правильный ответ — 415 Unsupported Media Type. В ответе неверный Content-Type опасен: браузер может попытаться угадать тип (MIME sniffing) и выполнить JSON или загруженный файл как HTML. Заголовок X-Content-Type-Options: nosniff запрещает такое угадывание. Content-Type влияет и на CORS: запрос с application/json из браузера с другого origin требует preflight.",
+              "common_mistake": "Отдавать JSON с Content-Type text/html. Если в данных окажется пользовательская разметка, браузер может её отрисовать и выполнить скрипт.",
+              "interview": {
+                "sample_answer": "Content-Type описывает медиатип тела сообщения и его параметры, например application/json; charset=utf-8 или multipart/form-data с boundary. Сервер по нему выбирает парсер и отвечает 415, если формат не поддерживается. Клиент по Content-Type ответа понимает, как обработать байты. Для безопасности важно отдавать точный тип и добавлять X-Content-Type-Options: nosniff, чтобы браузер не угадывал тип сам.",
+                "follow_up": "Чем Content-Type отличается от Accept?",
+                "follow_up_answer": "Content-Type описывает формат тела, которое уже отправлено. Accept в запросе перечисляет форматы, которые клиент готов получить в ответе."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Type",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options"
+              ]
+            },
+            {
+              "id": "concept-750",
+              "source_question_ids": [
+                750
+              ],
+              "title": "Accept и согласование формата",
+              "explanation": "Заголовок Accept перечисляет форматы ответа, которые понимает клиент. Каждому можно задать вес q от 0 до 1: чем больше, тем предпочтительнее. Сервер выбирает из поддерживаемых форматов лучший для клиента. Этот процесс называется согласованием содержимого (content negotiation).",
+              "example": {
+                "language": "python",
+                "code": "def parse_accept(header: str) -> list[tuple[str, float]]:\n    \"\"\"Возвращает пары (тип, q) из заголовка Accept.\"\"\"\n    result = []\n    for part in header.split(\",\"):\n        media, *params = [item.strip() for item in part.split(\";\")]\n        quality = 1.0\n        for param in params:\n            if param.startswith(\"q=\"):\n                quality = float(param[2:])\n        result.append((media, quality))\n    return result\n\n\ndef negotiate(header: str, available: list[str]) -> str | None:\n    \"\"\"Выбирает поддерживаемый формат с наибольшим q (упрощённо).\"\"\"\n    best, best_q = None, 0.0\n    for media, quality in parse_accept(header):\n        for candidate in available:\n            if media in (candidate, \"*/*\") and quality > best_q:\n                best, best_q = candidate, quality\n    return best\n\n\nformats = [\"application/json\", \"text/csv\"]\nprint(negotiate(\"text/csv;q=0.5, application/json\", formats))\nprint(negotiate(\"text/csv\", formats))\nprint(negotiate(\"application/xml\", formats))",
+                "output": "application/json\ntext/csv\nNone\n",
+                "walkthrough": "JSON без явного q имеет вес 1 и побеждает CSV с весом 0.5. Если клиент просит только XML, подходящего формата нет: сервер может ответить 406 Not Acceptable или вернуть формат по умолчанию. Пример упрощён: он не учитывает шаблоны вида text/* и правила специфичности."
+              },
+              "details": "Согласование описано в RFC 9110. Если ответ зависит от Accept, сервер добавляет Vary: Accept, иначе CDN или прокси отдаст закэшированный JSON клиенту, который просил CSV. Большинство JSON API поддерживают один формат и игнорируют Accept или возвращают 406 для явно несовместимого запроса. Аналогично работают Accept-Language и Accept-Encoding. Иногда через медиатип в Accept передают версию API, например application/vnd.example.v2+json.",
+              "common_mistake": "Менять формат ответа по Accept и не добавлять Vary: Accept. Общий кэш начнёт отдавать клиентам не тот формат.",
+              "interview": {
+                "sample_answer": "Accept — заголовок запроса со списком медиатипов, которые клиент готов принять, с весами q. Сервер сопоставляет его со своими форматами и выбирает лучший, например JSON для приложения и CSV для выгрузки. Если ничего не подходит, возможен 406 Not Acceptable или формат по умолчанию. Когда ответ зависит от Accept, нужен Vary: Accept, чтобы кэши хранили варианты отдельно.",
+                "follow_up": "Что означает Accept: */*?",
+                "follow_up_answer": "Клиент примет любой формат. Сервер обычно отвечает своим основным форматом, для API это JSON."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Content_negotiation",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Vary"
+              ]
+            },
+            {
+              "id": "concept-751",
+              "source_question_ids": [
+                751
+              ],
+              "title": "Preflight-запрос CORS",
+              "explanation": "Браузер по умолчанию не даёт скрипту читать ответы с другого origin. CORS позволяет серверу явно разрешить это. Перед «непростым» запросом, например PATCH или запросом с заголовком Authorization, браузер сначала отправляет OPTIONS — preflight. Он спрашивает сервер, разрешены ли этот origin, метод и заголовки. Основной запрос уходит, только если ответ разрешает его.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"https://app.example.com\"],\n    allow_methods=[\"GET\", \"PATCH\"],\n    allow_headers=[\"Authorization\", \"Content-Type\"],\n)\n\n\n@app.patch(\"/profile\")\ndef update_profile() -> dict:\n    return {\"ok\": True}\n\n\nclient = TestClient(app)\npreflight = client.options(\n    \"/profile\",\n    headers={\n        \"Origin\": \"https://app.example.com\",\n        \"Access-Control-Request-Method\": \"PATCH\",\n        \"Access-Control-Request-Headers\": \"Authorization\",\n    },\n)\nprint(preflight.status_code)\nprint(preflight.headers[\"access-control-allow-origin\"])\nprint(preflight.headers[\"access-control-allow-methods\"])\ndenied = client.options(\n    \"/profile\",\n    headers={\n        \"Origin\": \"https://evil.example\",\n        \"Access-Control-Request-Method\": \"PATCH\",\n    },\n)\nprint(denied.status_code, denied.headers.get(\"access-control-allow-origin\"))",
+                "output": "200\nhttps://app.example.com\nGET, PATCH\n400 None",
+                "walkthrough": "Для разрешённого origin middleware отвечает на preflight заголовками Access-Control-Allow-*. Для чужого origin разрешения нет, и браузер не отправит основной PATCH."
+              },
+              "table": {
+                "columns": [
+                  "Заголовок",
+                  "Кто отправляет",
+                  "Смысл"
+                ],
+                "rows": [
+                  [
+                    "Origin",
+                    "Браузер",
+                    "Откуда запрос"
+                  ],
+                  [
+                    "Access-Control-Request-Method",
+                    "Браузер",
+                    "Какой метод будет"
+                  ],
+                  [
+                    "Access-Control-Request-Headers",
+                    "Браузер",
+                    "Какие заголовки будут"
+                  ],
+                  [
+                    "Access-Control-Allow-Origin",
+                    "Сервер",
+                    "Разрешённый origin"
+                  ],
+                  [
+                    "Access-Control-Allow-Methods",
+                    "Сервер",
+                    "Разрешённые методы"
+                  ],
+                  [
+                    "Access-Control-Max-Age",
+                    "Сервер",
+                    "Сколько кэшировать ответ preflight"
+                  ]
+                ]
+              },
+              "details": "Preflight не нужен для «простых» запросов: GET, HEAD или POST без нестандартных заголовков и с Content-Type из списка application/x-www-form-urlencoded, multipart/form-data или text/plain. Такие запросы браузер отправляет сразу, CORS лишь решает, получит ли скрипт ответ. Поэтому CORS не защищает от CSRF и не заменяет авторизацию: curl и серверные клиенты CORS вообще не соблюдают. При запросах с cookie сервер должен вернуть Access-Control-Allow-Credentials: true и конкретный origin, звёздочка в этом случае не работает. Access-Control-Max-Age сокращает число preflight-запросов.",
+              "common_mistake": "Отражать любой Origin в Access-Control-Allow-Origin вместе с Allow-Credentials: true. Тогда любой сайт сможет читать ответы API от имени вошедшего пользователя.",
+              "interview": {
+                "sample_answer": "Если запрос с другого origin не простой, например PATCH, JSON-тело или заголовок Authorization, браузер сначала отправляет OPTIONS с Origin, Access-Control-Request-Method и Access-Control-Request-Headers. Сервер отвечает, какие origin, методы и заголовки разрешены, и может указать Max-Age для кэширования. Если разрешения нет, браузер не отправляет основной запрос. Важно, что CORS — механизм браузера, а не защита сервера: авторизацию и защиту от CSRF всё равно делает API.",
+                "follow_up": "Почему с credentials нельзя указать Access-Control-Allow-Origin: *?",
+                "follow_up_answer": "Спецификация запрещает это сочетание: браузер отклонит ответ. С cookie сервер должен явно назвать доверенный origin из списка разрешённых."
+              },
+              "references": [
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS",
+                "https://fetch.spec.whatwg.org/",
+                "https://fastapi.tiangolo.com/tutorial/cors/"
+              ]
+            },
+            {
+              "id": "concept-752",
+              "source_question_ids": [
+                752,
+                753
+              ],
+              "title": "SameSite и защита от CSRF",
+              "explanation": "Браузер сам прикладывает cookie к запросам на сайт, даже если запрос инициировала чужая страница. На этом построен CSRF: сайт злоумышленника отправляет форму на твой API, и запрос уходит с сессией жертвы. Атрибут SameSite управляет тем, когда cookie отправляется с межсайтовыми запросами. Strict не отправляет её никогда, Lax — только при переходе по ссылке методом GET, None — всегда, но требует Secure.",
+              "example": {
+                "language": "python",
+                "code": "from http.cookies import SimpleCookie\n\ncookie = SimpleCookie()\ncookie[\"sessionid\"] = \"opaque-value\"\ncookie[\"sessionid\"][\"path\"] = \"/\"\ncookie[\"sessionid\"][\"httponly\"] = True\ncookie[\"sessionid\"][\"secure\"] = True\ncookie[\"sessionid\"][\"samesite\"] = \"Lax\"\nprint(cookie.output())\n\ncookie[\"widget\"] = \"embed\"\ncookie[\"widget\"][\"secure\"] = True\ncookie[\"widget\"][\"samesite\"] = \"None\"\nprint(cookie[\"widget\"].OutputString())",
+                "output": "Set-Cookie: sessionid=opaque-value; HttpOnly; Path=/; SameSite=Lax; Secure\nwidget=embed; SameSite=None; Secure",
+                "walkthrough": "Сессионная cookie получает Lax, HttpOnly и Secure. Cookie для встраиваемого на чужие сайты виджета требует SameSite=None, и браузер примет её только с Secure."
+              },
+              "table": {
+                "columns": [
+                  "Значение",
+                  "Межсайтовый переход по ссылке (GET)",
+                  "Межсайтовый POST, fetch, iframe",
+                  "Типичное применение"
+                ],
+                "rows": [
+                  [
+                    "Strict",
+                    "Не отправляется",
+                    "Не отправляется",
+                    "Банковские и админ-действия"
+                  ],
+                  [
+                    "Lax",
+                    "Отправляется",
+                    "Не отправляется",
+                    "Обычная сессия сайта"
+                  ],
+                  [
+                    "None (+Secure)",
+                    "Отправляется",
+                    "Отправляется",
+                    "Виджеты и встраивание"
+                  ]
+                ]
+              },
+              "details": "«Межсайтовый» определяется по сайту (схема и регистрируемый домен), а не по origin: поддомены одного домена считаются одним сайтом, поэтому SameSite не защищает от скомпрометированного поддомена. Chromium-браузеры считают cookie без атрибута как Lax, но не все браузеры так делают, поэтому атрибут задают явно. С cookie-аутентификацией SameSite — лишь один слой: дополнительно нужны CSRF-токен (как CsrfViewMiddleware в Django) или проверка заголовков Origin и Sec-Fetch-Site, а изменяющие действия не делают через GET. Bearer-токен в заголовке Authorization браузер не прикладывает сам, поэтому классический CSRF к нему не применим, но такой токен уязвимее к краже через XSS.",
+              "common_mistake": "Изменять состояние через GET-запрос при SameSite=Lax. Lax пропускает межсайтовые переходы методом GET, и ссылка на чужом сайте выполнит действие.",
+              "interview": {
+                "sample_answer": "SameSite определяет, отправлять ли cookie, когда запрос на мой сайт инициирован другим сайтом. Strict не отправляет её в межсайтовых запросах вообще, даже при переходе по ссылке. Lax отправляет только при навигации верхнего уровня безопасным методом, например по ссылке, и не отправляет в межсайтовых POST, fetch и iframe. None отправляет всегда и требует Secure. При cookie-аутентификации CSRF особенно важен, потому что браузер прикладывает сессию автоматически. Поэтому я ставлю SameSite=Lax или Strict, использую CSRF-токен и не меняю состояние через GET.",
+                "follow_up": "Почему API с Bearer-токеном в заголовке менее подвержен CSRF?",
+                "follow_up_answer": "Браузер не добавляет заголовок Authorization автоматически. Чужая страница не знает токена и не может его приложить, а прочитать ответ ей не даст CORS."
+              },
+              "references": [
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+                "https://docs.djangoproject.com/en/5.1/ref/csrf/"
+              ]
+            },
+            {
+              "id": "concept-754",
+              "source_question_ids": [
+                754
+              ],
+              "title": "Где хранить JWT в браузере",
+              "explanation": "Идеального места нет: каждый вариант защищает от одной угрозы и открывает другую. localStorage доступен любому скрипту страницы, поэтому XSS крадёт токен. HttpOnly-cookie скрипт прочитать не может, но браузер отправляет её сам, значит нужна защита от CSRF. Хранение в памяти страницы ограничивает время жизни токена, но токен пропадает при перезагрузке.",
+              "example": {
+                "scenario": "SPA получает access token на 10 минут и refresh token на 30 дней. Команда выбирает между localStorage и cookie. На странице подключён сторонний скрипт аналитики.",
+                "outcome": "Refresh token кладут в cookie с HttpOnly, Secure, SameSite=Strict и узким Path=/auth/refresh. Access token держат в памяти и получают заново после перезагрузки. В localStorage токены не хранят.",
+                "walkthrough": "Если сторонний скрипт будет скомпрометирован, он не прочитает refresh token из HttpOnly-cookie. Узкий Path и SameSite ограничивают, куда браузер её отправляет. Короткий срок access token уменьшает окно атаки, но XSS всё равно может действовать от имени пользователя, пока вкладка открыта."
+              },
+              "table": {
+                "columns": [
+                  "Хранилище",
+                  "Кража через XSS",
+                  "CSRF",
+                  "Переживает перезагрузку"
+                ],
+                "rows": [
+                  [
+                    "localStorage",
+                    "Да, токен читается",
+                    "Нет",
+                    "Да"
+                  ],
+                  [
+                    "sessionStorage",
+                    "Да, токен читается",
+                    "Нет",
+                    "В пределах вкладки"
+                  ],
+                  [
+                    "Память JS",
+                    "Сложнее, но возможна",
+                    "Нет",
+                    "Нет"
+                  ],
+                  [
+                    "HttpOnly-cookie",
+                    "Токен не прочитать",
+                    "Да, нужна защита",
+                    "Да"
+                  ]
+                ]
+              },
+              "details": "HttpOnly не спасает от XSS полностью: вредный скрипт не украдёт cookie, но может отправлять запросы от имени пользователя, пока страница открыта. Поэтому главная защита — отсутствие XSS: экранирование, Content-Security-Policy, контроль сторонних скриптов. Распространённый надёжный вариант — Backend for Frontend: токены хранятся на сервере, а браузер получает только сессионную HttpOnly-cookie. Для JWT также важны короткий срок жизни, ротация refresh token и проверка alg, iss, aud и exp на сервере.",
+              "common_mistake": "Хранить долгоживущий JWT в localStorage и считать, что подпись защищает его. Подпись мешает изменить токен, но украденный токен остаётся действительным до истечения срока.",
+              "interview": {
+                "sample_answer": "Главный компромисс — между XSS и CSRF. localStorage и sessionStorage удобны и не дают CSRF, но любой скрипт на странице прочитает токен. HttpOnly Secure cookie недоступна JavaScript, зато отправляется автоматически, поэтому нужны SameSite и CSRF-токен. Я обычно держу короткий access token в памяти, а refresh token в HttpOnly-cookie с SameSite=Strict и узким Path, либо выбираю BFF, где токены вообще не попадают в браузер. И в любом случае защищаюсь от XSS через CSP и экранирование.",
+                "follow_up": "Защищает ли HttpOnly от XSS?",
+                "follow_up_answer": "Частично. Скрипт не прочитает cookie и не унесёт её, но может делать запросы от имени пользователя, пока вкладка открыта."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie",
+                "https://www.rfc-editor.org/rfc/rfc8725"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "security-27-api-operations",
+          "version": 1,
+          "title": "Защита API в эксплуатации",
+          "overview": "Работающий API атакуют перебором, ищут подсказки в текстах ошибок и пытаются загрузить вредные файлы. Урок про лимиты запросов, трассировку через request ID, безопасные ошибки и приём файлов.",
+          "practice": "Спроектируй эндпоинт загрузки аватара: какой лимит запросов и по какому ключу, какие проверки файла, как его назвать и хранить и что увидит клиент при внутренней ошибке.",
+          "concepts": [
+            {
+              "id": "concept-755",
+              "source_question_ids": [
+                755
+              ],
+              "title": "Rate limiting и ключ ограничения",
+              "explanation": "Rate limiting ограничивает число запросов одного клиента за интервал времени. Он защищает от перебора паролей, парсинга данных и случайной перегрузки. Сервер считает запросы по ключу: пользователю, API-ключу, IP-адресу или их сочетанию. При превышении лимита API отвечает 429 Too Many Requests и может добавить Retry-After.",
+              "example": {
+                "language": "python",
+                "code": "from collections import defaultdict\n\nLIMIT = 3\nWINDOW_SECONDS = 60\ncounters: defaultdict[tuple[str, int], int] = defaultdict(int)\n\n\ndef limit_key(user_id: int | None, client_ip: str) -> str:\n    \"\"\"Аутентифицированных считаем по пользователю, анонимных по IP.\"\"\"\n    return f\"user:{user_id}\" if user_id is not None else f\"ip:{client_ip}\"\n\n\ndef allow(key: str, now: int) -> bool:\n    \"\"\"Фиксированное окно: не больше LIMIT запросов за WINDOW_SECONDS.\"\"\"\n    window = now // WINDOW_SECONDS\n    counters[(key, window)] += 1\n    return counters[(key, window)] <= LIMIT\n\n\nkey = limit_key(user_id=7, client_ip=\"203.0.113.5\")\nprint(key, [allow(key, now) for now in (0, 10, 20, 30)])\nprint(key, allow(key, 61))\nprint(limit_key(None, \"203.0.113.5\"))",
+                "output": "user:7 [True, True, True, False]\nuser:7 True\nip:203.0.113.5",
+                "walkthrough": "Четвёртый запрос в первой минуте отклоняется. На 61-й секунде начинается новое окно, и счётчик обнуляется. Анонимный клиент получает ключ по IP."
+              },
+              "table": {
+                "columns": [
+                  "Ключ",
+                  "Когда подходит",
+                  "Ограничение"
+                ],
+                "rows": [
+                  [
+                    "ID пользователя или API-ключ",
+                    "Аутентифицированные запросы",
+                    "Не работает до входа"
+                  ],
+                  [
+                    "IP-адрес",
+                    "Анонимные запросы",
+                    "NAT объединяет людей, IPv6 легко менять"
+                  ],
+                  [
+                    "Аккаунт + IP",
+                    "Вход и сброс пароля",
+                    "Нужно два счётчика"
+                  ],
+                  [
+                    "Тенант или организация",
+                    "Квоты тарифов в SaaS",
+                    "Один клиент тратит квоту всех"
+                  ]
+                ]
+              },
+              "details": "Алгоритмы: фиксированное окно (просто, но допускает всплеск на границе окон), скользящее окно и token bucket (разрешает короткие всплески при средней скорости). Счётчики в памяти процесса не работают при нескольких воркерах или репликах, нужно общее хранилище или лимит на прокси. Реальный IP клиента берут из X-Forwarded-For только от доверенного прокси, иначе клиент подставит любой адрес. Для логина ограничивают и по аккаунту, и по IP: распределённый перебор идёт с разных адресов. Лимиты разделяют по стоимости эндпоинтов: поиск и экспорт дороже чтения профиля.",
+              "common_mistake": "Брать IP из X-Forwarded-For без проверки. Злоумышленник присылает случайный адрес в каждом запросе и обходит лимит.",
+              "interview": {
+                "sample_answer": "Rate limiting ограничивает частоту запросов на ключ за окно времени и отвечает 429 с Retry-After при превышении. Ключ выбираю по тому, кого ограничиваю: для аутентифицированных — ID пользователя или API-ключ, для анонимных — IP, для входа — сочетание аккаунта и IP, чтобы ловить и перебор одного пароля, и распределённую атаку. IP беру только из заголовка доверенного прокси. Счётчики держу в общем хранилище, чтобы лимит работал на всех репликах.",
+                "follow_up": "Чем token bucket лучше фиксированного окна?",
+                "follow_up_answer": "Он сглаживает нагрузку: допускает короткий всплеск до размера корзины, но держит среднюю скорость. В фиксированном окне клиент может сделать двойной лимит на стыке двух окон."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc6585",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+                "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+              ]
+            },
+            {
+              "id": "concept-756",
+              "source_question_ids": [
+                756
+              ],
+              "title": "Request ID и correlation ID",
+              "explanation": "Request ID — уникальная метка одного HTTP-запроса. Её пишут в каждую строку лога этого запроса и возвращают клиенту в заголовке ответа. Correlation ID связывает все операции одного сценария, даже если он прошёл через несколько сервисов и очередей. По этим меткам за секунды находят все записи о проблемном запросе среди тысяч параллельных.",
+              "example": {
+                "language": "python",
+                "code": "import logging\nimport sys\nfrom contextvars import ContextVar\n\nrequest_id: ContextVar[str] = ContextVar(\"request_id\", default=\"-\")\n\n\nclass RequestIdFilter(logging.Filter):\n    \"\"\"Добавляет request_id из контекста в каждую запись лога.\"\"\"\n\n    def filter(self, record: logging.LogRecord) -> bool:\n        record.request_id = request_id.get()\n        return True\n\n\nhandler = logging.StreamHandler(sys.stdout)\nhandler.addFilter(RequestIdFilter())\nhandler.setFormatter(logging.Formatter(\"%(request_id)s %(name)s %(message)s\"))\nlogger = logging.getLogger(\"orders\")\nlogger.addHandler(handler)\nlogger.setLevel(logging.INFO)\n\n\ndef handle(incoming_id: str) -> None:\n    token = request_id.set(incoming_id)\n    try:\n        logger.info(\"создаю заказ\")\n        logger.info(\"вызываю платёжный сервис\")\n    finally:\n        request_id.reset(token)\n\n\nhandle(\"req-7f3a\")\nhandle(\"req-91bc\")\nlogger.info(\"вне запроса\")",
+                "output": "req-7f3a orders создаю заказ\nreq-7f3a orders вызываю платёжный сервис\nreq-91bc orders создаю заказ\nreq-91bc orders вызываю платёжный сервис\n- orders вне запроса",
+                "walkthrough": "ContextVar хранит ID текущего запроса, а фильтр подставляет его в каждую запись. Код бизнес-логики не передаёт ID вручную. В asyncio у каждой задачи свой контекст, поэтому параллельные запросы не перепутают метки."
+              },
+              "details": "Middleware берёт ID из входящего заголовка (например X-Request-ID) или генерирует новый, кладёт в контекст и возвращает в ответе. Входящее значение проверяют по длине и набору символов, иначе через него можно внедрить ложные строки в лог. При вызове другого сервиса или постановке задачи в очередь correlation ID передают дальше. Стандартный формат распределённой трассировки — W3C Trace Context с заголовком traceparent; X-Request-ID и X-Correlation-ID — распространённые соглашения, а не стандарт. ID включают в тело ошибки, чтобы пользователь мог сообщить его в поддержку.",
+              "common_mistake": "Генерировать новый ID в каждом сервисе и не передавать его дальше. Тогда цепочку одного запроса через несколько сервисов не собрать.",
+              "interview": {
+                "sample_answer": "Request ID идентифицирует один запрос: middleware берёт его из заголовка или генерирует, кладёт в contextvars, и логгер добавляет его в каждую запись. Он же возвращается клиенту в заголовке и в теле ошибки. Correlation ID шире: он проходит через все сервисы и очереди одного бизнес-сценария, поэтому его прокидывают в исходящие запросы и сообщения. Для распределённой трассировки есть стандарт W3C Trace Context. Входящий ID проверяю по формату, чтобы не допустить инъекции в логи.",
+                "follow_up": "Почему для хранения ID в async-коде используют contextvars, а не глобальную переменную?",
+                "follow_up_answer": "Глобальную переменную разделяют все одновременно обрабатываемые запросы, и метки перепутаются. ContextVar даёт каждой задаче asyncio своё значение."
+              },
+              "references": [
+                "https://www.w3.org/TR/trace-context/",
+                "https://docs.python.org/3/library/contextvars.html",
+                "https://docs.python.org/3/howto/logging-cookbook.html"
+              ]
+            },
+            {
+              "id": "concept-757",
+              "source_question_ids": [
+                757
+              ],
+              "title": "Что нельзя раскрывать в ошибках API",
+              "explanation": "Текст ошибки читает любой клиент, включая злоумышленника. Стек вызовов, SQL-запрос или сообщение драйвера базы раскрывают устройство системы и помогают подобрать атаку. Клиенту нужны стабильный код ошибки, понятное сообщение и ID запроса. Подробности пишут в серверный лог и находят по этому ID.",
+              "example": {
+                "language": "python",
+                "code": "import logging\n\nfrom fastapi import FastAPI, Request\nfrom fastapi.responses import JSONResponse\nfrom fastapi.testclient import TestClient\n\nlogging.disable(logging.CRITICAL)\nlogger = logging.getLogger(\"api\")\napp = FastAPI()\n\n\n@app.exception_handler(Exception)\nasync def unhandled(request: Request, exc: Exception) -> JSONResponse:\n    \"\"\"Подробности уходят в лог, клиент получает общий ответ.\"\"\"\n    request_id = request.headers.get(\"x-request-id\", \"-\")\n    logger.exception(\"необработанная ошибка request_id=%s\", request_id)\n    return JSONResponse(\n        status_code=500,\n        content={\"error\": \"internal_error\", \"request_id\": request_id},\n    )\n\n\n@app.get(\"/report\")\ndef report() -> dict:\n    raise RuntimeError(\"password authentication failed for user app_rw\")\n\n\nclient = TestClient(app, raise_server_exceptions=False)\nresponse = client.get(\"/report\", headers={\"X-Request-ID\": \"req-42\"})\nprint(response.status_code, response.json())",
+                "output": "500 {'error': 'internal_error', 'request_id': 'req-42'}",
+                "walkthrough": "Исключение содержит имя пользователя базы данных, но клиент его не видит. Он получает код internal_error и request_id, а полный стек сохраняется в логе. В примере логирование отключено, чтобы вывод был коротким."
+              },
+              "table": {
+                "columns": [
+                  "Нельзя возвращать",
+                  "Чем опасно"
+                ],
+                "rows": [
+                  [
+                    "Стек вызовов и пути к файлам",
+                    "Раскрывает код, библиотеки и их версии"
+                  ],
+                  [
+                    "SQL и ошибки драйвера БД",
+                    "Помогает подобрать инъекцию, раскрывает схему"
+                  ],
+                  [
+                    "Строки подключения, токены, ключи",
+                    "Прямой доступ к системе"
+                  ],
+                  [
+                    "Внутренние хосты и IP",
+                    "Карта инфраструктуры для атаки"
+                  ],
+                  [
+                    "«Пользователь не найден» при входе",
+                    "Позволяет перечислить существующие аккаунты"
+                  ],
+                  [
+                    "Данные других пользователей",
+                    "Утечка персональных данных"
+                  ]
+                ]
+              },
+              "details": "Для формата ошибок есть стандарт RFC 9457 Problem Details: поля type, title, status, detail и собственные расширения. Ошибки валидации можно и нужно возвращать подробно, ведь они касаются данных самого клиента. Режим отладки (DEBUG=True в Django, debug=True в FastAPI/Starlette) показывает стек в ответе и в продакшене запрещён. При входе и сбросе пароля отвечают одинаково для существующих и несуществующих аккаунтов, иначе API помогает перечислить пользователей. Сами логи тоже не должны содержать паролей и токенов.",
+              "common_mistake": "Возвращать str(exc) в поле detail «для удобства отладки». Сообщение исключения может содержать SQL, имена таблиц, пути и секреты.",
+              "interview": {
+                "sample_answer": "В ответе об ошибке нельзя отдавать стек вызовов, SQL и сообщения драйвера базы, пути к файлам, версии библиотек, строки подключения, токены, внутренние адреса и чужие данные. Также нельзя различать «неверный пароль» и «нет такого пользователя», чтобы не дать перечислить аккаунты. Клиент получает стабильный код, понятное сообщение и request_id, удобно в формате RFC 9457. Подробности пишутся в лог и ищутся по request_id. Debug-режим в продакшене выключен.",
+                "follow_up": "Какие ошибки можно возвращать подробно?",
+                "follow_up_answer": "Ошибки валидации входных данных: какое поле и почему не прошло проверку. Они описывают данные клиента и не раскрывают устройство сервера."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9457",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+                "https://fastapi.tiangolo.com/tutorial/handling-errors/"
+              ]
+            },
+            {
+              "id": "concept-758",
+              "source_question_ids": [
+                758
+              ],
+              "title": "Безопасный приём файлов",
+              "explanation": "Загруженный файл — полностью контролируемые клиентом данные, включая имя, расширение и Content-Type. Сервер ограничивает размер, проверяет тип по содержимому и разрешает только нужные форматы. Имя файла сервер генерирует сам, а хранит файл вне каталога, из которого исполняется код. При отдаче файл не должен интерпретироваться браузером как страница твоего сайта.",
+              "example": {
+                "language": "python",
+                "code": "import hashlib\n\nMAX_BYTES = 5 * 1024 * 1024\nSIGNATURES = {\n    b\"\\x89PNG\\r\\n\\x1a\\n\": \"png\",\n    b\"\\xff\\xd8\\xff\": \"jpg\",\n    b\"%PDF-\": \"pdf\",\n}\n\n\ndef check_upload(filename: str, data: bytes) -> str:\n    \"\"\"Проверяет размер и сигнатуру, возвращает безопасное имя для хранения.\"\"\"\n    if len(data) > MAX_BYTES:\n        raise ValueError(\"файл слишком большой\")\n    for magic, extension in SIGNATURES.items():\n        if data.startswith(magic):\n            digest = hashlib.sha256(data).hexdigest()[:16]\n            return f\"{digest}.{extension}\"\n    raise ValueError(f\"тип не разрешён: {filename}\")\n\n\nprint(check_upload(\"../../avatar.png\", b\"\\x89PNG\\r\\n\\x1a\\n\" + b\"\\x00\" * 10))\ntry:\n    check_upload(\"photo.png\", b\"<?php echo 1; ?>\")\nexcept ValueError as exc:\n    print(exc)",
+                "output": "1e7950104fe7397c.png\nтип не разрешён: photo.png",
+                "walkthrough": "Имя с ../ не используется: сервер строит своё имя из хеша содержимого и расширения по сигнатуре. Файл с расширением .png, но без PNG-сигнатуры, отклоняется. Проверка сигнатуры — минимальный фильтр, для изображений надёжнее перекодирование."
+              },
+              "details": "Размер ограничивают на прокси и в приложении, читая поток частями, а не весь файл в память. Тип проверяют по списку разрешённых и по содержимому: заголовок Content-Type и расширение задаёт клиент. Изображения лучше перекодировать библиотекой: это удаляет метаданные и посторонние вложения, но нужно ограничить число пикселей против «бомб распаковки». Архивы опасны распаковкой в гигабайты и путями с ../ внутри. Файлы хранят в объектном хранилище или вне web root, отдают с корректным Content-Type, X-Content-Type-Options: nosniff и Content-Disposition: attachment, лучше с отдельного домена. При необходимости добавляют антивирусную проверку.",
+              "common_mistake": "Сохранять файл под именем от клиента в публичный каталог. Имя с ../ может перезаписать чужой файл, а загруженный HTML откроется как страница твоего домена и выполнит скрипт.",
+              "interview": {
+                "sample_answer": "Я ограничиваю размер на прокси и в приложении и читаю файл потоком. Тип проверяю по белому списку и по содержимому, а не по расширению или Content-Type клиента. Имя генерирую сам, файл кладу в объектное хранилище или вне web root без права исполнения. Изображения перекодирую с лимитом пикселей. Отдаю с правильным Content-Type, nosniff и Content-Disposition: attachment, по возможности с отдельного домена. Для документов от внешних пользователей добавляю антивирусную проверку и лимит частоты загрузок.",
+                "follow_up": "Почему опасно отдавать загруженный SVG с основного домена?",
+                "follow_up_answer": "SVG — это XML, который может содержать скрипты. Открытый как документ с твоего домена, он выполнит их в контексте сайта и получит доступ к его данным."
+              },
+              "references": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+                "https://fastapi.tiangolo.com/tutorial/request-files/",
+                "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1052 @@
+{
+  "subject_id": "testing",
+  "chapters": [
+    {
+      "id": "chapter-24",
+      "source_section_id": 24,
+      "title": "Тестирование, отладка и качество кода",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "testing-24-test-levels",
+          "version": 1,
+          "title": "Уровни тестов и основы pytest",
+          "overview": "Тесты защищают backend от регрессий при каждом изменении. Разберём, чем unit-, интеграционные и end-to-end тесты отличаются по охвату и цене, и как pytest помогает писать их коротко: assert, фикстуры и параметризация.",
+          "practice": "Для функции расчёта скидки и endpoint оформления заказа опиши по одному unit-, интеграционному и e2e-тесту. Укажи, какую фикстуру и с каким scope ты вынесешь в conftest.py.",
+          "concepts": [
+            {
+              "id": "concept-667",
+              "source_question_ids": [
+                667
+              ],
+              "title": "Unit- и интеграционный тест",
+              "explanation": "Unit-тест проверяет одну небольшую единицу кода: функцию или класс, изолированно от базы, сети и других сервисов. Он быстрый и точно указывает место ошибки. Интеграционный тест проверяет, что несколько реальных компонентов работают вместе: сервис с репозиторием, ORM с PostgreSQL, приложение с брокером. Он медленнее, но ловит ошибки на стыках, которые unit-тест не видит.",
+              "example": {
+                "language": "python",
+                "code": "import io\nimport unittest\n\n\ndef apply_discount(price: int, percent: int) -> int:\n    return price - price * percent // 100\n\n\nclass OrderRepo:\n    def __init__(self) -> None:\n        self.saved: list[tuple[str, int]] = []\n\n    def save(self, sku: str, price: int) -> None:\n        self.saved.append((sku, price))\n\n\ndef checkout(repo: OrderRepo, sku: str, price: int, percent: int) -> int:\n    total = apply_discount(price, percent)\n    repo.save(sku, total)\n    return total\n\n\nclass UnitTest(unittest.TestCase):\n    def test_discount(self) -> None:\n        self.assertEqual(apply_discount(1000, 15), 850)\n\n\nclass IntegrationTest(unittest.TestCase):\n    def test_checkout_saves_total(self) -> None:\n        repo = OrderRepo()\n        checkout(repo, \"book-1\", 1000, 15)\n        self.assertEqual(repo.saved, [(\"book-1\", 850)])\n\n\nloader = unittest.TestLoader()\nsuite = unittest.TestSuite()\nsuite.addTests(loader.loadTestsFromTestCase(UnitTest))\nsuite.addTests(loader.loadTestsFromTestCase(IntegrationTest))\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(\"run:\", result.testsRun, \"failures:\", len(result.failures))",
+                "output": "run: 2 failures: 0",
+                "walkthrough": "UnitTest вызывает только apply_discount и сверяет результат. IntegrationTest проходит через checkout: расчёт скидки и сохранение в OrderRepo работают вместе. Если сломать сохранение в репозитории, упадёт только интеграционный тест. В реальном проекте вместо списка в памяти был бы репозиторий с тестовой PostgreSQL."
+              },
+              "table": {
+                "columns": [
+                  "Признак",
+                  "Unit-тест",
+                  "Интеграционный тест"
+                ],
+                "rows": [
+                  [
+                    "Охват",
+                    "Одна функция или класс",
+                    "Несколько компонентов вместе"
+                  ],
+                  [
+                    "Внешние зависимости",
+                    "Отсутствуют или заменены",
+                    "Реальные: база, кеш, очередь"
+                  ],
+                  [
+                    "Скорость",
+                    "Миллисекунды",
+                    "Заметно медленнее"
+                  ],
+                  [
+                    "Что ловит",
+                    "Ошибки логики",
+                    "Ошибки на стыках: SQL, миграции, сериализация"
+                  ]
+                ]
+              },
+              "details": "Граница «единицы» договорная: кто-то считает ею функцию, кто-то модуль из нескольких классов. Важнее изолированность и скорость. Классическая пирамида тестов предлагает много unit-тестов, меньше интеграционных и немного e2e. Для backend с базой часто выгодно больше интеграционных тестов на реальной PostgreSQL, потому что моки ORM не проверяют SQL, ограничения и транзакции. Интеграционные тесты не должны трогать рабочую базу: для них поднимают отдельную тестовую базу или контейнер.",
+              "common_mistake": "Называть unit-тестом проверку, которая ходит в настоящую базу и сеть. Такой тест медленный и падает из-за окружения, а не из-за логики.",
+              "interview": {
+                "sample_answer": "Unit-тест проверяет изолированную единицу кода, например функцию расчёта цены, без базы и сети. Он быстрый и сразу показывает, где ошибка. Интеграционный тест проверяет совместную работу реальных компонентов: сервис вместе с репозиторием и PostgreSQL, сериализацию, транзакции. Unit-тестов обычно больше, но для backend я обязательно добавляю интеграционные тесты на ключевые сценарии. Многие ошибки возникают именно на стыках: в SQL-запросах, миграциях, ограничениях базы.",
+                "follow_up": "Почему нельзя заменить все интеграционные тесты unit-тестами с моками репозитория?",
+                "follow_up_answer": "Мок вернёт то, что ему сказали, и не проверит реальный SQL, ограничения уникальности, миграции и поведение транзакций. Такие ошибки находят только тесты с настоящей базой."
+              },
+              "references": [
+                "https://docs.python.org/3/library/unittest.html",
+                "https://docs.pytest.org/en/stable/explanation/goodpractices.html"
+              ]
+            },
+            {
+              "id": "concept-668",
+              "source_question_ids": [
+                668
+              ],
+              "title": "End-to-end тест",
+              "explanation": "End-to-end (e2e) тест проверяет целый пользовательский сценарий через внешний интерфейс системы, как это делает клиент. Например: войти, добавить товар в корзину, оплатить и увидеть заказ. Запрос проходит через все слои: HTTP, бизнес-логику, базу, очереди и иногда фронтенд. Интеграционный тест проверяет связку нескольких компонентов, а e2e — всю систему от входа до результата.",
+              "example": {
+                "scenario": "Интернет-магазин: frontend, API на FastAPI, PostgreSQL и воркер, который отправляет письмо после оплаты. Интеграционный тест проверяет, что OrderService сохраняет заказ в тестовую PostgreSQL. E2e-тест на развёрнутом staging-окружении проходит сценарий «войти → добавить товар → оплатить тестовой картой → увидеть заказ в истории».",
+                "outcome": "Интеграционный тест выполняется быстро и при падении указывает на сервис или запрос. E2e-тест ловит ошибки конфигурации и связей между сервисами, например неверный адрес воркера, но идёт дольше и сложнее в диагностике.",
+                "walkthrough": "Оба теста используют реальные зависимости. Разница в охвате и точке входа: интеграционный берёт часть системы и обращается к ней из кода теста, e2e работает снаружи, через тот же интерфейс, что и пользователь. Поэтому e2e-тестов держат немного и только для критичных сценариев."
+              },
+              "table": {
+                "columns": [
+                  "Признак",
+                  "Интеграционный",
+                  "End-to-end"
+                ],
+                "rows": [
+                  [
+                    "Точка входа",
+                    "Сервис или тестовый клиент приложения в процессе",
+                    "Браузер или HTTP к развёрнутому стенду"
+                  ],
+                  [
+                    "Охват",
+                    "Несколько компонентов",
+                    "Вся система, включая инфраструктуру"
+                  ],
+                  [
+                    "Скорость и стабильность",
+                    "Быстрее и стабильнее",
+                    "Медленнее, чаще бывают нестабильными"
+                  ],
+                  [
+                    "Количество в наборе",
+                    "Заметная часть",
+                    "Несколько ключевых сценариев"
+                  ]
+                ]
+              },
+              "details": "E2e-тесты запускают против окружения, похожего на production: те же контейнеры, настройки и миграции. Для браузерных сценариев применяют Playwright или Selenium, для API — HTTP-клиент к развёрнутому сервису. Они дорогие: долго выполняются, зависят от данных и сети, их трудно отлаживать. Поэтому логику проверяют ниже по пирамиде, а e2e оставляют для главных путей: регистрация, оформление заказа, оплата. Внешние платёжные системы в таких тестах работают в sandbox-режиме.",
+              "common_mistake": "Покрывать e2e-тестами все ветки валидации. Набор становится медленным и нестабильным, а причину каждого падения приходится долго искать.",
+              "interview": {
+                "sample_answer": "Интеграционный тест проверяет взаимодействие нескольких компонентов изнутри приложения, например сервис с реальной базой. End-to-end тест проходит весь пользовательский сценарий снаружи, через API или браузер, против развёрнутого окружения со всеми сервисами. E2e дают наибольшую уверенность, что система работает целиком, но они медленные, хрупкие и плохо локализуют ошибку. Поэтому я держу их немного, для критичных путей вроде оформления заказа, а остальное проверяю unit- и интеграционными тестами.",
+                "follow_up": "Что делать с внешней платёжной системой в e2e-тесте?",
+                "follow_up_answer": "Использовать её sandbox или тестовый режим с тестовыми картами. Настоящие платежи и production-ключи в тестах недопустимы."
+              },
+              "references": [
+                "https://playwright.dev/python/docs/intro",
+                "https://docs.pytest.org/en/stable/explanation/goodpractices.html"
+              ]
+            },
+            {
+              "id": "concept-669",
+              "source_question_ids": [
+                669,
+                670
+              ],
+              "title": "pytest и тест с assert",
+              "explanation": "pytest — популярный сторонний фреймворк для тестов на Python. Тест в нём — обычная функция с именем test_…, а проверка записывается обычным assert. pytest сам находит такие функции в файлах test_*.py или *_test.py, запускает их и показывает понятный отчёт. Если assert ложен, pytest выводит значения обеих частей сравнения, поэтому методы вроде assertEqual не нужны.",
+              "example": {
+                "language": "python",
+                "code": "def slugify(title: str) -> str:\n    return title.strip().lower().replace(\" \", \"-\")\n\n\ndef test_simple_title():\n    assert slugify(\"Hello World\") == \"hello-world\"\n\n\ndef test_double_space():\n    assert slugify(\"Hello  World\") == \"hello-world\"\n\n\nfor test in (test_simple_title, test_double_space):\n    try:\n        test()\n        print(test.__name__, \"PASSED\")\n    except AssertionError:\n        print(test.__name__, \"FAILED\", repr(slugify(\"Hello  World\")))",
+                "output": "test_simple_title PASSED\ntest_double_space FAILED 'hello--world'",
+                "walkthrough": "Две функции написаны так, как их пишут для pytest. Цикл внизу упрощённо повторяет работу pytest: вызывает тесты и ловит AssertionError. Второй тест нашёл ошибку: двойной пробел превращается в два дефиса. При запуске через pytest отчёт дополнительно показал бы сравнение 'hello--world' == 'hello-world'."
+              },
+              "table": {
+                "columns": [
+                  "Возможность",
+                  "pytest",
+                  "unittest"
+                ],
+                "rows": [
+                  [
+                    "Проверка",
+                    "Обычный assert",
+                    "Методы assertEqual, assertTrue и другие"
+                  ],
+                  [
+                    "Структура",
+                    "Функции или классы без наследования",
+                    "Классы-наследники TestCase"
+                  ],
+                  [
+                    "Подготовка данных",
+                    "Фикстуры, которые тест запрашивает по имени",
+                    "setUp, tearDown, setUpClass"
+                  ],
+                  [
+                    "Параметризация",
+                    "@pytest.mark.parametrize",
+                    "subTest внутри одного теста"
+                  ],
+                  [
+                    "Расширения",
+                    "Плагины: pytest-asyncio, pytest-cov, pytest-django",
+                    "В основном встроенные средства"
+                  ]
+                ]
+              },
+              "details": "pytest переписывает assert в тестовых модулях при импорте (assertion rewriting), поэтому при падении видно, какие значения сравнивались. Исключения проверяют через with pytest.raises(ValueError, match=…). pytest запускает и тесты на unittest.TestCase, что упрощает переход. Интерпретатор с флагом -O удаляет assert, поэтому assert подходит для тестов, но не для проверки входных данных в production-коде. Полезные флаги: -k для фильтра по имени, -x для остановки на первом падении, --lf для повтора упавших тестов.",
+              "common_mistake": "Назвать файл или функцию без префикса test. pytest не соберёт такой тест, и он молча не будет запускаться.",
+              "interview": {
+                "sample_answer": "pytest — фактический стандарт тестирования в Python. Тест в нём — обычная функция test_…, проверки пишутся простым assert, а при падении pytest показывает значения обеих сторон сравнения благодаря переписыванию assert. К этому добавляются фикстуры для подготовки окружения, параметризация, маркеры и большая экосистема плагинов: pytest-asyncio, pytest-cov, pytest-django. При этом pytest умеет запускать и старые тесты на unittest.",
+                "follow_up": "Как в pytest проверить, что функция выбрасывает исключение?",
+                "follow_up_answer": "Через контекстный менеджер with pytest.raises(ValueError, match=\"…\"), внутри которого вызывают функцию. Если исключения не будет или тип не совпадёт, тест упадёт."
+              },
+              "references": [
+                "https://docs.pytest.org/en/stable/getting-started.html",
+                "https://docs.pytest.org/en/stable/how-to/assert.html"
+              ]
+            },
+            {
+              "id": "concept-671",
+              "source_question_ids": [
+                671,
+                672
+              ],
+              "title": "Фикстуры и их scope",
+              "explanation": "Фикстура в pytest — функция с декоратором @pytest.fixture, которая готовит данные или ресурс для теста: клиент API, пользователя, сессию базы. Тест получает её, просто указав имя фикстуры в параметрах. Код после yield выполняется как очистка после теста. Параметр scope задаёт, как часто фикстура создаётся заново: function — для каждого теста, session — один раз на весь запуск pytest.",
+              "example": {
+                "language": "python",
+                "code": "import io\nimport unittest\n\nlog: list[str] = []\n\n\nclass OrdersTest(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls) -> None:\n        log.append(\"connect\")\n\n    @classmethod\n    def tearDownClass(cls) -> None:\n        log.append(\"disconnect\")\n\n    def setUp(self) -> None:\n        self.cart: list[str] = []\n        log.append(\"new cart\")\n\n    def tearDown(self) -> None:\n        log.append(\"drop cart\")\n\n    def test_add(self) -> None:\n        self.cart.append(\"book\")\n        self.assertEqual(self.cart, [\"book\"])\n\n    def test_empty(self) -> None:\n        self.assertEqual(self.cart, [])\n\n\nsuite = unittest.TestLoader().loadTestsFromTestCase(OrdersTest)\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(result.wasSuccessful())\nprint(log)",
+                "output": "True\n['connect', 'new cart', 'drop cart', 'new cart', 'drop cart', 'disconnect']",
+                "walkthrough": "Пример на стандартном unittest показывает ту же модель жизненного цикла. setUp и tearDown выполняются вокруг каждого теста, как фикстура со scope=\"function\": каждый тест получает новую пустую корзину. setUpClass выполняется один раз на класс, как scope=\"class\". В pytest это записывается фикстурой с yield: код до yield — подготовка, после — очистка, а scope=\"session\" создаёт ресурс один раз на весь запуск."
+              },
+              "table": {
+                "columns": [
+                  "scope",
+                  "Когда создаётся",
+                  "Типичное применение"
+                ],
+                "rows": [
+                  [
+                    "function",
+                    "Для каждого теста (по умолчанию)",
+                    "Изменяемые данные, сессия с откатом"
+                  ],
+                  [
+                    "class",
+                    "Один раз на класс тестов",
+                    "Общий объект для группы тестов"
+                  ],
+                  [
+                    "module",
+                    "Один раз на файл",
+                    "Дорогая подготовка для модуля"
+                  ],
+                  [
+                    "package",
+                    "Один раз на пакет тестов",
+                    "Общие ресурсы пакета"
+                  ],
+                  [
+                    "session",
+                    "Один раз на весь запуск pytest",
+                    "Движок базы, тестовый контейнер"
+                  ]
+                ]
+              },
+              "details": "Фикстуры могут запрашивать другие фикстуры, и pytest строит граф зависимостей. Фикстура не может зависеть от фикстуры с более узким scope: session-фикстура не может использовать function-фикстуру, pytest сообщит об ошибке ScopeMismatch. Общие фикстуры кладут в conftest.py, их видят тесты каталога без импорта. autouse=True включает фикстуру для всех тестов в области видимости. Частый backend-паттерн: движок базы со scope=\"session\", а сессия с откатом транзакции со scope=\"function\". Изменяемые данные в session-фикстуре опасны: один тест меняет их, и остальные начинают зависеть от порядка.",
+              "common_mistake": "Делать фикстуру с изменяемым состоянием со scope=\"session\" ради скорости. Тесты начинают влиять друг на друга и падают в зависимости от порядка запуска.",
+              "interview": {
+                "sample_answer": "Фикстуры в pytest выносят подготовку и очистку окружения из тела теста. Это функция с @pytest.fixture, тест получает её по имени параметра, а код после yield выполняется как teardown. Scope определяет время жизни: function создаёт фикстуру для каждого теста и даёт полную изоляцию, session — один раз на весь запуск, что подходит для дорогих ресурсов вроде движка базы. Обычно я комбинирую: движок со scope session, а сессию с откатом транзакции — со scope function.",
+                "follow_up": "Можно ли в session-фикстуре использовать фикстуру со scope function?",
+                "follow_up_answer": "Нет. pytest выдаст ошибку ScopeMismatch: долгоживущая фикстура не может зависеть от той, что пересоздаётся для каждого теста."
+              },
+              "references": [
+                "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+                "https://docs.python.org/3/library/unittest.html"
+              ]
+            },
+            {
+              "id": "concept-673",
+              "source_question_ids": [
+                673
+              ],
+              "title": "Параметризованные тесты",
+              "explanation": "Параметризованный тест — один тест, который запускается с разными наборами входных данных и ожидаемых результатов. Вместо пяти копий почти одинакового кода пишут одну функцию и таблицу случаев. В pytest это декоратор @pytest.mark.parametrize, и каждый набор становится отдельным тестом в отчёте. Так удобно проверять граничные значения: пустую строку, минимум, максимум, недопустимые символы.",
+              "example": {
+                "language": "python",
+                "code": "import io\nimport unittest\n\n\ndef is_valid_username(name: str) -> bool:\n    return 3 <= len(name) <= 16 and name.isalnum()\n\n\nCASES = [(\"bob\", True), (\"al\", False), (\"john_doe\", True), (\"x\" * 17, False)]\n\n\nclass UsernameTest(unittest.TestCase):\n    def test_cases(self) -> None:\n        for name, expected in CASES:\n            with self.subTest(name=name):\n                self.assertEqual(is_valid_username(name), expected)\n\n\nsuite = unittest.TestLoader().loadTestsFromTestCase(UsernameTest)\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(\"cases:\", len(CASES), \"failed:\", len(result.failures))\nprint(result.failures[0][0].id())",
+                "output": "cases: 4 failed: 1\n__main__.UsernameTest.test_cases (name='john_doe')",
+                "walkthrough": "В стандартном unittest параметризацию заменяет subTest: падение одного случая не останавливает остальные, а отчёт показывает параметры. Случай john_doe упал: isalnum() не пропускает подчёркивание, хотя мы ожидали, что такое имя допустимо. В pytest этот тест записывается как @pytest.mark.parametrize(\"name, expected\", CASES) над функцией test_username(name, expected), и pytest соберёт четыре отдельных теста."
+              },
+              "table": {
+                "columns": [
+                  "Подход",
+                  "Как выглядит",
+                  "Что в отчёте"
+                ],
+                "rows": [
+                  [
+                    "pytest.mark.parametrize",
+                    "Декоратор с именами аргументов и списком значений",
+                    "Каждый набор — отдельный тест, например test_username[bob-True]"
+                  ],
+                  [
+                    "unittest subTest",
+                    "Цикл с with self.subTest(…)",
+                    "Один тест, упавшие подслучаи с параметрами"
+                  ],
+                  [
+                    "Цикл с assert без subTest",
+                    "for в теле теста",
+                    "Первая ошибка останавливает проверку остальных"
+                  ]
+                ]
+              },
+              "details": "Декоратор parametrize можно повесить несколько раз, тогда pytest построит все комбинации значений. pytest.param(…, id=\"…\", marks=pytest.mark.xfail) задаёт отдельному случаю читаемый ID или маркер. Параметризовать можно и фикстуры через аргумент params. Слишком большая таблица случаев плохо читается. Если ожидаемый результат вычисляется сложной логикой, тест начинает дублировать реализацию и теряет смысл.",
+              "common_mistake": "Писать проверки в цикле с обычным assert. Первая ошибка прерывает тест, и непонятно, какие ещё случаи сломаны.",
+              "interview": {
+                "sample_answer": "Параметризованный тест прогоняет одну и ту же проверку на нескольких наборах данных. В pytest это @pytest.mark.parametrize: я передаю имена аргументов и список кортежей, и каждый случай становится отдельным тестом со своим ID в отчёте. Это убирает копипасту и удобно для граничных значений и таблиц валидации. Для читаемости задаю ids, а ожидаемо падающие случаи помечаю через pytest.param с маркером xfail.",
+                "follow_up": "Что будет, если повесить на тест два декоратора parametrize?",
+                "follow_up_answer": "pytest запустит все комбинации значений, то есть декартово произведение. Два набора по три значения дадут девять тестов."
+              },
+              "references": [
+                "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "https://docs.python.org/3/library/unittest.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testing-24-mocks-api",
+          "version": 1,
+          "title": "Моки и тестирование API",
+          "overview": "Backend-код обращается к базе, сторонним API и почте. Разберём, когда такие зависимости подменять моками, как тестировать endpoint FastAPI и Django без отдельного сервера, изолировать базу откатом транзакции и проверять коды ошибок и права доступа.",
+          "practice": "Для endpoint DELETE /products/{id} составь список тестов: без токена, с токеном обычного пользователя, с токеном администратора, несуществующий товар. Укажи ожидаемые коды и что подменяешь моками.",
+          "concepts": [
+            {
+              "id": "concept-674",
+              "source_question_ids": [
+                674,
+                675
+              ],
+              "title": "Mock-объекты: польза и риски",
+              "explanation": "Mock-объект подменяет реальную зависимость в тесте: платёжный шлюз, почтовый сервис, клиент внешнего API. Он запоминает вызовы и возвращает заданные значения. Тест не ходит в сеть, работает быстро и может проверить, с какими аргументами вызвана зависимость. Моки полезны на границах системы, которые медленные, платные или недетерминированные. Но мок ведёт себя так, как ему сказали: если реальный API изменился, тест с моком останется зелёным.",
+              "example": {
+                "language": "python",
+                "code": "from unittest.mock import Mock, create_autospec\n\n\nclass EmailClient:\n    def send(self, to: str, subject: str) -> bool:\n        raise RuntimeError(\"real network call\")\n\n\ndef register(email: str, client: EmailClient) -> str:\n    client.send(to=email, subject=\"Welcome\")\n    return \"registered\"\n\n\nclient = create_autospec(EmailClient, instance=True)\nclient.send.return_value = True\nprint(register(\"ann@example.com\", client))\nclient.send.assert_called_once_with(to=\"ann@example.com\", subject=\"Welcome\")\nprint(\"calls:\", client.send.call_count)\n\nloose = Mock()\nloose.sedn(to=\"typo@example.com\")\nprint(\"loose mock accepted typo\")\ntry:\n    client.sedn(to=\"typo@example.com\")\nexcept AttributeError as exc:\n    print(\"autospec:\", exc)",
+                "output": "registered\ncalls: 1\nloose mock accepted typo\nautospec: Mock object has no attribute 'sedn'",
+                "walkthrough": "create_autospec строит мок по интерфейсу EmailClient: register работает без сети, а assert_called_once_with проверяет аргументы вызова. Обычный Mock() без спецификации принимает любой атрибут, поэтому опечатка sedn прошла незамеченной. Мок со спецификацией сразу выбрасывает AttributeError. Так autospec снижает риск, что тест проверяет несуществующий интерфейс."
+              },
+              "table": {
+                "columns": [
+                  "Что подменить",
+                  "Мок помогает?",
+                  "Почему"
+                ],
+                "rows": [
+                  [
+                    "Платёжный шлюз, SMS, почта",
+                    "Да",
+                    "Внешние, платные и медленные вызовы"
+                  ],
+                  [
+                    "Текущее время, случайность",
+                    "Да",
+                    "Тест становится детерминированным"
+                  ],
+                  [
+                    "Собственный репозиторий и SQL",
+                    "Обычно нет",
+                    "Мок не проверит запрос, ограничения и транзакции"
+                  ],
+                  [
+                    "Внутренние функции того же модуля",
+                    "Обычно нет",
+                    "Тест привязывается к реализации и мешает рефакторингу"
+                  ]
+                ]
+              },
+              "details": "unittest.mock.patch подменяет имя там, где его ищет тестируемый код, а не там, где объект определён: если модуль сделал from app.mail import send, патчить нужно app.orders.send. spec, autospec=True и create_autospec ограничивают мок реальным интерфейсом и проверяют сигнатуру вызова. Для асинхронного кода есть AsyncMock, в pytest — фикстура monkeypatch. Мок скрывает проблемы, когда подменяют то, что и нужно проверить: SQL-запросы, сериализацию, контракт внешнего API. Тесты, которые проверяют только порядок вызовов моков, ломаются при любом рефакторинге. Контракт внешнего API стоит проверять отдельными тестами против его sandbox.",
+              "common_mistake": "Патчить объект в модуле, где он определён, хотя код импортировал его к себе через from … import. Подмена не срабатывает, и тест обращается к настоящему сервису.",
+              "interview": {
+                "sample_answer": "Моки подменяют зависимости, которые в тесте нежелательны: внешние API, платёжный шлюз, почту, текущее время. Тест становится быстрым и детерминированным, а ещё можно проверить, что зависимость вызвана с правильными аргументами. Но мок не знает, как ведёт себя настоящая система. Если замокать репозиторий, тест не поймает ошибку в SQL, а если внешний API поменял формат, тест останется зелёным. Поэтому я мокаю только границы системы, использую autospec, а работу с базой проверяю на реальной PostgreSQL.",
+                "follow_up": "Почему patch иногда «не срабатывает»?",
+                "follow_up_answer": "Потому что патчат не то имя. patch заменяет атрибут в указанном модуле, а тестируемый код уже держит свою ссылку, полученную через from … import. Патчить нужно путь, по которому объект ищет тестируемый модуль."
+              },
+              "references": [
+                "https://docs.python.org/3/library/unittest.mock.html",
+                "https://docs.python.org/3/library/unittest.mock-examples.html",
+                "https://docs.pytest.org/en/stable/how-to/monkeypatch.html"
+              ]
+            },
+            {
+              "id": "concept-676",
+              "source_question_ids": [
+                676,
+                677
+              ],
+              "title": "Тест endpoint без сервера и TestClient",
+              "explanation": "Endpoint можно проверить, не запуская uvicorn или runserver. Тестовый клиент вызывает приложение прямо в процессе теста: формирует HTTP-запрос, прогоняет его через маршрутизацию, зависимости, валидацию и middleware и возвращает ответ. В FastAPI для этого есть TestClient на основе httpx: у него те же методы get, post, delete, что у обычного HTTP-клиента. В Django аналогичную роль играют django.test.Client и APIClient из DRF.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n\n@app.get(\"/health\")\ndef health() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\n@app.get(\"/items/{item_id}\")\ndef read_item(item_id: int) -> dict[str, int]:\n    return {\"id\": item_id}\n\n\nclient = TestClient(app)\nresponse = client.get(\"/health\")\nprint(response.status_code, response.json())\nprint(client.get(\"/items/7\").json())\nprint(client.get(\"/items/abc\").status_code)",
+                "output": "200 {'status': 'ok'}\n{'id': 7}\n422",
+                "walkthrough": "TestClient(app) не открывает порт: запрос сразу передаётся ASGI-приложению. Первый запрос проверяет статус и JSON. Второй показывает, что параметр пути преобразован в int. Третий проверяет валидацию: строка abc не проходит, и FastAPI возвращает 422, не вызывая функцию endpoint."
+              },
+              "table": {
+                "columns": [
+                  "Фреймворк",
+                  "Тестовый клиент",
+                  "Особенности"
+                ],
+                "rows": [
+                  [
+                    "FastAPI",
+                    "fastapi.testclient.TestClient",
+                    "Синхронный, вызывает ASGI-приложение в процессе"
+                  ],
+                  [
+                    "FastAPI, async-тесты",
+                    "httpx.AsyncClient с ASGITransport",
+                    "Работает в event loop теста"
+                  ],
+                  [
+                    "Django",
+                    "django.test.Client",
+                    "Вызывает WSGI-обработчик Django без сети"
+                  ],
+                  [
+                    "DRF",
+                    "rest_framework.test.APIClient",
+                    "Удобная передача JSON и force_authenticate"
+                  ]
+                ]
+              },
+              "details": "TestClient запускает приложение в том же процессе, поэтому в тестах работают app.dependency_overrides и подмена настроек. События lifespan (startup и shutdown) выполняются, только если использовать клиент как контекстный менеджер: with TestClient(app) as client. Для async-тестов, которым нужна общая event loop с асинхронной базой, используют httpx.AsyncClient с ASGITransport(app=app). В Django тесты на django.test.TestCase получают self.client, а каждый тест выполняется в транзакции с откатом. Тестовый клиент не проверяет реальный сетевой стек, TLS и прокси: это задача e2e-тестов.",
+              "common_mistake": "Создавать TestClient без with и ждать, что выполнится lifespan. Ресурсы, которые приложение открывает при старте, останутся неинициализированными.",
+              "interview": {
+                "sample_answer": "Endpoint тестируют тестовым клиентом, который вызывает приложение прямо в процессе, без сервера и сети. В FastAPI это TestClient: я создаю его от app, делаю client.get или client.post и проверяю status_code и response.json(). Запрос проходит через роутинг, зависимости и валидацию, как в реальной работе. Зависимости вроде текущего пользователя или сессии базы подменяю через app.dependency_overrides. В Django то же делают django.test.Client или APIClient из DRF.",
+                "follow_up": "Как протестировать async endpoint, который использует асинхронную сессию базы?",
+                "follow_up_answer": "Через httpx.AsyncClient с ASGITransport(app=app) в асинхронном тесте, например с pytest-asyncio или anyio. Тогда клиент и база работают в одной event loop."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/testing/",
+                "https://fastapi.tiangolo.com/advanced/async-tests/",
+                "https://docs.djangoproject.com/en/5.2/topics/testing/tools/"
+              ]
+            },
+            {
+              "id": "concept-678",
+              "source_question_ids": [
+                678
+              ],
+              "title": "Изоляция базы откатом транзакции",
+              "explanation": "Тесты с базой должны быть независимы: каждый начинает с одинакового состояния и не оставляет мусора. Простой способ — открыть транзакцию перед тестом и откатить её после. Всё, что тест записал, исчезает, и следующая проверка видит чистую базу. Тесты при этом работают с отдельной тестовой PostgreSQL, а не с рабочей.",
+              "example": {
+                "scenario": "Тест регистрации создаёт пользователя ann@example.com в тестовой PostgreSQL. Фикстура со scope=\"function\" открывает соединение, начинает внешнюю транзакцию и создаёт на этом соединении AsyncSession с join_transaction_mode=\"create_savepoint\". Приложение получает эту сессию через app.dependency_overrides, тест вызывает endpoint, а после yield фикстура откатывает внешнюю транзакцию.",
+                "outcome": "Тест проходит, затем запись исчезает при откате. Следующий тест снова регистрирует ann@example.com и не получает ошибку уникальности, даже если код внутри endpoint вызвал commit.",
+                "walkthrough": "Откат внешней транзакции отменяет все изменения теста одним действием, без TRUNCATE и пересоздания схемы. Режим create_savepoint превращает транзакции сессии в SAVEPOINT, поэтому commit внутри кода не фиксирует внешнюю транзакцию. В Django ту же схему автоматически даёт django.test.TestCase."
+              },
+              "table": {
+                "columns": [
+                  "Способ",
+                  "Плюсы",
+                  "Минусы"
+                ],
+                "rows": [
+                  [
+                    "Откат транзакции после теста",
+                    "Быстро, база всегда чистая",
+                    "Не видит работу нескольких независимых соединений"
+                  ],
+                  [
+                    "TRUNCATE таблиц после теста",
+                    "Проверяет реальные коммиты",
+                    "Медленнее, нужно перечислить таблицы"
+                  ],
+                  [
+                    "Новая база и миграции на запуск",
+                    "Заодно проверяет миграции",
+                    "Долгий старт набора"
+                  ]
+                ]
+              },
+              "details": "Схему тестовой базы создают один раз на сессию pytest, лучше миграциями Alembic: так тесты заодно проверяют их. Откат не подходит, если тест проверяет несколько независимых соединений, блокировки или фоновый код со своей сессией: их изменения не видны внутри чужой транзакции. Тогда очищают таблицы через TRUNCATE … RESTART IDENTITY CASCADE или используют отдельную базу; в Django для этого есть TransactionTestCase. Откат не возвращает значения последовательностей, поэтому ID в тестах растут и проверки не должны завязываться на конкретный ID. Строку подключения к тестовой базе берут из отдельной переменной окружения, чтобы тесты никогда не попали в production.",
+              "common_mistake": "Запускать тесты на общей базе разработки без отката. Тесты начинают зависеть от данных друг друга, а запуск с production-строкой подключения испортит реальные данные.",
+              "interview": {
+                "sample_answer": "Я поднимаю отдельную тестовую PostgreSQL и один раз на сессию применяю миграции. Для каждого теста фикстура открывает соединение и транзакцию, создаёт на нём сессию SQLAlchemy с join_transaction_mode=\"create_savepoint\" и подставляет её в приложение через dependency_overrides. После теста внешняя транзакция откатывается, и база возвращается в исходное состояние, даже если код делал commit. В Django это из коробки делает TestCase. Если нужен настоящий commit, например для проверки нескольких соединений, использую TransactionTestCase или очистку таблиц.",
+                "follow_up": "Почему после отката ID новых записей продолжают расти?",
+                "follow_up_answer": "Последовательности PostgreSQL не участвуют в откате транзакции: выданное nextval значение не возвращается. Поэтому тесты не должны ожидать конкретный ID."
+              },
+              "references": [
+                "https://docs.sqlalchemy.org/en/20/orm/session_transaction.html",
+                "https://docs.djangoproject.com/en/5.2/topics/testing/tools/",
+                "https://www.postgresql.org/docs/current/functions-sequence.html"
+              ]
+            },
+            {
+              "id": "concept-679",
+              "source_question_ids": [
+                679
+              ],
+              "title": "Проверка кода ошибки API",
+              "explanation": "Код ответа — часть контракта API. По нему клиент решает, что делать: показать «не найдено», подсветить поле формы или повторить запрос. Тест отправляет заведомо плохой запрос и проверяет точный status_code, а также тело ошибки. Обычно проверяют 404 для отсутствующего объекта, 422 или 400 для невалидных данных, 401 и 403 для доступа и 409 для конфликта.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\n\napp = FastAPI()\nORDERS = {1: {\"id\": 1, \"status\": \"paid\"}}\n\n\nclass OrderIn(BaseModel):\n    quantity: int\n\n\n@app.get(\"/orders/{order_id}\")\ndef get_order(order_id: int) -> dict:\n    if order_id not in ORDERS:\n        raise HTTPException(status_code=404, detail=\"Order not found\")\n    return ORDERS[order_id]\n\n\n@app.post(\"/orders\", status_code=201)\ndef create_order(order: OrderIn) -> dict:\n    return {\"quantity\": order.quantity}\n\n\nclient = TestClient(app)\nmissing = client.get(\"/orders/99\")\nassert missing.status_code == 404\nprint(missing.status_code, missing.json())\ninvalid = client.post(\"/orders\", json={\"quantity\": \"many\"})\nprint(invalid.status_code, invalid.json()[\"detail\"][0][\"loc\"])\nprint(client.post(\"/orders\", json={\"quantity\": 2}).status_code)",
+                "output": "404 {'detail': 'Order not found'}\n422 ['body', 'quantity']\n201",
+                "walkthrough": "Запрос несуществующего заказа даёт 404 и описание из HTTPException. Строка вместо числа не проходит валидацию Pydantic, и FastAPI возвращает 422 с путём к полю ['body', 'quantity']. Корректный запрос получает 201, заданный в status_code декоратора. Проверка loc защищает от ситуации, когда 422 возник по другой причине."
+              },
+              "table": {
+                "columns": [
+                  "Код",
+                  "Когда возвращать"
+                ],
+                "rows": [
+                  [
+                    "400",
+                    "Некорректный запрос, который нельзя обработать"
+                  ],
+                  [
+                    "401",
+                    "Нет учётных данных или они неверны"
+                  ],
+                  [
+                    "403",
+                    "Пользователь известен, но прав на действие нет"
+                  ],
+                  [
+                    "404",
+                    "Ресурс не найден"
+                  ],
+                  [
+                    "409",
+                    "Конфликт состояния, например email уже зарегистрирован"
+                  ],
+                  [
+                    "422",
+                    "Тело или параметры не прошли валидацию, по умолчанию в FastAPI"
+                  ]
+                ]
+              },
+              "details": "Проверяй не только код, но и форму ошибки: поле detail, путь к невалидному полю, отсутствие стектрейса и внутренних деталей. Тесты на ошибки особенно важны для граничных случаев: пустое тело, отрицательное количество, чужой ID. Ответ 500 почти всегда означает необработанное исключение, его нельзя считать «ожидаемой ошибкой». TestClient по умолчанию пробрасывает такое исключение в тест (raise_server_exceptions=True), поэтому проблема видна сразу. В DRF есть константы вроде status.HTTP_404_NOT_FOUND. Семантика кодов описана в RFC 9110.",
+              "common_mistake": "Проверять только assert response.status_code != 200. Тест пройдёт и при ответе 500, хотя ожидалась аккуратная 404.",
+              "interview": {
+                "sample_answer": "Тестовым клиентом я отправляю запрос, который должен завершиться ошибкой, и сравниваю status_code с точным ожидаемым значением, например 404 или 422. Затем проверяю тело: поле detail, для валидации — путь к невалидному полю, и что наружу не утекли внутренние детали. Такие тесты покрывают несуществующий ресурс, невалидный ввод, отсутствие авторизации, нехватку прав и конфликт. Повторяющиеся случаи оформляю через parametrize.",
+                "follow_up": "Чем 401 отличается от 403?",
+                "follow_up_answer": "401 означает, что клиент не аутентифицирован или учётные данные неверны. 403 — личность известна, но прав на действие нет."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+                "https://www.rfc-editor.org/rfc/rfc9110"
+              ]
+            },
+            {
+              "id": "concept-680",
+              "source_question_ids": [
+                680
+              ],
+              "title": "Тесты авторизации и прав",
+              "explanation": "Для защищённого endpoint тестируют матрицу: кто делает запрос и что он должен получить. Минимум три случая: без учётных данных — 401, с недостаточными правами — 403, с нужной ролью — успех. Отдельно проверяют доступ к чужим объектам: пользователь не должен читать или менять заказ другого пользователя. Аутентификацию можно пройти по-настоящему, передав токен в заголовке, или подменить зависимость текущего пользователя.",
+              "example": {
+                "language": "python",
+                "code": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nTOKENS = {\"admin-token\": \"admin\", \"user-token\": \"user\"}\n\n\ndef current_role(authorization: Annotated[str | None, Header()] = None) -> str:\n    token = (authorization or \"\").removeprefix(\"Bearer \")\n    if token not in TOKENS:\n        raise HTTPException(status_code=401, detail=\"Not authenticated\")\n    return TOKENS[token]\n\n\n@app.delete(\"/products/{product_id}\", status_code=204)\ndef delete_product(product_id: int, role: Annotated[str, Depends(current_role)]) -> None:\n    if role != \"admin\":\n        raise HTTPException(status_code=403, detail=\"Forbidden\")\n\n\nclient = TestClient(app)\nprint(client.delete(\"/products/1\").status_code)\nprint(client.delete(\"/products/1\", headers={\"Authorization\": \"Bearer user-token\"}).status_code)\nprint(client.delete(\"/products/1\", headers={\"Authorization\": \"Bearer admin-token\"}).status_code)\n\napp.dependency_overrides[current_role] = lambda: \"admin\"\nprint(client.delete(\"/products/1\").status_code)\napp.dependency_overrides.clear()",
+                "output": "401\n403\n204\n204",
+                "walkthrough": "Без заголовка Authorization зависимость current_role возвращает 401. Токен обычного пользователя проходит аутентификацию, но проверка роли даёт 403. Администратор получает 204. Последний запрос показывает dependency_overrides: зависимость подменена, и endpoint считает клиента администратором без токена. Так удобно тестировать права, но саму проверку токена нужно покрыть отдельными тестами."
+              },
+              "table": {
+                "columns": [
+                  "Кто запрашивает",
+                  "Ожидаемый ответ"
+                ],
+                "rows": [
+                  [
+                    "Аноним",
+                    "401"
+                  ],
+                  [
+                    "Пользователь без нужной роли",
+                    "403"
+                  ],
+                  [
+                    "Владелец объекта",
+                    "200 или 204"
+                  ],
+                  [
+                    "Другой пользователь, чужой объект",
+                    "403 или 404 по правилу API"
+                  ],
+                  [
+                    "Администратор",
+                    "Успешный ответ"
+                  ]
+                ]
+              },
+              "details": "Если все тесты используют dependency_overrides, реальная проверка подписи и срока действия токена не тестируется ни разу. Поэтому нужны отдельные тесты аутентификации: без токена, с просроченным, с поддельной подписью. Доступ к чужим объектам (уязвимость IDOR) проверяют, создав двух пользователей и запросив ресурс одного от имени другого. Возвращать 404 вместо 403 для чужого объекта допустимо, чтобы не раскрывать его существование, но правило должно быть единым по API. После теста очищай app.dependency_overrides, иначе подмена протечёт в следующие тесты. В DRF для этого есть APIClient.force_authenticate, в Django — client.force_login.",
+              "common_mistake": "Тестировать только успешный запрос администратора. Ошибка, при которой обычный пользователь тоже может удалять товары, останется незамеченной.",
+              "interview": {
+                "sample_answer": "Я строю матрицу: аноним, обычный пользователь, владелец ресурса, администратор, и для каждого фиксирую ожидаемый код. Аноним получает 401, пользователь без прав — 403, владелец и админ — успех. Отдельно проверяю доступ к чужим объектам, это классическая уязвимость IDOR. Для тестов прав подменяю текущего пользователя через dependency_overrides или force_authenticate в DRF. Проверку токена покрываю отдельными тестами с настоящим, просроченным и поддельным токеном.",
+                "follow_up": "Почему dependency_overrides нужно очищать после теста?",
+                "follow_up_answer": "Это обычный словарь на объекте приложения. Если его не очистить, подмена останется для следующих тестов, и они будут выполняться от чужого имени."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/advanced/testing-dependencies/",
+                "https://www.django-rest-framework.org/api-guide/testing/",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testing-24-quality-debugging",
+          "version": 1,
+          "title": "Покрытие, статический анализ и отладка",
+          "overview": "Зелёные тесты ещё не значат, что код корректен. Разберём, что на самом деле измеряет coverage, чем линтер отличается от проверки типов, как читать traceback, пользоваться breakpoint() и вести логи без утечки секретов.",
+          "practice": "Возьми функцию с ветвлением, добейся 100% покрытия строк и найди вход, на котором она всё равно ошибается. Опиши, какое сообщение лога и какой тест ты добавишь, и проверь, что в лог не попадут секреты.",
+          "concepts": [
+            {
+              "id": "concept-681",
+              "source_question_ids": [
+                681
+              ],
+              "title": "Покрытие кода и его пределы",
+              "explanation": "Test coverage показывает, какая доля кода выполнилась во время тестов: строки, а при включённой опции — ветви условий. Инструмент coverage.py и плагин pytest-cov отмечают выполненные строки и строят отчёт. Низкое покрытие указывает на непроверенный код. Высокое покрытие не доказывает корректность: строка может выполниться, а её результат так и не будет проверен assert или будет проверен не на тех данных.",
+              "example": {
+                "language": "python",
+                "code": "import sys\n\nexecuted: set[int] = set()\n\n\ndef tracer(frame, event, arg):\n    if frame.f_code.co_name == \"apply_discount\" and event == \"line\":\n        executed.add(frame.f_lineno - frame.f_code.co_firstlineno)\n    return tracer\n\n\ndef apply_discount(price: int, percent: int) -> int:\n    total = price - price * percent // 100\n    return total\n\n\nsys.settrace(tracer)\nresult = apply_discount(1000, 10)\nsys.settrace(None)\n\nprint(\"result:\", result)\nprint(\"covered lines:\", sorted(executed), \"of [1, 2]\")\nprint(\"percent=150 ->\", apply_discount(1000, 150))",
+                "output": "result: 900\ncovered lines: [1, 2] of [1, 2]\npercent=150 -> -500",
+                "walkthrough": "sys.settrace упрощённо повторяет то, что делает инструмент покрытия: записывает выполненные строки функции. Один вызов выполнил обе строки, покрытие 100%. Но при percent=150 цена становится отрицательной, и ни один тест этого не проверяет. Покрытие говорит, что код запускался, а не что он правильный."
+              },
+              "table": {
+                "columns": [
+                  "Метрика",
+                  "Что показывает",
+                  "Чего не показывает"
+                ],
+                "rows": [
+                  [
+                    "Покрытие строк",
+                    "Какие строки выполнялись",
+                    "Проверены ли результаты"
+                  ],
+                  [
+                    "Покрытие ветвей (--branch)",
+                    "Пройдены ли обе ветви условий",
+                    "Все ли значимые входные данные проверены"
+                  ],
+                  [
+                    "Мутационное тестирование",
+                    "Ловят ли тесты намеренно внесённые ошибки",
+                    "Работает долго и требует отдельного инструмента"
+                  ]
+                ]
+              },
+              "details": "coverage.py запускают как coverage run -m pytest или через pytest --cov. Опция --branch добавляет покрытие ветвей: if, который ни разу не был ложным, попадёт в отчёт. Покрытие не видит граничные значения, ошибки конкурентности, неверные ожидания в тестах и отсутствие проверок вообще: тест без assert тоже даёт покрытие. Разумно задать порог через --cov-fail-under или fail_under, чтобы покрытие не падало, и смотреть непокрытые строки в изменённом коде. Гонка за 100% порождает тесты ради цифры, которые проверяют реализацию, а не поведение. Силу набора лучше оценивает мутационное тестирование: инструмент вносит мелкие ошибки и проверяет, падают ли тесты.",
+              "common_mistake": "Считать, что 100% coverage означает отсутствие багов. Тест может выполнить каждую строку и не проверить ни одного результата.",
+              "interview": {
+                "sample_answer": "Coverage — доля кода, выполненная тестами. Я меряю её coverage.py через pytest-cov, лучше с покрытием ветвей. Это помогает найти непроверенные участки и не дать покрытию падать в CI. Но 100% не гарантирует качество: учитывается факт выполнения строки, а не правильность проверок. Тест без assert, без граничных значений или с неверным ожиданием тоже даёт покрытие. Поэтому я смотрю на сценарии и граничные случаи, а силу тестов можно оценить мутационным тестированием.",
+                "follow_up": "Чем покрытие ветвей лучше покрытия строк?",
+                "follow_up_answer": "Оно проверяет, что каждое условие было и истинным, и ложным. Строка с if может выполниться, хотя ветвь, где условие ложно, ни разу не проверялась."
+              },
+              "references": [
+                "https://coverage.readthedocs.io/en/latest/",
+                "https://coverage.readthedocs.io/en/latest/branch.html",
+                "https://docs.python.org/3/library/sys.html#sys.settrace"
+              ]
+            },
+            {
+              "id": "concept-682",
+              "source_question_ids": [
+                682,
+                683
+              ],
+              "title": "Линтер и проверка типов",
+              "explanation": "Линтер (Ruff, Flake8, Pylint) ищет стилевые проблемы и подозрительные конструкции: неиспользуемые импорты, неопределённые имена, слишком сложные функции, нарушения PEP 8. Статический анализатор типов (mypy, Pyright) читает аннотации и проверяет, что значения передаются и возвращаются с совместимыми типами. Оба работают без запуска кода. Python не проверяет аннотации во время выполнения, поэтому ошибку типа найдёт только анализатор или упавший тест.",
+              "example": {
+                "language": "python",
+                "code": "def build_cache_key(user_id: int, page: int) -> str:\n    return f\"orders:{user_id}:{page}\"\n\n\nprint(build_cache_key(42, 1))\nprint(build_cache_key(\"42\", \"1\"))\nprint(build_cache_key.__annotations__)",
+                "output": "orders:42:1\norders:42:1\n{'user_id': <class 'int'>, 'page': <class 'int'>, 'return': <class 'str'>}",
+                "walkthrough": "Аннотации говорят, что user_id и page — int, но интерпретатор их не проверяет: вызов со строками работает и даже даёт тот же ключ. mypy сообщит об этом вызове ошибку вида Argument 1 to \"build_cache_key\" has incompatible type \"str\"; expected \"int\". Аннотации хранятся в __annotations__ и доступны инструментам, например Pydantic и FastAPI."
+              },
+              "table": {
+                "columns": [
+                  "Вопрос",
+                  "Линтер (Ruff)",
+                  "Анализатор типов (mypy, Pyright)"
+                ],
+                "rows": [
+                  [
+                    "Что проверяет",
+                    "Стиль, импорты, типичные ошибки по шаблонам",
+                    "Совместимость типов по аннотациям и выводу типов"
+                  ],
+                  [
+                    "Пример находки",
+                    "Неиспользуемый импорт или переменная",
+                    "str вместо int, атрибут у возможного None"
+                  ],
+                  [
+                    "Нужны аннотации",
+                    "Нет",
+                    "Да, чем больше, тем полнее проверка"
+                  ],
+                  [
+                    "Автоисправление",
+                    "Для многих правил: ruff check --fix",
+                    "Нет"
+                  ]
+                ]
+              },
+              "details": "mypy и Pyright проверяют совместимость аргументов и возвращаемых значений, обработку возможного None перед обращением к атрибуту, ключи TypedDict, соответствие протоколам и вызовы несуществующих методов. По умолчанию mypy не проверяет тела функций без аннотаций, поэтому включают --strict или постепенно добавляют строгие флаги. Pyright лежит в основе Pylance в VS Code. Типы не заменяют тесты: анализатор не знает бизнес-правил, а Any и cast отключают проверку. Оба инструмента запускают в pre-commit и CI.",
+              "common_mistake": "Считать, что аннотации проверяются при запуске. Без mypy или Pyright неправильный тип пройдёт молча, пока не вызовет ошибку где-то глубже.",
+              "interview": {
+                "sample_answer": "Линтер ищет стилевые проблемы и типичные ошибки по шаблонам: неиспользуемые импорты, неопределённые имена, нарушения PEP 8. Я использую Ruff: он быстрый и заменяет flake8, isort и часть правил pylint. Анализатор типов, mypy или Pyright, проверяет согласованность типов по аннотациям: что в функцию не передают str вместо int, что Optional проверили на None, что возвращается обещанный тип. Оба работают без запуска кода и стоят в CI, но не заменяют тесты, потому что не знают бизнес-логики.",
+                "follow_up": "Проверяет ли Python аннотации во время выполнения?",
+                "follow_up_answer": "Нет, интерпретатор только сохраняет их. Проверку во время выполнения делают библиотеки вроде Pydantic, а статически — mypy и Pyright."
+              },
+              "references": [
+                "https://docs.astral.sh/ruff/",
+                "https://mypy.readthedocs.io/en/stable/",
+                "https://microsoft.github.io/pyright/",
+                "https://docs.python.org/3/library/typing.html"
+              ]
+            },
+            {
+              "id": "concept-684",
+              "source_question_ids": [
+                684,
+                685
+              ],
+              "title": "Traceback и отладчик",
+              "explanation": "Traceback — отчёт о необработанном исключении: цепочка вызовов от внешнего кода к месту ошибки, затем тип и сообщение исключения. Читать его удобно снизу вверх: последняя строка говорит, что случилось, а последний кадр — где. Чтобы понять почему, ставят точку останова: встроенная функция breakpoint() открывает отладчик pdb, а в IDE точку ставят кликом по строке. В остановленной программе смотрят переменные и выполняют код по шагам.",
+              "example": {
+                "language": "python",
+                "code": "import traceback\n\n\ndef parse_price(raw: str) -> int:\n    return int(raw)\n\n\ndef load_order(payload: dict[str, str]) -> int:\n    return parse_price(payload[\"price\"])\n\n\ntry:\n    load_order({\"price\": \"12.5\"})\nexcept ValueError as exc:\n    frames = traceback.extract_tb(exc.__traceback__)\n    print([frame.name for frame in frames])\n    print(traceback.format_exception_only(exc)[-1].strip())",
+                "output": "['<module>', 'load_order', 'parse_price']\nValueError: invalid literal for int() with base 10: '12.5'",
+                "walkthrough": "extract_tb разбирает traceback на кадры от внешнего вызова к внутреннему: модуль, load_order, parse_price. Последняя строка содержит тип и сообщение: int() не принимает строку с точкой. Ошибка проявилась в parse_price, но причина в данных payload. Чтобы проверить это, перед return в parse_price ставят breakpoint() и смотрят значение raw."
+              },
+              "table": {
+                "columns": [
+                  "Команда pdb",
+                  "Действие"
+                ],
+                "rows": [
+                  [
+                    "n (next)",
+                    "Выполнить строку, не заходя в вызовы"
+                  ],
+                  [
+                    "s (step)",
+                    "Зайти внутрь вызова"
+                  ],
+                  [
+                    "c (continue)",
+                    "Продолжить до следующей точки останова"
+                  ],
+                  [
+                    "p expr",
+                    "Вывести значение выражения"
+                  ],
+                  [
+                    "w (where)",
+                    "Показать стек вызовов"
+                  ],
+                  [
+                    "u и d",
+                    "Перейти на кадр выше или ниже"
+                  ]
+                ]
+              },
+              "details": "Если исключение возникло при обработке другого, traceback показывает оба с фразой During handling of the above exception, another exception occurred, а при raise … from exc — с фразой The above exception was the direct cause of the following exception. breakpoint() вызывает sys.breakpointhook(): переменная окружения PYTHONBREAKPOINT=0 отключает все такие вызовы, а PYTHONBREAKPOINT=module.func подставляет другой отладчик. В pytest удобен флаг --pdb: отладчик откроется в месте падения теста. Отладчик IDE (PyCharm, VS Code) делает то же графически и поддерживает условные точки останова. Забытый breakpoint() в серверном коде остановит обработку запроса, поэтому такие вызовы ищет линтер, например правило Ruff T100.",
+              "common_mistake": "Искать причину в первом кадре traceback. Обычно полезнее последняя строка и ближайший к ней кадр вашего кода.",
+              "interview": {
+                "sample_answer": "Traceback — это стек вызовов на момент необработанного исключения плюс тип и сообщение ошибки. Я читаю его снизу: последняя строка говорит, что произошло, ближайший кадр моего кода — где. Дальше воспроизвожу ошибку в тесте и ставлю breakpoint() или точку останова в IDE перед проблемной строкой. В pdb смотрю переменные командой p, иду по шагам командами n и s, а w показывает стек. Для упавшего теста удобно запустить pytest --pdb.",
+                "follow_up": "Как отключить все breakpoint() без правки кода?",
+                "follow_up_answer": "Задать переменную окружения PYTHONBREAKPOINT=0. Тогда sys.breakpointhook ничего не делает и выполнение продолжается."
+              },
+              "references": [
+                "https://docs.python.org/3/library/traceback.html",
+                "https://docs.python.org/3/library/pdb.html",
+                "https://docs.python.org/3/library/functions.html#breakpoint",
+                "https://peps.python.org/pep-0553/"
+              ]
+            },
+            {
+              "id": "concept-686",
+              "source_question_ids": [
+                686,
+                687
+              ],
+              "title": "logging вместо print и секреты в логах",
+              "explanation": "print() пишет строку в stdout без уровня, источника и контекста, и его нельзя выключить без правки кода. Модуль logging даёт уровни (DEBUG, INFO, WARNING, ERROR, CRITICAL), именованные логгеры по модулям, форматирование и обработчики: консоль, файл, система сбора логов. В backend логи читают люди и системы мониторинга, хранят долго и передают в сторонние сервисы. Поэтому пароли, токены, ключи API и персональные данные туда писать нельзя: утечка лога становится утечкой доступа.",
+              "example": {
+                "language": "python",
+                "code": "import logging\nimport re\nimport sys\n\nSECRET = re.compile(r\"(token|password)=\\S+\")\n\n\nclass RedactFilter(logging.Filter):\n    def filter(self, record: logging.LogRecord) -> bool:\n        record.msg = SECRET.sub(r\"\\1=***\", record.getMessage())\n        record.args = None\n        return True\n\n\nhandler = logging.StreamHandler(sys.stdout)\nhandler.setFormatter(logging.Formatter(\"%(levelname)s %(name)s %(message)s\"))\nhandler.addFilter(RedactFilter())\nlogger = logging.getLogger(\"payments\")\nlogger.addHandler(handler)\nlogger.setLevel(logging.INFO)\n\nlogger.debug(\"raw payload dump\")\nlogger.info(\"charge order_id=%s\", 17)\nlogger.warning(\"retry with token=%s\", \"sk_live_abc123\")",
+                "output": "INFO payments charge order_id=17\nWARNING payments retry with token=***",
+                "walkthrough": "Логгер payments пишет через обработчик в stdout. DEBUG-сообщение отброшено, потому что уровень логгера INFO. Аргументы передаются отдельно, а не через f-строку: сообщение собирается, только если запись прошла проверку уровня. Фильтр маскирует token=… перед выводом. Это лишь страховка: надёжнее вообще не передавать секреты в лог."
+              },
+              "table": {
+                "columns": [
+                  "Что",
+                  "print()",
+                  "logging"
+                ],
+                "rows": [
+                  [
+                    "Уровни",
+                    "Нет",
+                    "DEBUG–CRITICAL и фильтрация по уровню"
+                  ],
+                  [
+                    "Источник",
+                    "Нет",
+                    "Имя логгера, модуль, строка"
+                  ],
+                  [
+                    "Куда пишет",
+                    "stdout или указанный файл",
+                    "Любые обработчики"
+                  ],
+                  [
+                    "Отключение",
+                    "Правкой кода",
+                    "Настройкой уровня"
+                  ],
+                  [
+                    "Исключения",
+                    "Вручную",
+                    "logger.exception добавляет traceback"
+                  ]
+                ]
+              },
+              "details": "В модуле логгер создают как logging.getLogger(__name__), а настраивают один раз при старте, например через dictConfig. logger.exception() внутри except пишет запись уровня ERROR вместе с traceback. Для backend удобны структурированные логи в JSON и идентификатор запроса, чтобы связать записи одного запроса. Секреты попадают в логи через дамп всего запроса, заголовки Authorization и Cookie, строки подключения с паролем и тела ответов внешних API. Логи живут дольше токенов, копируются в сторонние сервисы и доступны большему числу людей, чем база. Для персональных данных действуют законы о защите данных, например GDPR с принципом минимизации. Правильный подход — логировать идентификаторы (user_id, order_id) вместо содержимого и маскировать чувствительные поля.",
+              "common_mistake": "Логировать весь request.headers или тело запроса при ошибке. В лог уходят токен из Authorization, cookie сессии и пароль из формы входа.",
+              "interview": {
+                "sample_answer": "print просто выводит текст в stdout: без уровня, имени модуля и без возможности выключить. logging даёт уровни, именованные логгеры, форматирование и обработчики, поэтому в production можно оставить INFO, а при расследовании включить DEBUG для одного модуля. logger.exception сохраняет traceback. Секреты и персональные данные в логи писать нельзя: логи хранятся долго, их читают многие люди и сервисы, и утечка лога превращается в утечку токенов и данных пользователей. Я логирую идентификаторы, а чувствительные поля маскирую.",
+                "follow_up": "Почему logger.info(\"user %s\", user_id) лучше, чем f-строка?",
+                "follow_up_answer": "Сообщение собирается лениво и не форматируется, если уровень отключён. Кроме того, шаблон сообщения остаётся одинаковым, и системы сбора логов могут группировать по нему записи."
+              },
+              "references": [
+                "https://docs.python.org/3/library/logging.html",
+                "https://docs.python.org/3/howto/logging.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testing-24-bugs-regression",
+          "version": 1,
+          "title": "Воспроизведение багов и стратегия тестов",
+          "overview": "Баг из production сначала нужно воспроизвести, затем закрепить тестом, чтобы он не вернулся. Разберём, как искать причину ошибки одного пользователя и нестабильного теста, зачем нужен регрессионный тест и как собрать минимальный набор тестов для API.",
+          "practice": "Баг: у одного пользователя корзина показывает 0 товаров. Составь план воспроизведения, опиши регрессионный тест и укажи, в какую группу минимального набора он попадёт.",
+          "concepts": [
+            {
+              "id": "concept-688",
+              "source_question_ids": [
+                688
+              ],
+              "title": "Баг, который есть у одного пользователя",
+              "explanation": "Если ошибка возникает только у одного пользователя, её запускает что-то особенное в его данных, правах, окружении или последовательности действий. Сначала собирают факты: время, endpoint, идентификатор запроса, версию клиента, текст ошибки. По идентификатору находят логи и трейс конкретного запроса. Затем ищут, чем этот пользователь отличается, и повторяют условия в тесте или на staging с обезличенной копией данных.",
+              "example": {
+                "scenario": "Пользователь пишет в поддержку, что страница заказов отдаёт ошибку 500, у остальных всё работает. В Sentry по его user_id находится traceback: KeyError: 'city' в функции форматирования адреса. В базе у этого пользователя старый адрес, созданный в то время, когда поле city было необязательным.",
+                "outcome": "Разработчик создаёт в тесте пользователя с адресом без city, получает тот же KeyError, исправляет код и оставляет тест как регрессионный.",
+                "walkthrough": "Путь от жалобы к причине: точные факты, затем логи и трейс по идентификатору, затем отличие пользователя (данные, роль, часовой пояс, язык, версия приложения), затем минимальный воспроизводимый случай в тесте. Данные production не копируют на ноутбук как есть: используют обезличенные данные или создают похожие вручную."
+              },
+              "table": {
+                "columns": [
+                  "Чем отличается пользователь",
+                  "Пример причины"
+                ],
+                "rows": [
+                  [
+                    "Данные",
+                    "Старая запись, NULL, очень длинное имя, эмодзи"
+                  ],
+                  [
+                    "Права и роль",
+                    "Редкая комбинация групп"
+                  ],
+                  [
+                    "Окружение",
+                    "Версия клиента, часовой пояс, язык"
+                  ],
+                  [
+                    "Последовательность действий",
+                    "Повторная отправка формы, две открытые вкладки"
+                  ],
+                  [
+                    "Feature flag",
+                    "Функция включена только для части пользователей"
+                  ]
+                ]
+              },
+              "details": "Помогают структурированные логи с request ID и user_id, трассировка и сервис ошибок вроде Sentry с контекстом запроса. Если причина не видна, сравнивают запросы этого пользователя с успешными запросами других и точечно включают DEBUG-логирование для одного модуля. Не входи под пользователем с его паролем и не проси прислать токен: используй журналы, административный просмотр с аудитом или воспроизведение на копии данных. Цель — минимальный сценарий, который стабильно падает. Он и становится регрессионным тестом.",
+              "common_mistake": "Сразу менять код наугад без воспроизведения. Исправление может не затронуть настоящую причину, и баг вернётся.",
+              "interview": {
+                "sample_answer": "Сначала собираю конкретику: когда, на каком endpoint, идентификатор запроса, версия клиента, текст ошибки. По идентификатору нахожу в логах и Sentry traceback и параметры запроса. Затем ищу, чем этот пользователь отличается: данные, роль, часовой пояс, флаги, последовательность действий. Повторяю эти условия в тесте или на staging с обезличенной копией данных, пока ошибка не начнёт воспроизводиться стабильно. После этого исправляю и оставляю тест как регрессионный.",
+                "follow_up": "Что делать, если в логах недостаточно информации?",
+                "follow_up_answer": "Добавить точечное логирование с идентификатором запроса и безопасным контекстом для этого сценария, выкатить и дождаться повторения. Секреты и персональные данные при этом не логировать."
+              },
+              "references": [
+                "https://docs.python.org/3/howto/logging.html",
+                "https://docs.sentry.io/platforms/python/"
+              ]
+            },
+            {
+              "id": "concept-689",
+              "source_question_ids": [
+                689
+              ],
+              "title": "Нестабильные тесты",
+              "explanation": "Flaky test иногда проходит, иногда падает без изменений в коде. Причина почти всегда в недетерминизме: общее состояние между тестами, зависимость от порядка, текущее время, случайные данные, сеть, гонки в асинхронном коде, ожидание через sleep. Поиск начинают с воспроизведения: многократный запуск, запуск теста отдельно и в другом порядке. Затем устраняют источник недетерминизма, а не добавляют автоматический перезапуск.",
+              "example": {
+                "language": "python",
+                "code": "import io\nimport unittest\n\nCACHE: dict[str, int] = {}\n\n\ndef get_limit(user: str) -> int:\n    return CACHE.setdefault(user, 10)\n\n\nclass LimitTest(unittest.TestCase):\n    def test_default_limit(self) -> None:\n        self.assertEqual(get_limit(\"ann\"), 10)\n\n    def test_custom_limit(self) -> None:\n        CACHE[\"ann\"] = 50\n        self.assertEqual(get_limit(\"ann\"), 50)\n\n\ndef run(order: list[str]) -> bool:\n    CACHE.clear()\n    suite = unittest.TestSuite(LimitTest(name) for name in order)\n    return unittest.TextTestRunner(stream=io.StringIO()).run(suite).wasSuccessful()\n\n\nprint(run([\"test_default_limit\", \"test_custom_limit\"]))\nprint(run([\"test_custom_limit\", \"test_default_limit\"]))",
+                "output": "True\nFalse",
+                "walkthrough": "test_custom_limit записывает значение в глобальный CACHE и не убирает его. В одном порядке оба теста проходят, в обратном test_default_limit получает 50 вместо 10. Если порядок или набор тестов в CI меняется, такой тест становится нестабильным. Исправление: очищать состояние в фикстуре или setUp и не хранить изменяемые глобальные объекты."
+              },
+              "table": {
+                "columns": [
+                  "Источник",
+                  "Признак",
+                  "Исправление"
+                ],
+                "rows": [
+                  [
+                    "Общее состояние",
+                    "Падает только в полном прогоне",
+                    "Изоляция данных, очистка в фикстуре"
+                  ],
+                  [
+                    "Время",
+                    "Падает около полуночи или в другом часовом поясе",
+                    "Передавать время параметром или подменять часы"
+                  ],
+                  [
+                    "Случайность",
+                    "Разные данные при каждом запуске",
+                    "Фиксировать seed и выводить его в лог"
+                  ],
+                  [
+                    "Сеть и внешние API",
+                    "Таймауты в CI",
+                    "Моки или локальный стенд"
+                  ],
+                  [
+                    "Асинхронность",
+                    "sleep вместо ожидания события",
+                    "Ждать условия с таймаутом"
+                  ]
+                ]
+              },
+              "details": "Полезные приёмы: плагин pytest-randomly запускает тесты в случайном порядке и печатает seed для повтора; многократный запуск, например через pytest-repeat, показывает частоту падений; сравнение запуска одного теста и полного набора выявляет зависимость от порядка. Плагины автоматического перезапуска вроде pytest-rerunfailures только скрывают проблему, их допустимо включать временно, с задачей на исправление. При параллельном запуске через pytest-xdist тесты не должны делить базу, файлы и порты. В логе CI стоит сохранять seed и данные, на которых тест упал.",
+              "common_mistake": "Лечить flaky test увеличением sleep или автоматическим перезапуском. Тест реже падает, но причина остаётся и может проявиться в production.",
+              "interview": {
+                "sample_answer": "Сначала проверяю, воспроизводится ли падение: гоняю тест много раз отдельно и в полном наборе, в разном порядке. Если он падает только в полном прогоне, ищу общее состояние: глобальные переменные, кеш, незакрытые транзакции, неочищенные dependency_overrides. Дальше проверяю время, случайность, сеть и гонки в async-коде. Устраняю источник: изолирую данные, фиксирую время и seed, заменяю sleep ожиданием события. Перезапуск упавших тестов в CI допускаю только как временную меру.",
+                "follow_up": "Как поймать тест, зависящий от порядка?",
+                "follow_up_answer": "Запустить набор в случайном порядке, например с pytest-randomly, и при падении повторить с тем же seed. Затем сужать набор, пока не останется пара конфликтующих тестов."
+              },
+              "references": [
+                "https://docs.pytest.org/en/stable/explanation/flaky.html",
+                "https://docs.python.org/3/library/unittest.html"
+              ]
+            },
+            {
+              "id": "concept-690",
+              "source_question_ids": [
+                690
+              ],
+              "title": "Регрессионный тест",
+              "explanation": "Регрессия — ошибка, которая снова появилась в том, что раньше работало. Регрессионный тест воспроизводит конкретный исправленный баг и навсегда остаётся в наборе. Порядок такой: сначала пишут тест, который падает на текущем коде, затем исправляют код, и тест становится зелёным. Если кто-то при рефакторинге вернёт старую ошибку, CI сразу её покажет.",
+              "example": {
+                "language": "python",
+                "code": "import io\nimport unittest\n\n\ndef parse_amount(raw: str) -> int:\n    \"\"\"Переводит строку вида \"12.50\" в копейки.\"\"\"\n    rubles, _, kopecks = raw.partition(\".\")\n    return int(rubles) * 100 + int(kopecks.ljust(2, \"0\")[:2])\n\n\nclass ParseAmountRegressionTest(unittest.TestCase):\n    def test_bug_412_single_digit_kopecks(self) -> None:\n        self.assertEqual(parse_amount(\"12.5\"), 1250)\n\n    def test_integer_amount(self) -> None:\n        self.assertEqual(parse_amount(\"12\"), 1200)\n\n\nsuite = unittest.TestLoader().loadTestsFromTestCase(ParseAmountRegressionTest)\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(result.testsRun, result.wasSuccessful())\nprint(parse_amount(\"12.5\"), parse_amount(\"12.05\"), parse_amount(\"12\"))",
+                "output": "2 True\n1250 1205 1200",
+                "walkthrough": "Баг №412: сумма 12.5 превращалась в 1205 копеек вместо 1250. Тест test_bug_412_single_digit_kopecks сначала падал, после исправления через ljust он проходит. Имя теста связывает его с задачей, а второй тест проверяет, что исправление не сломало целые суммы."
+              },
+              "table": {
+                "columns": [
+                  "Шаг",
+                  "Действие"
+                ],
+                "rows": [
+                  [
+                    "1",
+                    "Воспроизвести баг минимальным тестом"
+                  ],
+                  [
+                    "2",
+                    "Убедиться, что тест падает по той же причине"
+                  ],
+                  [
+                    "3",
+                    "Исправить код"
+                  ],
+                  [
+                    "4",
+                    "Убедиться, что зелёные и новый тест, и весь набор"
+                  ],
+                  [
+                    "5",
+                    "Оставить тест в наборе со ссылкой на задачу"
+                  ]
+                ]
+              },
+              "details": "Тест, написанный до исправления и упавший, доказывает, что он действительно ловит баг. Тест, написанный после, может пройти и на старом коде. Регрессионный тест пишут на том уровне, где баг воспроизводится проще всего: часто это unit-тест функции, а для ошибок SQL или прав — интеграционный. Имя или docstring со ссылкой на задачу объясняет, зачем нужен тест, и его не удалят как «странный». Регрессионные тесты запускаются в CI при каждом изменении вместе с остальным набором.",
+              "common_mistake": "Исправить баг и проверить вручную, не добавив теста. Через полгода рефакторинг вернёт ту же ошибку.",
+              "interview": {
+                "sample_answer": "Регрессионный тест закрепляет исправленный баг, чтобы он не вернулся. Я сначала воспроизвожу ошибку тестом и убеждаюсь, что он падает по той же причине, потом исправляю код и вижу, что тест прошёл. Тест остаётся в наборе со ссылкой на задачу в имени или docstring и запускается в CI при каждом изменении. Так рефакторинг или новая функция не вернут старую ошибку незаметно.",
+                "follow_up": "Зачем убеждаться, что тест падает до исправления?",
+                "follow_up_answer": "Иначе неизвестно, ловит ли тест именно этот баг. Тест, который проходит и на старом коде, ничего не защищает."
+              },
+              "references": [
+                "https://docs.python.org/3/library/unittest.html",
+                "https://docs.pytest.org/en/stable/explanation/goodpractices.html"
+              ]
+            },
+            {
+              "id": "concept-691",
+              "source_question_ids": [
+                691
+              ],
+              "title": "Минимальный набор тестов для API магазина",
+              "explanation": "Минимальный набор защищает то, что приносит деньги и чаще ломается: каталог, корзину, оформление заказа, оплату и права доступа. Начинают с unit-тестов чистой логики: цены, скидки, остатки. Затем добавляют интеграционные тесты API с тестовой PostgreSQL: успешный сценарий и основные ошибки. Сверху ставят один-два smoke-теста главного пути «товар → корзина → заказ → оплата».",
+              "example": {
+                "scenario": "API магазина на FastAPI: каталог, корзина, заказы, оплата через внешний шлюз и аутентификация по токену. Нужно быстро построить набор тестов, который выполняется в CI за несколько минут.",
+                "outcome": "Получается набор из трёх слоёв: unit-тесты расчёта стоимости и остатков, интеграционные тесты endpoint с тестовой базой и моком платёжного шлюза, один smoke-тест полного пути на staging. В CI к ним добавлены ruff и mypy.",
+                "walkthrough": "Приоритет определяется риском: деньги, остатки и доступ к чужим данным важнее сортировки каталога. Внешний платёжный шлюз в интеграционных тестах мокается, а его контракт проверяется в sandbox. Каждый баг, найденный в production, добавляет регрессионный тест."
+              },
+              "table": {
+                "columns": [
+                  "Область",
+                  "Что проверить",
+                  "Уровень"
+                ],
+                "rows": [
+                  [
+                    "Расчёт цены",
+                    "Скидки, округление, граничные количества",
+                    "Unit"
+                  ],
+                  [
+                    "Каталог",
+                    "Список, фильтр, 404 для несуществующего товара",
+                    "Интеграционный"
+                  ],
+                  [
+                    "Корзина",
+                    "Добавление, превышение остатка, 422 на невалидное количество",
+                    "Интеграционный"
+                  ],
+                  [
+                    "Заказ и оплата",
+                    "Создание, повторная оплата, ошибка от шлюза",
+                    "Интеграционный с моком шлюза"
+                  ],
+                  [
+                    "Доступ",
+                    "401 без токена, чужой заказ недоступен, товары меняет только админ",
+                    "Интеграционный"
+                  ],
+                  [
+                    "Главный путь",
+                    "Товар → корзина → заказ → оплата",
+                    "Smoke или e2e"
+                  ]
+                ]
+              },
+              "details": "Идемпотентность оплаты и обработка уведомлений от шлюза — частый источник двойных списаний, их покрывают отдельно. Покупку последнего товара двумя клиентами одновременно проверяют интеграционным тестом с несколькими соединениями: откат одной транзакции здесь не подходит. Деньги считают в Decimal или в минимальных единицах, а тесты проверяют округление. Миграции проверяют прогоном alembic upgrade head на чистой базе в CI. Покрытие используют как подсказку, а не как цель.",
+              "common_mistake": "Начинать с e2e-тестов через браузер для всех сценариев. Набор становится медленным и нестабильным, а логика цен и прав остаётся без быстрых проверок.",
+              "interview": {
+                "sample_answer": "Я бы шёл от рисков. Unit-тесты на расчёт цены, скидок и остатков. Интеграционные тесты endpoint через TestClient и тестовую PostgreSQL: каталог, корзина, создание заказа, оплата с моком шлюза. Для каждого — успешный случай и основные ошибки: 404, 422, 409 при нехватке товара. Обязательно тесты прав: аноним получает 401, чужой заказ недоступен. Поверх — один smoke-тест главного пути на staging. В CI ещё ruff и mypy, а каждый баг из production закрепляю регрессионным тестом.",
+                "follow_up": "Почему оплату не тестируют с настоящим шлюзом при каждом прогоне?",
+                "follow_up_answer": "Это медленно, зависит от сети и может стоить денег. В обычных тестах шлюз мокают, а контракт проверяют отдельно в sandbox-режиме."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/testing/",
+                "https://docs.pytest.org/en/stable/explanation/goodpractices.html"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

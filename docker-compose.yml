@@ -1,0 +1,42 @@
+name: telegram-interview-app
+
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: interview_app
+      POSTGRES_USER: interview_app
+      POSTGRES_PASSWORD: change_me
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - interview_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interview_app -d interview_app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  postgres-test:
+    image: postgres:17.7-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: interview_app_test
+      POSTGRES_USER: interview_test
+      POSTGRES_PASSWORD: change_me_test
+    ports:
+      - "127.0.0.1:54330:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interview_test -d interview_app_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 3s
+
+volumes:
+  interview_postgres_data:
+    name: telegram_interview_app_postgres_data

@@ -1,0 +1,68 @@
+# Production-подобный локальный запуск: PostgreSQL + один контейнер приложения.
+# Отдельный проект и том: dev-база (docker-compose.yml) не затрагивается.
+#
+#   cp deploy/prod.env.example .env.production   # заполнить; файл в .gitignore
+#   docker compose -f compose.prod.yml --env-file .env.production up -d db
+#   docker compose -f compose.prod.yml --env-file .env.production run --rm migrate
+#   docker compose -f compose.prod.yml --env-file .env.production run --rm import
+#   docker compose -f compose.prod.yml --env-file .env.production up -d app
+name: interviewed-prod
+
+x-app: &app
+  image: interviewed:${APP_VERSION:-local}
+  build:
+    context: .
+    args:
+      APP_VERSION: ${APP_VERSION:-local}
+  env_file: .env.production
+  environment:
+    APP_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  depends_on:
+    db:
+      condition: service_healthy
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - interviewed_prod_pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    stop_grace_period: 30s
+    mem_limit: 512m
+
+  migrate:
+    <<: *app
+    profiles: ["ops"]
+    command: ["migrate"]
+    restart: "no"
+
+  import:
+    <<: *app
+    profiles: ["ops"]
+    command: ["import-content"]
+    restart: "no"
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8000"
+    stop_grace_period: 30s
+    mem_limit: 512m
+
+volumes:
+  interviewed_prod_pg:
+    name: interviewed_prod_pg

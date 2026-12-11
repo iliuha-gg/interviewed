@@ -1,0 +1,11 @@
+# Default gitleaks rules plus a narrow allowlist for verified false positives.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Example idempotency key (UUID) and example container image tag in course material"
+regexTarget = "match"
+regexes = [
+  '''request_key":"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"''',
+  '''api:sha-[0-9a-f]+''',
+]

@@ -1,0 +1,40 @@
+# CodeQL: бесплатен для публичных репозиториев; для приватных нужна лицензия
+# GitHub Code Security (платно). Поэтому задание пропускается в приватном репозитории.
+name: interviewed-codeql
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["telegram_interview_app/**", ".github/workflows/interviewed-codeql.yml"]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          config: |
+            paths:
+              - telegram_interview_app/src
+              - telegram_interview_app/scripts
+              - telegram_interview_app/frontend/src
+              - telegram_interview_app/frontend/dev
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6

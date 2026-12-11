@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+  <h1>{{ title }}</h1>
+  <div class="twocol">
+    <section class="card">
+      <h2>Экспорт курса</h2>
+      <p>Оставьте поля пустыми для выгрузки всего курса.</p>
+      <form action="/admin/export" class="stack">
+        <label>
+          ID предмета<input name="subject" placeholder="python">
+        </label>
+        <label>
+          ID главы<input name="chapter" placeholder="chapter-01">
+        </label>
+        <button>Скачать JSON</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Импорт материалов</h2>
+      <form id="import" class="stack">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>
+          Экспорт панели<input type="file" accept=".json" id="file">
+        </label>
+        <label>
+          Или папка исходного курса<input type="file" webkitdirectory multiple id="folder">
+        </label>
+        <label>
+          Только предмет<input name="subject" placeholder="ID предмета">
+        </label>
+        <label>
+          Только глава<input name="chapter" placeholder="ID главы">
+        </label>
+        <button type="submit" class="secondary">Проверить изменения</button>
+        <button type="button" id="apply" disabled>Подтвердить импорт</button>
+        <output aria-live="polite" id="out">
+        </output>
+      </form>
+    </section>
+  </div>
+{% endblock %}

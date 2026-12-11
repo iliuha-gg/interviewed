@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+  <h1>{{ title }}</h1>
+  <section class="card">
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Время UTC</th>
+          <th>Сотрудник</th>
+          <th>Действие</th>
+          <th>Объект</th>
+          <th>Изменение</th>
+        </tr>
+        {% for e in rows %}
+          <tr>
+            <td>{{ e.at.strftime("%d.%m.%Y %H:%M") }}</td>
+            <td>{{ e.actor }}</td>
+            <td>{{ e.action }}</td>
+            <td>{{ e.entity }}</td>
+            <td>{{ e.summary }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {{ pager() }}
+  </section>
+{% endblock %}

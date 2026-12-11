@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+  <h1>{{ title }}</h1>
+  <section class="card">
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Логин</th>
+          <th>Роль</th>
+          <th>Доступ</th>
+          <th>Действие</th>
+        </tr>
+        {% for s in rows %}
+          <tr>
+            <td>{{ s.login }}</td>
+            <td>{{{'owner':'Владелец','editor':'Редактор','support':'Поддержка'}[s.role]}}</td>
+            <td>{{ badge('active' if s.active else 'blocked') }}</td>
+            <td>
+              <form method="post" action="/admin/staff/{{ s.login }}">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button class="secondary"
+                        name="action"
+                        value="{{'block' if s.active else 'unblock'}}"
+                        data-confirm="Изменить доступ сотрудника?">{{'Заблокировать' if s.active else 'Разблокировать'}}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {{ pager() }}
+  </section>
+{% endblock %}

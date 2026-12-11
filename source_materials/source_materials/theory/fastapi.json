@@ -1,0 +1,854 @@
+{
+  "subject_id": "fastapi",
+  "chapters": [
+    {
+      "id": "chapter-14",
+      "source_section_id": 14,
+      "title": "Маршруты и зависимости FastAPI",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "fastapi-14-endpoints",
+          "version": 1,
+          "title": "FastAPI и эндпоинты",
+          "overview": "FastAPI превращает обычные функции с аннотациями типов в HTTP-эндпоинты. Разберись, как маршрут, метод и параметры функции становятся контрактом API, который проверяется и документируется автоматически.",
+          "practice": "Опиши эндпоинт GET /books/{book_id} с query-параметром include_reviews и эндпоинт POST /books с JSON-телом. Для каждого параметра назови, откуда FastAPI его возьмёт и какой ответ получит клиент при неверном типе.",
+          "concepts": [
+            {
+              "id": "concept-388",
+              "source_question_ids": [
+                388,
+                389
+              ],
+              "title": "FastAPI и его отличие от Django",
+              "explanation": "FastAPI — веб-фреймворк для HTTP API на Python. Он построен на Starlette (ASGI-часть) и Pydantic (валидация данных). Ты пишешь функцию с аннотациями типов, а фреймворк сам разбирает запрос, проверяет данные и строит схему OpenAPI. Django — полноценный фреймворк «всё включено»: ORM, админка, шаблоны, формы, миграции и система приложений. FastAPI даёт меньше готовых частей, но проще собирает быстрый API-сервис.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI(title=\"Interview API\")\n\n\n@app.get(\"/health\")\nasync def health() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\nclient = TestClient(app)\nresponse = client.get(\"/health\")\nprint(response.status_code, response.json())\nprint(app.openapi()[\"info\"][\"title\"])",
+                "output": "200 {'status': 'ok'}\nInterview API",
+                "walkthrough": "Декоратор регистрирует функцию как обработчик GET /health. TestClient отправляет запрос прямо в приложение без сети. Словарь из функции сериализуется в JSON. Метод openapi() показывает, что схема API строится из того же кода."
+              },
+              "table": {
+                "columns": [
+                  "Аспект",
+                  "FastAPI",
+                  "Django"
+                ],
+                "rows": [
+                  [
+                    "Интерфейс сервера",
+                    "ASGI",
+                    "WSGI и ASGI"
+                  ],
+                  [
+                    "Валидация",
+                    "Pydantic по аннотациям типов",
+                    "Формы, модели, сериализаторы DRF"
+                  ],
+                  [
+                    "ORM и админка",
+                    "Нет, выбирается отдельно (часто SQLAlchemy)",
+                    "Встроенные ORM и админка"
+                  ],
+                  [
+                    "Документация API",
+                    "OpenAPI и Swagger UI из коробки",
+                    "Через сторонние пакеты"
+                  ],
+                  [
+                    "Типичный выбор",
+                    "API-сервисы, микросервисы, async I/O",
+                    "Продукты с админкой, CMS, монолиты"
+                  ]
+                ]
+              },
+              "details": "Основа FastAPI — ASGI-приложение Starlette, поэтому async-обработчики работают в цикле событий без отдельного потока на запрос. Аннотации параметров читаются один раз при регистрации маршрута, и по ним строятся валидаторы и схема OpenAPI. Django тоже умеет ASGI и async-представления, но его ORM исторически синхронный, а экосистема ориентирована на полный стек. Высокая скорость FastAPI относится к накладным расходам фреймворка. Реальную задержку обычно определяют база данных и внешние вызовы. Выбор фреймворка — компромисс между готовыми батарейками и гибкостью.",
+              "common_mistake": "Считать FastAPI «быстрым Django». В нём нет ORM, админки и миграций: их выбирают и подключают отдельно, например SQLAlchemy и Alembic.",
+              "interview": {
+                "sample_answer": "FastAPI — ASGI-фреймворк для API на базе Starlette и Pydantic. Я описываю эндпоинт функцией с type hints, а FastAPI по ним разбирает параметры, валидирует тело, сериализует ответ и генерирует OpenAPI. Django — фреймворк полного стека с ORM, админкой, шаблонами и миграциями. Для API-сервиса с асинхронным вводом-выводом я выберу FastAPI. Для продукта, которому нужны админка и готовая экосистема, скорее Django с DRF.",
+                "follow_up": "Делает ли async-эндпоинт FastAPI запрос к базе быстрее?",
+                "follow_up_answer": "Сам запрос — нет. Async позволяет одному процессу обслуживать другие запросы, пока этот ждёт ввода-вывода. Для этого драйвер базы тоже должен быть асинхронным, например asyncpg."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/",
+                "https://fastapi.tiangolo.com/alternatives/",
+                "https://docs.djangoproject.com/en/5.2/"
+              ]
+            },
+            {
+              "id": "concept-390",
+              "source_question_ids": [
+                390,
+                391
+              ],
+              "title": "Декораторы маршрутов и эндпоинт",
+              "explanation": "Эндпоинт — это пара «HTTP-метод + путь», за которой стоит функция-обработчик. В документации FastAPI её называют path operation function. Декоратор @app.get(\"/items\") регистрирует функцию для GET-запросов на этот путь, а @app.post — для POST. Сам декоратор функцию не вызывает: он сохраняет маршрут, а вызов происходит при подходящем запросе.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nitems: list[str] = []\n\n\n@app.get(\"/items\")\ndef list_items() -> list[str]:\n    return items\n\n\n@app.post(\"/items\", status_code=201)\ndef create_item(name: str) -> str:\n    items.append(name)\n    return name\n\n\nclient = TestClient(app)\nprint(client.post(\"/items\", params={\"name\": \"pen\"}).status_code)\nprint(client.get(\"/items\").json())\nprint(client.delete(\"/items\").status_code)",
+                "output": "201\n['pen']\n405",
+                "walkthrough": "Один путь /items обслуживают две функции для разных методов. POST возвращает 201, потому что код задан в декораторе. GET читает список. Для DELETE обработчика нет, поэтому путь найден, а метод не разрешён: 405 Method Not Allowed."
+              },
+              "table": {
+                "columns": [
+                  "Декоратор",
+                  "Типичное назначение",
+                  "Статус по умолчанию"
+                ],
+                "rows": [
+                  [
+                    "@app.get",
+                    "Чтение ресурса или списка",
+                    "200"
+                  ],
+                  [
+                    "@app.post",
+                    "Создание или действие",
+                    "200, обычно задают 201"
+                  ],
+                  [
+                    "@app.put / @app.patch",
+                    "Полная или частичная замена",
+                    "200"
+                  ],
+                  [
+                    "@app.delete",
+                    "Удаление",
+                    "200, часто задают 204"
+                  ]
+                ]
+              },
+              "details": "Декоратор принимает параметры эндпоинта: status_code, response_model, tags, summary, dependencies, responses и другие. Маршруты проверяются в порядке объявления, поэтому статический путь /users/me нужно объявить раньше, чем /users/{user_id}. Иначе \"me\" попадёт в user_id и вызовет ошибку валидации. Семантику методов задаёт HTTP: GET должен быть безопасным и идемпотентным, а POST не обязан быть идемпотентным. FastAPI не мешает нарушить эти правила, это ответственность разработчика.",
+              "common_mistake": "Менять данные в GET-обработчике. Браузеры, прокси и краулеры считают GET безопасным и могут повторить или предзагрузить такой запрос.",
+              "interview": {
+                "sample_answer": "Эндпоинт — это HTTP-метод и путь, связанные с функцией-обработчиком. Декораторы @app.get и @app.post регистрируют функцию в маршрутизаторе приложения для конкретного метода. В декораторе же задаются статус ответа, модель ответа, теги для документации и зависимости. GET я использую для чтения без побочных эффектов, POST для создания ресурса с кодом 201.",
+                "follow_up": "Что вернёт FastAPI, если путь существует, а метод нет?",
+                "follow_up_answer": "405 Method Not Allowed. Если не найден сам путь, будет 404 Not Found."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/first-steps/",
+                "https://fastapi.tiangolo.com/tutorial/path-operation-configuration/",
+                "https://www.rfc-editor.org/rfc/rfc9110#name-method-definitions"
+              ]
+            },
+            {
+              "id": "concept-392",
+              "source_question_ids": [
+                392,
+                393
+              ],
+              "title": "Path- и query-параметры",
+              "explanation": "Path-параметр — часть пути в фигурных скобках, например /users/{user_id}. Если имя параметра функции совпадает с именем в пути, FastAPI берёт значение оттуда. Остальные простые параметры (int, str, bool и т. п.) без явного указания становятся query-параметрами из строки ?key=value. Параметр с значением по умолчанию необязателен, без него — обязателен.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, Query\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n\n@app.get(\"/users/{user_id}\")\ndef read_user(\n    user_id: int,\n    verbose: bool = False,\n    limit: int = Query(default=10, le=100),\n) -> dict[str, int | bool]:\n    return {\"user_id\": user_id, \"verbose\": verbose, \"limit\": limit}\n\n\nclient = TestClient(app)\nprint(client.get(\"/users/42\", params={\"verbose\": \"yes\", \"limit\": 5}).json())\nprint(client.get(\"/users/42\").json())\nprint(client.get(\"/users/abc\").status_code)\nprint(client.get(\"/users/1\", params={\"limit\": 500}).status_code)",
+                "output": "{'user_id': 42, 'verbose': True, 'limit': 5}\n{'user_id': 42, 'verbose': False, 'limit': 10}\n422\n422",
+                "walkthrough": "Строка \"42\" из пути преобразуется в int. Строка \"yes\" из query превращается в True. Без query-параметров подставляются значения по умолчанию. \"abc\" не является целым числом, а 500 нарушает ограничение le=100, поэтому оба запроса получают 422."
+              },
+              "table": {
+                "columns": [
+                  "Объявление",
+                  "Источник",
+                  "Обязательность"
+                ],
+                "rows": [
+                  [
+                    "user_id: int и {user_id} в пути",
+                    "Путь",
+                    "Всегда обязателен"
+                  ],
+                  [
+                    "q: str",
+                    "Query",
+                    "Обязателен"
+                  ],
+                  [
+                    "q: str | None = None",
+                    "Query",
+                    "Необязателен"
+                  ],
+                  [
+                    "limit: int = Query(default=10, le=100)",
+                    "Query с ограничением",
+                    "Необязателен"
+                  ]
+                ]
+              },
+              "details": "Значения в пути и query всегда приходят строками, Pydantic приводит их к аннотированному типу. Path() и Query() добавляют ограничения ge, le, min_length, pattern и описание для OpenAPI. Современный стиль — Annotated[int, Query(le=100)] = 10, он не смешивает значение по умолчанию с метаданными. Список значений вида ?tag=a&tag=b объявляется как list[str] через Query, иначе FastAPI сочтёт list телом запроса. Path-параметр не может быть необязательным: без него путь просто не совпадёт.",
+              "common_mistake": "Передавать идентификатор ресурса в query, а фильтры в пути. Путь адресует ресурс (/users/42), а query уточняет выборку (?limit=10&sort=name).",
+              "interview": {
+                "sample_answer": "Path-параметр я объявляю в шаблоне пути и параметром функции с тем же именем, например user_id: int для /users/{user_id}. Простые параметры функции, которых нет в пути, FastAPI считает query-параметрами. Значение по умолчанию делает их необязательными. Типы приводятся и проверяются автоматически, при ошибке клиент получает 422. Ограничения вроде le=100 задаю через Query или Path в Annotated.",
+                "follow_up": "Как принять несколько значений одного query-параметра?",
+                "follow_up_answer": "Объявить tags: Annotated[list[str] | None, Query()] = None. Без Query список был бы истолкован как тело запроса."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/path-params/",
+                "https://fastapi.tiangolo.com/tutorial/query-params/",
+                "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/"
+              ]
+            },
+            {
+              "id": "concept-394",
+              "source_question_ids": [
+                394
+              ],
+              "title": "JSON-тело POST-запроса",
+              "explanation": "Чтобы принять JSON, опиши его структуру моделью Pydantic и объяви параметр функции с этим типом. FastAPI прочитает тело, разберёт JSON, проверит поля и передаст готовый объект модели. Если JSON сломан или поля не подходят, обработчик не вызывается, а клиент получает 422 с описанием ошибок.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass ItemIn(BaseModel):\n    name: str\n    price: float\n    tags: list[str] = Field(default_factory=list)\n\n\n@app.post(\"/items\")\ndef create_item(item: ItemIn) -> dict[str, object]:\n    return {\"name\": item.name, \"double\": item.price * 2, \"tags\": item.tags}\n\n\nclient = TestClient(app)\nprint(client.post(\"/items\", json={\"name\": \"pen\", \"price\": 1.5}).json())\nprint(client.post(\"/items\", json={\"name\": \"pen\"}).status_code)\nbad = client.post(\n    \"/items\", content=\"{oops\", headers={\"Content-Type\": \"application/json\"}\n)\nprint(bad.status_code, bad.json()[\"detail\"][0][\"type\"])",
+                "output": "{'name': 'pen', 'double': 3.0, 'tags': []}\n422\n422 json_invalid",
+                "walkthrough": "Параметр item имеет тип модели, поэтому FastAPI берёт его из тела. Необязательное поле tags получило пустой список. Без обязательного price возвращается 422. Синтаксически неверный JSON тоже даёт 422 с типом ошибки json_invalid."
+              },
+              "details": "Параметр типа BaseModel по умолчанию читается из тела. Если таких параметров несколько, FastAPI ждёт JSON-объект с ключами по их именам. Одиночное простое значение из тела объявляется через Body(). Для сырых данных можно принять Request и вызвать await request.json(), но тогда теряются валидация и схема OpenAPI. Pydantic v2 по умолчанию игнорирует лишние поля. Чтобы запретить их, задают model_config = ConfigDict(extra=\"forbid\"). Размер тела стоит ограничивать на прокси или сервере, иначе огромный JSON займёт память процесса.",
+              "common_mistake": "Объявить простой параметр name: str в POST-обработчике и ждать его из JSON. FastAPI будет искать его в query-строке; для тела нужна модель или Body().",
+              "interview": {
+                "sample_answer": "Я описываю тело моделью Pydantic и объявляю параметр обработчика с этим типом. FastAPI читает JSON, валидирует его и передаёт экземпляр модели. Ошибки формата и типов возвращаются клиенту как 422 до вызова моей функции. Плюс модель попадает в OpenAPI. Сырые данные через request.json() беру только в особых случаях, например для вебхуков с проверкой подписи по исходным байтам.",
+                "follow_up": "Как запретить клиенту присылать неизвестные поля?",
+                "follow_up_answer": "Указать в модели model_config = ConfigDict(extra=\"forbid\"). Тогда лишнее поле вызовет ошибку валидации и ответ 422."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/body/",
+                "https://fastapi.tiangolo.com/tutorial/body-multiple-params/",
+                "https://docs.pydantic.dev/latest/concepts/models/"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fastapi-14-pydantic",
+          "version": 1,
+          "title": "Pydantic и валидация",
+          "overview": "Pydantic отвечает в FastAPI за проверку входных данных и форму ответа. Пойми, где проходит граница между данными клиента и внутренними объектами и как не отдать лишнее.",
+          "practice": "Спроектируй модели UserCreate и UserRead для регистрации. Объясни, какие поля есть только во входной модели, какие только в выходной и что увидит клиент при отрицательном возрасте.",
+          "concepts": [
+            {
+              "id": "concept-395",
+              "source_question_ids": [
+                395,
+                396
+              ],
+              "title": "Pydantic и модели данных",
+              "explanation": "Pydantic — библиотека валидации данных по аннотациям типов. Ты описываешь класс-наследник BaseModel с полями и типами, а Pydantic при создании объекта проверяет и приводит входные данные. Неподходящие данные вызывают ValidationError со списком всех ошибок. Модели используют для входящих запросов, ответов API, настроек приложения и сообщений между сервисами.",
+              "example": {
+                "language": "python",
+                "code": "from pydantic import BaseModel, Field, ValidationError\n\n\nclass User(BaseModel):\n    id: int\n    email: str\n    age: int = Field(ge=18)\n\n\nuser = User.model_validate({\"id\": \"7\", \"email\": \"a@b.c\", \"age\": 30})\nprint(user.id, type(user.id).__name__)\nprint(user.model_dump())\ntry:\n    User(id=1, email=\"x@y.z\", age=10)\nexcept ValidationError as exc:\n    error = exc.errors()[0]\n    print(error[\"type\"], error[\"loc\"])",
+                "output": "7 int\n{'id': 7, 'email': 'a@b.c', 'age': 30}\ngreater_than_equal ('age',)",
+                "walkthrough": "model_validate принимает словарь и в нестрогом режиме превращает строку \"7\" в число 7. model_dump возвращает обычный словарь. Возраст 10 нарушает ограничение ge=18, и ошибка указывает тип нарушения и путь к полю."
+              },
+              "table": {
+                "columns": [
+                  "Задача",
+                  "Инструмент Pydantic v2"
+                ],
+                "rows": [
+                  [
+                    "Проверить словарь",
+                    "Model.model_validate(data)"
+                  ],
+                  [
+                    "Проверить JSON-строку",
+                    "Model.model_validate_json(raw)"
+                  ],
+                  [
+                    "Получить словарь",
+                    "obj.model_dump()"
+                  ],
+                  [
+                    "Ограничить значение",
+                    "Field(ge=..., max_length=...)"
+                  ],
+                  [
+                    "Своя проверка",
+                    "@field_validator, @model_validator"
+                  ],
+                  [
+                    "Читать атрибуты ORM-объекта",
+                    "ConfigDict(from_attributes=True)"
+                  ]
+                ]
+              },
+              "details": "В Pydantic v2 ядро валидации написано на Rust (pydantic-core), поэтому оно заметно быстрее v1. По умолчанию работает режим lax: \"7\" станет int, а \"yes\" — True. Режим strict запрещает такие преобразования. Методы v1 parse_obj, dict и orm_mode заменены на model_validate, model_dump и from_attributes. Валидация идёт при создании объекта; присваивание атрибуту не проверяется, пока не включён validate_assignment. Для настроек из окружения используют отдельный пакет pydantic-settings.",
+              "common_mistake": "Считать аннотацию str = \"email\" проверкой адреса. Для формата нужен EmailStr (пакет email-validator) или собственный валидатор.",
+              "interview": {
+                "sample_answer": "Pydantic валидирует и сериализует данные по аннотациям типов. Модель на BaseModel описывает схему: поля, типы, ограничения и значения по умолчанию. При создании объекта данные приводятся к типам, а ошибки собираются в ValidationError. В FastAPI модели описывают тело запроса и ответ, а из них же строится JSON Schema для OpenAPI. Ещё я использую pydantic-settings для конфигурации.",
+                "follow_up": "Чем model_validate отличается от вызова конструктора?",
+                "follow_up_answer": "Конструктор принимает поля именованными аргументами, а model_validate — готовый словарь или объект. Валидация одинаковая. Для JSON-строки есть model_validate_json, он разбирает и проверяет за один проход."
+              },
+              "references": [
+                "https://docs.pydantic.dev/latest/concepts/models/",
+                "https://docs.pydantic.dev/latest/concepts/fields/",
+                "https://docs.pydantic.dev/latest/concepts/validators/"
+              ]
+            },
+            {
+              "id": "concept-397",
+              "source_question_ids": [
+                397
+              ],
+              "title": "Как FastAPI валидирует запрос",
+              "explanation": "При регистрации маршрута FastAPI изучает сигнатуру функции и строит описание каждого параметра: откуда его брать и какого он типа. Во время запроса он собирает значения из пути, query, заголовков, cookie и тела и проверяет их через Pydantic. Если хоть что-то не прошло, обработчик не вызывается. Клиент получает 422 и список ошибок с полем, местом и причиной.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass Order(BaseModel):\n    product_id: int\n    quantity: int = Field(gt=0)\n\n\n@app.post(\"/orders\")\ndef create_order(order: Order) -> Order:\n    return order\n\n\nclient = TestClient(app)\nprint(client.post(\"/orders\", json={\"product_id\": \"5\", \"quantity\": 2}).json())\nresponse = client.post(\"/orders\", json={\"product_id\": 5, \"quantity\": 0})\nprint(response.status_code)\nerror = response.json()[\"detail\"][0]\nprint(error[\"loc\"], error[\"type\"])",
+                "output": "{'product_id': 5, 'quantity': 2}\n422\n['body', 'quantity'] greater_than",
+                "walkthrough": "Строка \"5\" приводится к int, и заказ проходит. Количество 0 нарушает gt=0. В ответе 422 loc показывает, что ошибка в теле, в поле quantity, а type называет нарушенное правило."
+              },
+              "details": "Ошибки входных данных превращаются в RequestValidationError, а стандартный обработчик отвечает 422 с массивом detail. Формат можно изменить через @app.exception_handler(RequestValidationError), например чтобы не возвращать клиенту исходное значение. Ответ тоже валидируется: если обработчик вернул данные, не подходящие под модель ответа, это ошибка сервера (500), а не клиента. Бизнес-проверки, которым нужна база (уникальность email), Pydantic не делает: их выполняет сервис и возвращает 409 или 400.",
+              "common_mistake": "Повторно проверять типы внутри обработчика или ловить ValidationError вручную. Если параметр объявлен с типом, до функции дойдут только валидные данные.",
+              "interview": {
+                "sample_answer": "FastAPI по сигнатуре обработчика строит зависимости и модели параметров. На каждом запросе он извлекает значения из пути, query, заголовков и тела и валидирует их Pydantic. При ошибке обработчик не вызывается, а клиент получает 422 со списком ошибок: loc, msg и type. Модель ответа тоже проверяется, и её нарушение — это 500. Проверки, требующие базы, я делаю в сервисном слое.",
+                "follow_up": "Как изменить формат ответа при ошибке валидации?",
+                "follow_up_answer": "Зарегистрировать обработчик исключения RequestValidationError через @app.exception_handler и вернуть свой JSONResponse."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+                "https://fastapi.tiangolo.com/tutorial/body-fields/",
+                "https://docs.pydantic.dev/latest/errors/validation_errors/"
+              ]
+            },
+            {
+              "id": "concept-398",
+              "source_question_ids": [
+                398
+              ],
+              "title": "Модель запроса и модель ответа",
+              "explanation": "Модель запроса описывает, что клиент может прислать. Модель ответа описывает, что сервер отдаёт наружу. Обычно это разные классы: при регистрации клиент присылает пароль, а в ответе пароля быть не должно, зато появляется id. Модель ответа задают через response_model или аннотацию возвращаемого типа.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass UserIn(BaseModel):\n    email: str\n    password: str\n\n\nclass UserOut(BaseModel):\n    id: int\n    email: str\n\n\n@app.post(\"/users\", response_model=UserOut, status_code=201)\ndef create_user(user: UserIn) -> dict[str, object]:\n    return {\"id\": 1, **user.model_dump()}\n\n\nclient = TestClient(app)\nresponse = client.post(\"/users\", json={\"email\": \"a@b.c\", \"password\": \"s3cret\"})\nprint(response.status_code, response.json())",
+                "output": "201 {'id': 1, 'email': 'a@b.c'}",
+                "walkthrough": "Функция вернула словарь с паролем. FastAPI пропустил результат через UserOut и оставил только id и email. Так модель ответа работает как фильтр, защищающий от утечки внутренних полей."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "Модель запроса",
+                  "Модель ответа"
+                ],
+                "rows": [
+                  [
+                    "Направление",
+                    "Клиент → сервер",
+                    "Сервер → клиент"
+                  ],
+                  [
+                    "Где объявляется",
+                    "Тип параметра обработчика",
+                    "response_model или возвращаемый тип"
+                  ],
+                  [
+                    "Ошибка данных",
+                    "422 клиенту",
+                    "500, ошибка в коде сервера"
+                  ],
+                  [
+                    "Типичные поля",
+                    "password, входные значения",
+                    "id, created_at, вычисляемые поля"
+                  ]
+                ]
+              },
+              "details": "Если указан response_model, он важнее аннотации возврата: так можно вернуть ORM-объект или словарь, а наружу отдать отфильтрованную модель. Чтобы прочитать атрибуты ORM-объекта, у модели ответа включают from_attributes=True. Параметры response_model_exclude_unset и response_model_exclude_none убирают незаданные или пустые поля. Валидация ответа стоит процессорного времени; для очень больших списков это заметно, но отказываться от фильтра ради скорости рискованно.",
+              "common_mistake": "Использовать одну модель для входа и выхода. Тогда клиент может прислать id или is_admin, а ответ вернёт хеш пароля.",
+              "interview": {
+                "sample_answer": "Модель запроса задаёт контракт входных данных: что клиент может прислать и с какими ограничениями. Модель ответа задаёт, что сервер отдаёт. Я разделяю их, например UserCreate с паролем и UserRead с id без пароля. FastAPI фильтрует результат через модель ответа, поэтому лишние поля не утекут, даже если функция вернула ORM-объект. Ещё эти модели дают точную документацию в OpenAPI.",
+                "follow_up": "Что будет, если обработчик вернул данные без обязательного поля модели ответа?",
+                "follow_up_answer": "Валидация ответа упадёт на сервере, клиент получит 500. Это ошибка кода, а не входных данных."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/response-model/",
+                "https://fastapi.tiangolo.com/tutorial/extra-models/"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fastapi-14-dependencies",
+          "version": 1,
+          "title": "Зависимости и Depends()",
+          "overview": "Система зависимостей FastAPI собирает для эндпоинта всё нужное: сессию базы, текущего пользователя, настройки и пагинацию. Разберись, как она строит граф, кеширует результаты и управляет ресурсами.",
+          "practice": "Опиши цепочку get_session → get_current_user → require_admin для эндпоинта удаления пользователя. Объясни, сколько раз за запрос откроется сессия, если её используют и пользователь, и сам эндпоинт, и как подменить её в тестах.",
+          "concepts": [
+            {
+              "id": "concept-399",
+              "source_question_ids": [
+                399,
+                400
+              ],
+              "title": "Depends() и внедрение зависимостей",
+              "explanation": "Depends() говорит FastAPI: перед вызовом обработчика вызови эту функцию и передай её результат в параметр. Сама функция-зависимость тоже может принимать query-параметры, заголовки и другие зависимости. Это внедрение зависимостей (Dependency Injection): обработчик объявляет, что ему нужно, а не создаёт это сам. Так общий код (пагинация, авторизация, сессия базы) пишется один раз, а в тестах легко подменяется.",
+              "example": {
+                "language": "python",
+                "code": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n\ndef pagination(limit: int = 10, offset: int = 0) -> dict[str, int]:\n    return {\"limit\": min(limit, 100), \"offset\": offset}\n\n\nPage = Annotated[dict[str, int], Depends(pagination)]\n\n\n@app.get(\"/books\")\ndef list_books(page: Page) -> dict[str, int]:\n    return page\n\n\n@app.get(\"/authors\")\ndef list_authors(page: Page) -> dict[str, int]:\n    return page\n\n\nclient = TestClient(app)\nprint(client.get(\"/books\", params={\"limit\": 500}).json())\nprint(client.get(\"/authors\", params={\"offset\": 20}).json())\napp.dependency_overrides[pagination] = lambda: {\"limit\": 1, \"offset\": 0}\nprint(client.get(\"/books\").json())",
+                "output": "{'limit': 100, 'offset': 0}\n{'limit': 10, 'offset': 20}\n{'limit': 1, 'offset': 0}",
+                "walkthrough": "Зависимость pagination сама читает query-параметры и ограничивает limit сотней. Два эндпоинта переиспользуют её через псевдоним Page. dependency_overrides подменяет зависимость без изменения обработчиков: так делают в тестах."
+              },
+              "details": "FastAPI анализирует сигнатуры при регистрации маршрута и строит дерево зависимостей. Зависимостью может быть функция, async-функция, генератор с yield или вызываемый класс. Обычные def-зависимости выполняются в пуле потоков, как и def-эндпоинты. Псевдоним Annotated[T, Depends(f)] убирает повторы и сохраняет тип для mypy. Зависимости можно повесить на декоратор (dependencies=[...]), на APIRouter или на всё приложение, если нужен только побочный эффект, например проверка ключа. dependency_overrides — словарь на уровне приложения; после теста его очищают.",
+              "common_mistake": "Писать Depends(get_db()) со скобками. Тогда функция вызовется один раз при импорте, а в Depends нужно передавать сам вызываемый объект.",
+              "interview": {
+                "sample_answer": "Depends() объявляет зависимость параметра: FastAPI вызывает указанную функцию перед обработчиком и подставляет результат. Зависимости могут иметь свои параметры и вложенные зависимости, FastAPI сам строит граф. DI нужен, чтобы не дублировать авторизацию, пагинацию и работу с сессией, держать обработчики тонкими и подменять реализации в тестах через dependency_overrides. Ещё зависимости попадают в OpenAPI со своими параметрами.",
+                "follow_up": "Как выполнить проверку для всех эндпоинтов роутера, не добавляя параметр в каждый?",
+                "follow_up_answer": "Передать dependencies=[Depends(verify_key)] в APIRouter или include_router. Результат при этом не передаётся в обработчики."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/dependencies/",
+                "https://fastapi.tiangolo.com/tutorial/dependencies/global-dependencies/",
+                "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+              ]
+            },
+            {
+              "id": "concept-401",
+              "source_question_ids": [
+                401,
+                402
+              ],
+              "title": "Кеширование зависимостей в запросе",
+              "explanation": "Если одна зависимость нужна нескольким частям графа в одном запросе, FastAPI вызывает её один раз и переиспользует результат. Это кеш внутри одного запроса: следующий запрос вызовет её заново. Чтобы получать свежее значение при каждом объявлении, пишут Depends(func, use_cache=False).",
+              "example": {
+                "language": "python",
+                "code": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\ncalls: list[str] = []\n\n\ndef get_settings() -> str:\n    calls.append(\"settings\")\n    return \"cfg\"\n\n\ndef get_repo(settings: Annotated[str, Depends(get_settings)]) -> str:\n    return \"repo\"\n\n\ndef get_cache(settings: Annotated[str, Depends(get_settings)]) -> str:\n    return \"cache\"\n\n\ndef new_id() -> int:\n    calls.append(\"new_id\")\n    return len(calls)\n\n\n@app.get(\"/\")\ndef handler(\n    repo: Annotated[str, Depends(get_repo)],\n    cache: Annotated[str, Depends(get_cache)],\n    first: Annotated[int, Depends(new_id, use_cache=False)],\n    second: Annotated[int, Depends(new_id, use_cache=False)],\n) -> list[int]:\n    return [first, second]\n\n\nclient = TestClient(app)\nprint(client.get(\"/\").json(), calls)\ncalls.clear()\nclient.get(\"/\")\nprint(calls.count(\"settings\"))",
+                "output": "[2, 3] ['settings', 'new_id', 'new_id']\n1",
+                "walkthrough": "get_settings нужна и get_repo, и get_cache, но вызвана один раз. new_id с use_cache=False вызвана дважды и вернула разные значения. Во втором запросе get_settings снова вызвана один раз: кеш живёт только в пределах запроса."
+              },
+              "table": {
+                "columns": [
+                  "Механизм",
+                  "Время жизни значения"
+                ],
+                "rows": [
+                  [
+                    "Depends(f)",
+                    "Один вызов на запрос"
+                  ],
+                  [
+                    "Depends(f, use_cache=False)",
+                    "Вызов при каждом объявлении"
+                  ],
+                  [
+                    "@lru_cache на f",
+                    "Пока жив процесс"
+                  ],
+                  [
+                    "lifespan + app.state",
+                    "От старта до остановки приложения"
+                  ]
+                ]
+              },
+              "details": "Ключом кеша служит сама вызываемая зависимость (с учётом security scopes). Поэтому две разные функции с одинаковым кодом кешируются отдельно. Кеш хранится в контексте конкретного запроса, общий объект между запросами он не создаёт. Для настроек, которые читаются один раз за процесс, к функции добавляют functools.lru_cache. Отключать кеш нужно, когда зависимость должна дать независимые значения: два разных идентификатора или две отдельные транзакции.",
+              "common_mistake": "Считать, что Depends делает синглтон на всё приложение. Значение переиспользуется только внутри одного запроса.",
+              "interview": {
+                "sample_answer": "Да, по умолчанию FastAPI кеширует результат зависимости в рамках одного запроса. Если get_session нужна и get_current_user, и самому эндпоинту, сессия будет одна. Между запросами кеша нет. Отключить повторное использование можно через Depends(dep, use_cache=False), тогда функция вызывается при каждом объявлении. Для кеша на весь процесс, например настроек, использую lru_cache.",
+                "follow_up": "Почему для сессии базы кеш внутри запроса обычно полезен?",
+                "follow_up_answer": "Все части запроса работают в одной сессии и транзакции и видят изменения друг друга. Без кеша появились бы две сессии с разными транзакциями."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/dependencies/sub-dependencies/",
+                "https://fastapi.tiangolo.com/advanced/settings/",
+                "https://docs.python.org/3/library/functools.html#functools.lru_cache"
+              ]
+            },
+            {
+              "id": "concept-403",
+              "source_question_ids": [
+                403
+              ],
+              "title": "Вложенные зависимости",
+              "explanation": "Зависимость может сама объявлять параметры с Depends(). Так получается цепочка: извлечь токен → найти пользователя → проверить роль. Эндпоинт объявляет только последнее звено, а FastAPI сам вызывает всю цепочку в нужном порядке. Если любое звено бросает HTTPException, дальше выполнение не идёт.",
+              "example": {
+                "language": "python",
+                "code": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nUSERS = {\n    \"token-ann\": {\"name\": \"ann\", \"role\": \"admin\"},\n    \"token-bob\": {\"name\": \"bob\", \"role\": \"user\"},\n}\n\n\ndef get_token(authorization: Annotated[str, Header()] = \"\") -> str:\n    scheme, _, token = authorization.partition(\" \")\n    if scheme.lower() != \"bearer\" or not token:\n        raise HTTPException(status_code=401, detail=\"Not authenticated\")\n    return token\n\n\ndef get_current_user(token: Annotated[str, Depends(get_token)]) -> dict[str, str]:\n    user = USERS.get(token)\n    if user is None:\n        raise HTTPException(status_code=401, detail=\"Invalid token\")\n    return user\n\n\ndef require_admin(\n    user: Annotated[dict[str, str], Depends(get_current_user)],\n) -> dict[str, str]:\n    if user[\"role\"] != \"admin\":\n        raise HTTPException(status_code=403, detail=\"Forbidden\")\n    return user\n\n\n@app.get(\"/admin/stats\")\ndef stats(admin: Annotated[dict[str, str], Depends(require_admin)]) -> dict[str, str]:\n    return {\"hello\": admin[\"name\"]}\n\n\nclient = TestClient(app)\nprint(client.get(\"/admin/stats\").status_code)\nprint(client.get(\"/admin/stats\", headers={\"Authorization\": \"Bearer token-bob\"}).status_code)\nprint(client.get(\"/admin/stats\", headers={\"Authorization\": \"Bearer token-ann\"}).json())",
+                "output": "401\n403\n{'hello': 'ann'}",
+                "walkthrough": "Без заголовка цепочка останавливается на get_token: 401. У bob токен верный, но роль не подходит: require_admin возвращает 403. Для ann проходят все три звена, и эндпоинт получает готового администратора."
+              },
+              "details": "FastAPI разрешает граф сверху вниз: сначала листья (заголовки, query), потом зависимости, которые от них зависят. Общие узлы вызываются один раз благодаря кешу запроса. Цепочка — естественное место для разделения 401 (не знаем, кто ты) и 403 (знаем, но нельзя). В реальном коде токен проверяют криптографически (подпись JWT или запись сессии в базе), а словарь здесь лишь демонстрирует граф. Глубокие цепочки удобно оформлять псевдонимами Annotated: CurrentUser, AdminUser.",
+              "common_mistake": "Вызывать get_current_user() внутри require_admin как обычную функцию. Тогда FastAPI не подставит её параметры, и граф с кешем перестанет работать.",
+              "interview": {
+                "sample_answer": "Вложенная зависимость — это зависимость, которая сама принимает параметры через Depends. Например, get_current_user зависит от get_token, а require_admin — от get_current_user. Эндпоинт объявляет только require_admin, а FastAPI вызывает всю цепочку и кеширует общие узлы. Любое звено может прервать запрос через HTTPException: 401 при отсутствии аутентификации и 403 при нехватке прав.",
+                "follow_up": "Чем 401 отличается от 403 в такой цепочке?",
+                "follow_up_answer": "401 означает, что клиент не аутентифицирован или токен неверен. 403 означает, что личность известна, но прав на действие нет."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/dependencies/sub-dependencies/",
+                "https://fastapi.tiangolo.com/tutorial/security/get-current-user/"
+              ]
+            },
+            {
+              "id": "concept-404",
+              "source_question_ids": [
+                404
+              ],
+              "title": "Сессия базы данных через Depends()",
+              "explanation": "Движок (engine) с пулом соединений создают один раз на процесс. Сессию создают на каждый запрос в зависимости-генераторе: код до yield открывает сессию, yield отдаёт её эндпоинту, а после yield сессия закрывается, даже если была ошибка. Эндпоинт объявляет параметр с этой зависимостью и получает готовую сессию.",
+              "example": {
+                "language": "python",
+                "code": "from collections.abc import AsyncIterator\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\nfrom fastapi.testclient import TestClient\nfrom sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine\n\nengine = create_async_engine(\"postgresql+asyncpg://app@localhost:5432/app\")\nSessionLocal = async_sessionmaker(engine, expire_on_commit=False)\n\n\nasync def get_session() -> AsyncIterator[AsyncSession]:\n    async with SessionLocal() as session:\n        print(\"session opened\")\n        yield session\n    print(\"session closed\")\n\n\nSessionDep = Annotated[AsyncSession, Depends(get_session)]\napp = FastAPI()\n\n\n@app.get(\"/ping-db\")\nasync def ping_db(session: SessionDep) -> dict[str, str]:\n    return {\"session\": type(session).__name__}\n\n\nclient = TestClient(app)\nprint(client.get(\"/ping-db\").json())",
+                "output": "session opened\nsession closed\n{'session': 'AsyncSession'}",
+                "walkthrough": "create_async_engine не подключается к базе сразу, поэтому пример работает без PostgreSQL. На запрос зависимость открывает сессию и отдаёт её эндпоинту. После ответа обработчика async with закрывает сессию и возвращает соединение в пул."
+              },
+              "details": "AsyncSession не потокобезопасна и не должна разделяться между запросами, поэтому её время жизни — один запрос. Соединение из пула берётся при первом запросе к базе, а не при создании сессии. Коммит обычно делает сервисный слой или зависимость после успешного yield; при исключении async with откатит незавершённую транзакцию при закрытии. В тестах get_session подменяют через dependency_overrides, например на сессию во внешней транзакции, которую потом откатывают. Engine лучше создавать в lifespan и вызывать await engine.dispose() при остановке. В новых версиях FastAPI у Depends есть параметр scope, который определяет, выполнится код после yield до отправки ответа или после.",
+              "common_mistake": "Создавать engine внутри зависимости на каждый запрос. Тогда пул соединений не переиспользуется, и база быстро упирается в лимит подключений.",
+              "interview": {
+                "sample_answer": "Engine с пулом создаю один раз на процесс, обычно в lifespan. Для сессии пишу async-генератор get_session: async with async_sessionmaker() as session, yield session. Эндпоинты и вложенные зависимости получают её через Annotated-псевдоним SessionDep. Благодаря кешу запроса все они работают в одной сессии. После yield сессия закрывается и соединение возвращается в пул, даже при исключении. В тестах подменяю get_session через dependency_overrides.",
+                "follow_up": "Почему нельзя хранить одну AsyncSession в глобальной переменной?",
+                "follow_up_answer": "Сессия хранит состояние транзакции и identity map и не рассчитана на конкурентное использование. Параллельные запросы перемешали бы транзакции и данные."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/",
+                "https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html",
+                "https://docs.sqlalchemy.org/en/20/orm/session_basics.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fastapi-14-structure",
+          "version": 1,
+          "title": "Структура проекта, ошибки и документация",
+          "overview": "Когда эндпоинтов становятся десятки, важны модульность, единый формат ошибок и понятная документация. Разберись, как FastAPI помогает с этим и где проходит граница между async и sync кодом.",
+          "practice": "Набросай структуру каталога для API с модулями users и orders. Укажи, где будут роутеры, схемы, сервисы и репозитории, и как сервис сообщит эндпоинту, что заказ не найден, не импортируя FastAPI.",
+          "concepts": [
+            {
+              "id": "concept-405",
+              "source_question_ids": [
+                405,
+                406
+              ],
+              "title": "APIRouter и структура большого проекта",
+              "explanation": "APIRouter — это «мини-приложение» с собственными маршрутами. В нём объявляют эндпоинты одного модуля, задают общий префикс, теги и зависимости. Главное приложение подключает роутеры через include_router. Так большой проект делится по предметным областям: users, orders, payments, у каждой свой роутер, схемы и сервисы.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import APIRouter, FastAPI\nfrom fastapi.testclient import TestClient\n\nusers_router = APIRouter(prefix=\"/users\", tags=[\"users\"])\n\n\n@users_router.get(\"/{user_id}\")\ndef get_user(user_id: int) -> dict[str, int]:\n    return {\"id\": user_id}\n\n\napp = FastAPI()\napp.include_router(users_router, prefix=\"/api/v1\")\n\nclient = TestClient(app)\nprint(client.get(\"/api/v1/users/5\").json())\nprint(app.openapi()[\"paths\"][\"/api/v1/users/{user_id}\"][\"get\"][\"tags\"])",
+                "output": "{'id': 5}\n['users']",
+                "walkthrough": "Роутер задаёт префикс /users и тег users. include_router добавляет префикс версии /api/v1, и итоговый путь складывается из обоих. Тег попадает в OpenAPI и группирует эндпоинты в Swagger UI."
+              },
+              "table": {
+                "columns": [
+                  "Слой",
+                  "Пример файла",
+                  "Ответственность"
+                ],
+                "rows": [
+                  [
+                    "Точка входа",
+                    "app/main.py",
+                    "Создание FastAPI, lifespan, include_router"
+                  ],
+                  [
+                    "Конфигурация",
+                    "app/core/config.py",
+                    "Настройки через pydantic-settings"
+                  ],
+                  [
+                    "HTTP",
+                    "app/modules/users/router.py",
+                    "Маршруты, коды ответов, зависимости"
+                  ],
+                  [
+                    "Схемы",
+                    "app/modules/users/schemas.py",
+                    "Pydantic-модели запросов и ответов"
+                  ],
+                  [
+                    "Логика",
+                    "app/modules/users/service.py",
+                    "Бизнес-правила без FastAPI"
+                  ],
+                  [
+                    "Данные",
+                    "app/modules/users/repository.py",
+                    "SQL-запросы и модели ORM"
+                  ]
+                ]
+              },
+              "details": "Структура по доменам (modules/users, modules/orders) масштабируется лучше, чем по типам файлов (все роутеры в одной папке, все модели в другой): изменения одной фичи остаются в одном месте. Роутер должен быть тонким: разобрать запрос, вызвать сервис и выбрать HTTP-ответ. Сервис не зависит от Request и HTTPException, его можно вызвать из CLI или фоновой задачи и тестировать без HTTP. Префикс версии /api/v1 удобно задать при подключении. Роутеры можно вкладывать друг в друга через router.include_router.",
+              "common_mistake": "Держать все эндпоинты, модели и SQL в одном main.py. Файл быстро растёт, а циклические импорты и конфликты при слиянии становятся нормой.",
+              "interview": {
+                "sample_answer": "APIRouter группирует эндпоинты модуля с общим префиксом, тегами и зависимостями, а приложение подключает его через include_router. Большой проект я делю по доменам: в каждом модуле router, schemas, service и repository. Роутер отвечает только за HTTP, сервис содержит бизнес-логику и не знает о FastAPI, репозиторий работает с базой. Конфигурация и общая инфраструктура лежат в core, а сборка приложения и lifespan — в main.py.",
+                "follow_up": "Как навесить проверку авторизации на все эндпоинты админского модуля?",
+                "follow_up_answer": "Указать dependencies=[Depends(require_admin)] при создании APIRouter или в include_router."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+                "https://fastapi.tiangolo.com/reference/apirouter/"
+              ]
+            },
+            {
+              "id": "concept-407",
+              "source_question_ids": [
+                407,
+                408
+              ],
+              "title": "HTTPException и пользовательские ошибки",
+              "explanation": "HTTPException прерывает обработку и превращается в HTTP-ответ с нужным статусом. Его именно бросают (raise), а не возвращают. Стандартный ответ — JSON вида {\"detail\": ...}; можно передать и заголовки. Для своих доменных исключений регистрируют обработчик через @app.exception_handler, который превращает исключение в ответ с нужным форматом.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, HTTPException, Request\nfrom fastapi.responses import JSONResponse\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nBOOKS = {1: \"Dune\"}\n\n\nclass OutOfStockError(Exception):\n    def __init__(self, book_id: int) -> None:\n        self.book_id = book_id\n\n\n@app.exception_handler(OutOfStockError)\nasync def out_of_stock_handler(request: Request, exc: OutOfStockError) -> JSONResponse:\n    return JSONResponse(status_code=409, content={\"error\": \"out_of_stock\", \"book_id\": exc.book_id})\n\n\n@app.get(\"/books/{book_id}\")\ndef get_book(book_id: int) -> dict[str, str]:\n    if book_id not in BOOKS:\n        raise HTTPException(status_code=404, detail=\"Book not found\")\n    return {\"title\": BOOKS[book_id]}\n\n\n@app.post(\"/books/{book_id}/buy\")\ndef buy_book(book_id: int) -> dict[str, str]:\n    raise OutOfStockError(book_id)\n\n\nclient = TestClient(app)\nresponse = client.get(\"/books/2\")\nprint(response.status_code, response.json())\nresponse = client.post(\"/books/1/buy\")\nprint(response.status_code, response.json())",
+                "output": "404 {'detail': 'Book not found'}\n409 {'error': 'out_of_stock', 'book_id': 1}",
+                "walkthrough": "HTTPException с кодом 404 дал стандартное тело detail. Доменное OutOfStockError ничего не знает об HTTP, а обработчик исключения превратил его в 409 со своим форматом."
+              },
+              "table": {
+                "columns": [
+                  "Способ",
+                  "Когда уместен"
+                ],
+                "rows": [
+                  [
+                    "raise HTTPException(404, ...)",
+                    "Ошибка в слое HTTP: роутер, зависимость"
+                  ],
+                  [
+                    "Своё исключение + exception_handler",
+                    "Доменная ошибка из сервиса"
+                  ],
+                  [
+                    "Обработчик RequestValidationError",
+                    "Свой формат ошибок 422"
+                  ],
+                  [
+                    "return JSONResponse(status_code=...)",
+                    "Явный ответ без исключения"
+                  ]
+                ]
+              },
+              "details": "HTTPException из FastAPI наследует Starlette HTTPException, но принимает в detail любые JSON-сериализуемые данные, а не только строку. Параметр headers нужен, например, для WWW-Authenticate при 401. Поскольку это исключение, оно прерывает выполнение и во вложенных зависимостях. Необработанное исключение даёт 500, а трассировку стека клиенту отдавать нельзя: её пишут в лог. Доменные исключения с exception_handler сохраняют сервисный слой независимым от FastAPI и дают единый формат ошибок.",
+              "common_mistake": "Писать return HTTPException(...) вместо raise. FastAPI попытается сериализовать объект исключения как обычный ответ, и клиент не получит нужный статус.",
+              "interview": {
+                "sample_answer": "HTTPException бросают, чтобы прервать обработку и вернуть клиенту ошибку с кодом и detail, например 404 или 403. Он работает и из зависимостей, поэтому удобен для авторизации. Для доменных ошибок я делаю свои исключения в сервисе, например OrderNotFound, и регистрирую обработчик через app.exception_handler. Так сервис не зависит от HTTP, а формат ошибок един для всего API.",
+                "follow_up": "Что увидит клиент, если в обработчике возникнет необработанный KeyError?",
+                "follow_up_answer": "Ответ 500 Internal Server Error без деталей. Трассировка попадёт в лог сервера; клиенту её показал бы только режим debug=True, который в production не включают."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+                "https://www.rfc-editor.org/rfc/rfc9110#name-status-codes"
+              ]
+            },
+            {
+              "id": "concept-409",
+              "source_question_ids": [
+                409
+              ],
+              "title": "Синхронный и асинхронный эндпоинт",
+              "explanation": "Эндпоинт async def выполняется прямо в цикле событий. Пока он ждёт await (запрос к базе, HTTP-вызов), процесс обслуживает другие запросы. Эндпоинт def FastAPI запускает в пуле потоков, чтобы блокирующий код не остановил цикл событий. Главное правило: в async def нельзя вызывать блокирующие функции без await.",
+              "example": {
+                "language": "python",
+                "code": "import threading\n\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nthreads: dict[str, int] = {}\n\n\n@app.get(\"/async\")\nasync def async_endpoint() -> str:\n    threads[\"async\"] = threading.get_ident()\n    return \"async\"\n\n\n@app.get(\"/sync\")\ndef sync_endpoint() -> str:\n    threads[\"sync\"] = threading.get_ident()\n    return \"sync\"\n\n\nwith TestClient(app) as client:\n    print(client.get(\"/async\").json(), client.get(\"/sync\").json())\nprint(threads[\"async\"] != threads[\"sync\"])",
+                "output": "async sync\nTrue",
+                "walkthrough": "Async-эндпоинт выполнился в потоке цикла событий. Sync-эндпоинт FastAPI отправил в рабочий поток пула, поэтому идентификаторы потоков различаются."
+              },
+              "table": {
+                "columns": [
+                  "Код внутри",
+                  "Объявлять как",
+                  "Почему"
+                ],
+                "rows": [
+                  [
+                    "await asyncpg, httpx.AsyncClient",
+                    "async def",
+                    "Ожидание не блокирует цикл"
+                  ],
+                  [
+                    "requests, psycopg2, time.sleep",
+                    "def",
+                    "Выполнится в пуле потоков"
+                  ],
+                  [
+                    "Тяжёлые вычисления на CPU",
+                    "Вынести в процесс или очередь",
+                    "GIL и пул потоков не помогут"
+                  ],
+                  [
+                    "Блокирующий вызов в async def",
+                    "Ошибка",
+                    "Остановит все запросы процесса"
+                  ]
+                ]
+              },
+              "details": "Пул потоков Starlette ограничен (по умолчанию anyio даёт 40 потоков), поэтому много долгих sync-эндпоинтов могут исчерпать его. Async-эндпоинт не делает операции быстрее, он повышает конкурентность при ожидании ввода-вывода. Если в async def нужен блокирующий вызов, его выносят в поток через run_in_threadpool или asyncio.to_thread. То же правило касается зависимостей: def-зависимость тоже выполняется в пуле. CPU-нагрузку лучше отправить в отдельный процесс или очередь задач.",
+              "common_mistake": "Объявить async def и вызвать внутри requests.get или time.sleep. Весь процесс перестанет отвечать, пока вызов не завершится.",
+              "interview": {
+                "sample_answer": "async def выполняется в цикле событий и подходит, когда внутри асинхронный ввод-вывод через await, например asyncpg или httpx.AsyncClient. Обычный def FastAPI запускает в пуле потоков, поэтому блокирующие библиотеки там безопасны. Опасен блокирующий вызов внутри async def: он остановит цикл и все запросы процесса. CPU-тяжёлую работу я выношу в отдельные процессы или очередь.",
+                "follow_up": "Что делать, если в async-эндпоинте нужна синхронная библиотека?",
+                "follow_up_answer": "Вызвать её через await asyncio.to_thread(...) или run_in_threadpool, либо сделать эндпоинт обычным def."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/async/",
+                "https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread"
+              ]
+            },
+            {
+              "id": "concept-410",
+              "source_question_ids": [
+                410
+              ],
+              "title": "OpenAPI и Swagger UI",
+              "explanation": "OpenAPI — открытая спецификация, машиночитаемое описание HTTP API в JSON или YAML: пути, методы, параметры, схемы тел и ответов. FastAPI генерирует его автоматически из маршрутов и моделей и отдаёт по /openapi.json. Swagger UI — веб-интерфейс по адресу /docs, который рисует документацию по этой схеме и позволяет отправлять запросы. Альтернативный интерфейс ReDoc доступен по /redoc.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\n\napp = FastAPI(title=\"Shop API\", version=\"1.0.0\")\n\n\nclass Item(BaseModel):\n    name: str\n    price: float\n\n\n@app.post(\"/items\", summary=\"Создать товар\")\ndef create_item(item: Item) -> Item:\n    return item\n\n\nclient = TestClient(app)\nschema = client.get(\"/openapi.json\").json()\nprint(schema[\"openapi\"][0], schema[\"info\"][\"title\"])\nprint(schema[\"paths\"][\"/items\"][\"post\"][\"summary\"])\nprint(sorted(schema[\"components\"][\"schemas\"][\"Item\"][\"required\"]))\ndocs = client.get(\"/docs\")\nprint(docs.status_code, \"swagger-ui\" in docs.text)\nhidden = FastAPI(docs_url=None, openapi_url=None)\nprint(TestClient(hidden).get(\"/docs\").status_code)",
+                "output": "3 Shop API\nСоздать товар\n['name', 'price']\n200 True\n404",
+                "walkthrough": "Схема OpenAPI версии 3 содержит заголовок приложения, описание пути и JSON Schema модели Item с обязательными полями. /docs отдаёт HTML-страницу Swagger UI. Во втором приложении документация отключена, и /docs возвращает 404."
+              },
+              "details": "Современные версии FastAPI генерируют OpenAPI 3.1, в котором схемы моделей совместимы с JSON Schema. Из этой схемы генерируют клиентов (TypeScript, Kotlin), строят моки и проверяют обратную совместимость контракта в CI. Схема строится лениво при первом обращении и кешируется в app.openapi_schema. В production документацию часто отключают (docs_url=None, openapi_url=None) или закрывают авторизацией, чтобы не раскрывать внутренние эндпоинты. Отключение документации не является защитой: каждый эндпоинт всё равно требует своей авторизации.",
+              "common_mistake": "Считать Swagger и OpenAPI одним и тем же. OpenAPI — формат описания, а Swagger UI — лишь один из инструментов, который его отображает.",
+              "interview": {
+                "sample_answer": "OpenAPI — стандарт машиночитаемого описания HTTP API: пути, параметры, схемы запросов и ответов, коды ошибок. FastAPI строит его из маршрутов и Pydantic-моделей и отдаёт по /openapi.json. Swagger UI на /docs — интерактивная документация поверх этой схемы, где можно выполнять запросы. Схему я использую для генерации фронтенд-клиента и контроля совместимости. В production закрываю /docs или отключаю его.",
+                "follow_up": "Как сгенерировать типизированный клиент для фронтенда?",
+                "follow_up_answer": "Взять /openapi.json и прогнать через генератор клиентов, например openapi-generator или openapi-typescript. Это сохраняет контракт фронтенда и бэкенда синхронным."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/metadata/",
+                "https://fastapi.tiangolo.com/features/",
+                "https://spec.openapis.org/oas/v3.1.0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fastapi-14-runtime",
+          "version": 1,
+          "title": "Фоновые задачи, lifespan и запуск",
+          "overview": "Приложение живёт дольше одного запроса: при старте открывает пулы, после ответа может доделывать работу, а в production запускается несколькими процессами. Разберись, какие инструменты отвечают за эти этапы.",
+          "practice": "Опиши запуск FastAPI-сервиса в контейнере: где создаётся пул соединений, как отправить письмо после регистрации без задержки ответа и сколько процессов запустить на машине с 4 ядрами.",
+          "concepts": [
+            {
+              "id": "concept-411",
+              "source_question_ids": [
+                411
+              ],
+              "title": "Background Tasks",
+              "explanation": "BackgroundTasks позволяет выполнить функцию после того, как ответ отправлен клиенту. Эндпоинт объявляет параметр типа BackgroundTasks и добавляет задачу через add_task. Клиент быстро получает ответ, а письмо, запись в журнал или вебхук отправляются следом в том же процессе.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import BackgroundTasks, FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nsent: list[str] = []\n\n\ndef send_welcome_email(email: str) -> None:\n    sent.append(email)\n\n\n@app.post(\"/signup\", status_code=202)\ndef signup(email: str, tasks: BackgroundTasks) -> dict[str, bool]:\n    tasks.add_task(send_welcome_email, email)\n    print(\"in handler, sent =\", sent)\n    return {\"queued\": True}\n\n\nclient = TestClient(app)\nprint(client.post(\"/signup\", params={\"email\": \"a@b.c\"}).json())\nprint(\"after response, sent =\", sent)",
+                "output": "in handler, sent = []\n{'queued': True}\nafter response, sent = ['a@b.c']",
+                "walkthrough": "Внутри обработчика задача только поставлена в очередь, письмо ещё не отправлено. После формирования ответа FastAPI выполняет задачу. TestClient дожидается фоновых задач, поэтому к последней строке список уже заполнен."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "BackgroundTasks",
+                  "Очередь задач (Celery, arq)"
+                ],
+                "rows": [
+                  [
+                    "Где выполняется",
+                    "В том же процессе после ответа",
+                    "В отдельном воркере"
+                  ],
+                  [
+                    "Переживёт перезапуск",
+                    "Нет",
+                    "Да, задача в брокере"
+                  ],
+                  [
+                    "Повторы при ошибке",
+                    "Нет",
+                    "Есть настройки retry"
+                  ],
+                  [
+                    "Инфраструктура",
+                    "Не нужна",
+                    "Брокер и воркеры"
+                  ]
+                ]
+              },
+              "details": "Задачи выполняются по порядку добавления; def-функции уходят в пул потоков, async — в цикл событий. Они занимают ресурсы того же процесса, поэтому не подходят для тяжёлых вычислений. Если процесс упадёт или перезапустится, невыполненная задача пропадёт, и никто не повторит её. BackgroundTasks можно объявить и в зависимости, задачи из всех мест объединятся. Сессию базы из зависимости в фоновой задаче использовать рискованно: к моменту выполнения она может быть уже закрыта, надёжнее открыть новую.",
+              "common_mistake": "Отправлять через BackgroundTasks платежи или другие операции, которые нельзя потерять. Для них нужна надёжная очередь или outbox в базе.",
+              "interview": {
+                "sample_answer": "BackgroundTasks выполняет функции после отправки ответа в том же процессе. Это удобно для коротких побочных действий: письмо после регистрации, инвалидация кеша, аудит. Клиент не ждёт их завершения. Но гарантий нет: при падении процесса задача потеряется, повторов нет, и она занимает ресурсы веб-воркера. Для тяжёлых или критичных задач я использую очередь с отдельными воркерами.",
+                "follow_up": "Почему для фоновой задачи лучше открыть новую сессию базы?",
+                "follow_up_answer": "Сессия из зависимости запроса может быть закрыта к моменту выполнения задачи. Своя сессия задачи имеет понятное время жизни и транзакцию."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+                "https://starlette.dev/background/"
+              ]
+            },
+            {
+              "id": "concept-412",
+              "source_question_ids": [
+                412
+              ],
+              "title": "Lifespan приложения",
+              "explanation": "Lifespan — асинхронный контекстный менеджер, который описывает жизнь приложения целиком. Код до yield выполняется один раз при старте, до приёма первого запроса. Код после yield выполняется при остановке. Там создают и закрывают общие ресурсы: engine базы, HTTP-клиент, загрузку ML-модели.",
+              "example": {
+                "language": "python",
+                "code": "from collections.abc import AsyncIterator\nfrom contextlib import asynccontextmanager\n\nfrom fastapi import FastAPI, Request\nfrom fastapi.testclient import TestClient\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI) -> AsyncIterator[None]:\n    print(\"startup: create pool\")\n    app.state.pool = {\"size\": 5}\n    yield\n    print(\"shutdown: close pool\")\n\n\napp = FastAPI(lifespan=lifespan)\n\n\n@app.get(\"/pool\")\ndef pool_size(request: Request) -> int:\n    return request.app.state.pool[\"size\"]\n\n\nwith TestClient(app) as client:\n    print(\"request:\", client.get(\"/pool\").json())\nprint(\"done\")",
+                "output": "startup: create pool\nrequest: 5\nshutdown: close pool\ndone",
+                "walkthrough": "Вход в with TestClient запускает lifespan до yield. Запрос использует ресурс из app.state. Выход из with выполняет код после yield. Без with TestClient не запускает lifespan."
+              },
+              "details": "Lifespan заменяет устаревшие обработчики @app.on_event(\"startup\") и (\"shutdown\"); вместе их использовать нельзя. Вместо app.state lifespan может отдать словарь через yield {...}, тогда значения доступны в request.state каждого запроса. Lifespan выполняется в каждом процессе-воркере отдельно: при четырёх воркерах будет четыре пула соединений. Если код до yield упадёт, приложение не начнёт принимать запросы. Это хорошее место для проверки обязательной конфигурации. Код после yield выполняется только при штатной остановке, не при SIGKILL.",
+              "common_mistake": "Создавать engine или httpx.AsyncClient на модульном уровне и забывать закрыть. Соединения остаются висеть, а тесты получают общий ресурс от предыдущего прогона.",
+              "interview": {
+                "sample_answer": "Lifespan — async context manager, который передают в FastAPI(lifespan=...). До yield я инициализирую общие ресурсы: engine SQLAlchemy, HTTP-клиент, кеши. После yield корректно их закрываю, например await engine.dispose(). Он заменил on_event startup и shutdown. Важно помнить, что lifespan работает в каждом воркере отдельно, и это влияет на суммарный размер пулов соединений.",
+                "follow_up": "Как передать созданный в lifespan ресурс в обработчики?",
+                "follow_up_answer": "Сохранить в app.state или отдать словарь из yield и читать request.state. Удобнее обернуть доступ в зависимость."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/advanced/events/",
+                "https://starlette.dev/lifespan/"
+              ]
+            },
+            {
+              "id": "concept-413",
+              "source_question_ids": [
+                413
+              ],
+              "title": "Uvicorn и Gunicorn",
+              "explanation": "Uvicorn — ASGI-сервер: он принимает HTTP-соединения и вызывает FastAPI-приложение в цикле событий. Gunicorn — менеджер процессов в модели pre-fork, исторически WSGI-сервер. Вместе они работают так: Gunicorn запускает и контролирует несколько процессов, а внутри каждого работает Uvicorn-воркер. Так один сервер использует все ядра CPU и перезапускает упавшие процессы.",
+              "example": {
+                "language": "bash",
+                "code": "gunicorn app.main:app \\\n  --workers 4 \\\n  --worker-class uvicorn_worker.UvicornWorker \\\n  --bind 0.0.0.0:8000",
+                "output": "[1] [INFO] Starting gunicorn 23.0.0\n[1] [INFO] Listening at: http://0.0.0.0:8000 (1)\n[1] [INFO] Using worker: uvicorn_worker.UvicornWorker\n[8] [INFO] Booting worker with pid: 8\n[9] [INFO] Booting worker with pid: 9\n[10] [INFO] Booting worker with pid: 10\n[11] [INFO] Booting worker with pid: 11",
+                "walkthrough": "Мастер-процесс Gunicorn (pid 1) открывает сокет и запускает четыре воркера. Каждый воркер — процесс с Uvicorn и своей копией приложения. Если воркер упадёт, мастер запустит новый."
+              },
+              "table": {
+                "columns": [
+                  "",
+                  "Uvicorn",
+                  "Gunicorn"
+                ],
+                "rows": [
+                  [
+                    "Роль",
+                    "ASGI-сервер, цикл событий",
+                    "Менеджер процессов pre-fork"
+                  ],
+                  [
+                    "Протокол приложения",
+                    "ASGI",
+                    "WSGI, ASGI через класс воркера"
+                  ],
+                  [
+                    "Несколько процессов",
+                    "Есть --workers",
+                    "Основная функция"
+                  ],
+                  [
+                    "Перезапуск воркеров, graceful reload",
+                    "Базовый",
+                    "Зрелые настройки, SIGHUP, max_requests"
+                  ]
+                ]
+              },
+              "details": "Класс воркера раньше подключали как uvicorn.workers.UvicornWorker; сейчас этот модуль объявлен устаревшим и рекомендуется пакет uvicorn-worker. Uvicorn сам умеет запускать несколько процессов через --workers и перезапускать упавшие, поэтому связка с Gunicorn уже не обязательна. В Kubernetes часто запускают один процесс Uvicorn на контейнер, а масштабирование и перезапуск отдают оркестратору. Число воркеров обычно начинают с количества ядер и подбирают по измерениям. Каждый воркер — отдельный процесс со своей памятью, lifespan и пулом соединений к базе.",
+              "common_mistake": "Запускать в production uvicorn --reload. Этот режим следит за файлами и предназначен для разработки.",
+              "interview": {
+                "sample_answer": "Uvicorn — ASGI-сервер, который принимает соединения и выполняет асинхронное приложение. Gunicorn — менеджер процессов: держит мастер, запускает воркеры, перезапускает их и поддерживает плавную перезагрузку. Вместе Gunicorn управляет процессами с Uvicorn-воркерами, и сервис использует все ядра. Сейчас у Uvicorn есть свой --workers, а в Kubernetes часто запускают один процесс на контейнер. Число воркеров определяю по ядрам и нагрузочным тестам, помня о суммарном пуле соединений к базе.",
+                "follow_up": "Почему нельзя просто поднять больше потоков вместо процессов?",
+                "follow_up_answer": "Из-за GIL Python-код в одном процессе выполняется по одному потоку за раз. Процессы дают настоящий параллелизм на нескольких ядрах."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/deployment/server-workers/",
+                "https://uvicorn.dev/deployment/",
+                "https://gunicorn.org/design/"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1024 @@
+{
+  "subject_id": "http",
+  "chapters": [
+    {
+      "id": "chapter-06",
+      "source_section_id": 6,
+      "title": "HTTP и REST API",
+      "status": "published",
+      "lessons": [
+        {
+          "id": "http-06-protocol",
+          "version": 1,
+          "title": "HTTP: протокол, HTTPS и stateless",
+          "overview": "Любой backend на FastAPI или Django отвечает на HTTP-запросы. Разберись, из чего состоит обмен сообщениями, что добавляет HTTPS и почему сервер не помнит клиента между запросами.",
+          "practice": "Открой в браузере вкладку Network, выбери любой запрос и назови его метод, цель, ключевые заголовки, код ответа и тип тела. Объясни, где в этом обмене хранится информация о том, кто ты.",
+          "concepts": [
+            {
+              "id": "concept-131",
+              "source_question_ids": [
+                131
+              ],
+              "title": "HTTP как протокол запросов и ответов",
+              "explanation": "HTTP — прикладной протокол обмена сообщениями между клиентом и сервером. Клиент отправляет запрос, сервер возвращает ответ. Запрос говорит, что сделать (метод) и с каким ресурсом (URL). Ответ сообщает результат кодом статуса и может вернуть данные. Браузер, мобильное приложение и другой сервис общаются с backend одинаково.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n\n@app.get(\"/ping\")\ndef ping() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\nclient = TestClient(app)\nresponse = client.get(\"/ping\")\nprint(response.request.method, response.request.url.path)\nprint(response.status_code, response.headers[\"content-type\"])\nprint(response.json())",
+                "output": "GET /ping\n200 application/json\n{'status': 'ok'}",
+                "walkthrough": "TestClient формирует настоящий HTTP-запрос к приложению без сети. Запрос содержит метод GET и путь /ping. Ответ несёт код 200, заголовок Content-Type и тело в формате JSON."
+              },
+              "table": {
+                "columns": [
+                  "Версия",
+                  "Транспорт",
+                  "Формат сообщений"
+                ],
+                "rows": [
+                  [
+                    "HTTP/1.1",
+                    "TCP",
+                    "Текстовые строки"
+                  ],
+                  [
+                    "HTTP/2",
+                    "TCP",
+                    "Двоичные кадры, мультиплексирование потоков"
+                  ],
+                  [
+                    "HTTP/3",
+                    "QUIC поверх UDP",
+                    "Двоичные кадры, шифрование встроено"
+                  ]
+                ]
+              },
+              "details": "HTTP работает на прикладном уровне и опирается на транспорт: TCP для HTTP/1.1 и HTTP/2, QUIC для HTTP/3. Семантика методов, кодов и заголовков общая для всех версий и описана в RFC 9110. Версии отличаются способом передачи сообщений: HTTP/2 и HTTP/3 мультиплексируют несколько запросов в одном соединении. Сам протокол не хранит состояние между запросами.",
+              "common_mistake": "Путать HTTP с HTML или с TCP. HTML — формат документа, который может лежать в теле ответа. TCP доставляет байты, а HTTP задаёт смысл сообщений.",
+              "interview": {
+                "sample_answer": "HTTP — прикладной протокол запросов и ответов. Клиент отправляет запрос с методом, URL, заголовками и иногда телом. Сервер отвечает кодом статуса, заголовками и телом. Протокол не хранит состояние между запросами, поэтому аутентификацию передают в каждом запросе. HTTP/1.1 и HTTP/2 работают поверх TCP, HTTP/3 — поверх QUIC, но семантика у них одна.",
+                "follow_up": "Что изменилось в HTTP/2 по сравнению с HTTP/1.1 для backend-разработчика?",
+                "follow_up_answer": "Сообщения передаются двоичными кадрами, и много запросов идут параллельно в одном соединении. Методы, коды и заголовки остались прежними, поэтому код приложения обычно не меняется."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://www.rfc-editor.org/rfc/rfc9112"
+              ]
+            },
+            {
+              "id": "concept-132",
+              "source_question_ids": [
+                132
+              ],
+              "title": "HTTPS: HTTP поверх TLS",
+              "explanation": "HTTPS — это тот же HTTP, но сообщения передаются внутри защищённого TLS-соединения. TLS шифрует данные, защищает их от незаметного изменения и позволяет клиенту проверить сервер по сертификату. Методы, заголовки и коды ответа не меняются. По умолчанию HTTPS использует порт 443, а HTTP — 80.",
+              "example": {
+                "scenario": "Пользователь в публичной Wi-Fi отправляет POST https://api.example.com/login с паролем в теле и cookie в заголовке. Злоумышленник перехватывает трафик в той же сети.",
+                "outcome": "Он видит IP-адрес сервера и обычно имя хоста api.example.com. Путь /login, заголовки, cookie и тело зашифрованы. Подменить ответ незаметно он не может, а поддельный сертификат клиент отвергнет.",
+                "walkthrough": "TLS устанавливается до отправки первого HTTP-сообщения. Имя хоста часто видно в расширении SNI при рукопожатии. Всё HTTP-сообщение, включая URL и заголовки, передаётся уже внутри шифрованного канала."
+              },
+              "details": "При рукопожатии TLS стороны согласуют ключи, а сервер предъявляет сертификат, подписанный доверенным центром. Клиент проверяет цепочку и совпадение имени хоста. Актуальная версия — TLS 1.3 (RFC 8446). HTTPS не защищает от ошибок приложения: SQL-инъекции, утечки через логи и слабой авторизации. Для backend важно включить HSTS и не отдавать cookie сессии без флага Secure.",
+              "common_mistake": "Считать, что при HTTPS URL виден всем по пути. Путь и query шифруются, но они остаются в истории браузера и логах серверов. Поэтому токены и пароли в URL не передают даже при HTTPS.",
+              "interview": {
+                "sample_answer": "HTTPS — это HTTP поверх TLS. TLS даёт конфиденциальность, целостность и аутентификацию сервера по сертификату. Семантика HTTP остаётся той же: методы, заголовки, коды. Наблюдатель видит адрес сервера и обычно имя хоста, но не путь, заголовки и тело. В production я включаю HTTPS везде, добавляю HSTS и ставлю cookie флаг Secure.",
+                "follow_up": "Где обычно завершается TLS в типичном развёртывании Python-сервиса?",
+                "follow_up_answer": "Часто на обратном прокси или балансировщике, например nginx. Дальше запрос идёт к приложению по внутренней сети, и важно доверять заголовкам X-Forwarded-* только от своего прокси."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://www.rfc-editor.org/rfc/rfc8446"
+              ]
+            },
+            {
+              "id": "concept-140",
+              "source_question_ids": [
+                140,
+                141
+              ],
+              "title": "Устройство запроса и ответа",
+              "explanation": "HTTP-запрос начинается со стартовой строки: метод, цель запроса и версия. Затем идут заголовки, пустая строка и необязательное тело. Ответ устроен похоже, только первая строка содержит версию, код статуса и поясняющую фразу. Сервер всегда отвечает на запрос клиента, а не наоборот.",
+              "example": {
+                "language": "python",
+                "code": "body = '{\"item\": 42}'\nraw = (\n    \"POST /api/v1/orders?dry_run=1 HTTP/1.1\\r\\n\"\n    \"Host: api.example.com\\r\\n\"\n    \"Content-Type: application/json\\r\\n\"\n    f\"Content-Length: {len(body.encode())}\\r\\n\"\n    \"\\r\\n\" + body\n)\nhead, payload = raw.split(\"\\r\\n\\r\\n\", 1)\nstart_line, *header_lines = head.split(\"\\r\\n\")\nmethod, target, version = start_line.split(\" \")\nheaders = dict(line.split(\": \", 1) for line in header_lines)\nprint(method, target, version)\nprint(headers[\"Host\"], headers[\"Content-Length\"])\nprint(payload)",
+                "output": "POST /api/v1/orders?dry_run=1 HTTP/1.1\napi.example.com 12\n{\"item\": 42}",
+                "walkthrough": "Сообщение HTTP/1.1 — это строки, разделённые CRLF. Пустая строка отделяет заголовки от тела. Content-Length сообщает длину тела в байтах. Цель запроса включает путь и query."
+              },
+              "table": {
+                "columns": [
+                  "Часть",
+                  "Запрос",
+                  "Ответ"
+                ],
+                "rows": [
+                  [
+                    "Первая строка",
+                    "POST /orders HTTP/1.1",
+                    "HTTP/1.1 201 Created"
+                  ],
+                  [
+                    "Заголовки",
+                    "Host, Authorization, Content-Type",
+                    "Content-Type, Location, Set-Cookie"
+                  ],
+                  [
+                    "Тело",
+                    "Необязательно, например JSON заказа",
+                    "Необязательно, например созданный заказ"
+                  ]
+                ]
+              },
+              "details": "В HTTP/1.1 заголовок Host обязателен. Имена заголовков не зависят от регистра. Длина тела задаётся Content-Length или кодированием Transfer-Encoding: chunked. В HTTP/2 стартовая строка заменена псевдозаголовками :method, :path и :status, но логическая структура та же. Реальный разбор сообщений делают сервер (uvicorn, gunicorn) и фреймворк, а не код приложения.",
+              "common_mistake": "Считать, что тело есть у каждого запроса или что ответ — это только код. GET обычно без тела, а у ответа есть заголовки и чаще всего тело.",
+              "interview": {
+                "sample_answer": "Запрос состоит из стартовой строки с методом, целью и версией, заголовков, пустой строки и необязательного тела. Ответ — из строки статуса с версией и кодом, заголовков и тела. В заголовках передают метаданные: тип содержимого, авторизацию, кеширование. В HTTP/2 те же части кодируются двоичными кадрами, а стартовую строку заменяют псевдозаголовки.",
+                "follow_up": "Как сервер понимает, где заканчивается тело запроса в HTTP/1.1?",
+                "follow_up_answer": "По Content-Length или по кодированию chunked, где каждая порция имеет свою длину. Несогласованность этих заголовков у прокси и сервера приводит к атаке request smuggling."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9112",
+                "https://www.rfc-editor.org/rfc/rfc9110"
+              ]
+            },
+            {
+              "id": "concept-161",
+              "source_question_ids": [
+                161
+              ],
+              "title": "Stateless: каждый запрос самодостаточен",
+              "explanation": "HTTP не хранит состояние между запросами. Сервер понимает каждый запрос только по его содержимому: методу, URL, заголовкам и телу. Поэтому клиент в каждом запросе передаёт cookie или токен. Состояние приложения при этом есть, но оно хранится в базе данных или сессионном хранилище, а не в протоколе.",
+              "example": {
+                "language": "python",
+                "code": "from typing import Annotated\n\nfrom fastapi import FastAPI, Header\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nSESSIONS = {\"t-1\": \"alice\"}\n\n\n@app.get(\"/me\")\ndef me(authorization: Annotated[str | None, Header()] = None) -> dict[str, str | None]:\n    token = (authorization or \"\").removeprefix(\"Bearer \")\n    return {\"user\": SESSIONS.get(token)}\n\n\nclient = TestClient(app)\nprint(client.get(\"/me\", headers={\"Authorization\": \"Bearer t-1\"}).json())\nprint(client.get(\"/me\").json())",
+                "output": "{'user': 'alice'}\n{'user': None}",
+                "walkthrough": "Первый запрос несёт токен, и сервер находит пользователя. Второй запрос идёт от того же клиента, но без заголовка. Сервер не помнит предыдущий запрос и не узнаёт пользователя."
+              },
+              "details": "Stateless упрощает масштабирование: любой экземпляр сервиса за балансировщиком обработает любой запрос. Keep-alive соединения не делают протокол stateful: это лишь повторное использование TCP. Cookie (RFC 6265) добавляют состояние поверх HTTP, но браузер всё равно отправляет их в каждом запросе. В REST stateless — одно из обязательных ограничений.",
+              "common_mistake": "Хранить данные пользователя в памяти процесса, например в глобальном словаре. При нескольких воркерах следующий запрос попадёт в другой процесс, и данных там не окажется.",
+              "interview": {
+                "sample_answer": "Stateless значит, что каждый запрос самодостаточен и сервер не опирается на память о прошлых запросах на уровне протокола. Поэтому аутентификацию передают в каждом запросе через cookie или заголовок Authorization. Состояние приложения хранится в базе или Redis, а не в памяти воркера. Это позволяет горизонтально масштабировать сервис за балансировщиком.",
+                "follow_up": "Если есть сессии на cookie, разве HTTP не становится stateful?",
+                "follow_up_answer": "Нет. Протокол по-прежнему не хранит состояние: браузер сам присылает cookie в каждом запросе, а сервер по ней находит данные в хранилище."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://www.rfc-editor.org/rfc/rfc6265"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "http-06-request-data",
+          "version": 1,
+          "title": "Где передавать данные запроса",
+          "overview": "Одни и те же данные можно положить в путь, query, заголовок или тело. От выбора зависят кеширование, безопасность и удобство API. Разберись, какое место подходит для каких данных и как JSON соотносится с объектами Python.",
+          "practice": "Спроектируй запрос «получить вторую страницу оплаченных заказов пользователя 42» и запрос «создать заказ». Для каждого значения объясни, почему оно в пути, query, заголовке или теле.",
+          "concepts": [
+            {
+              "id": "concept-142",
+              "source_question_ids": [
+                142
+              ],
+              "title": "Headers, body и query parameters",
+              "explanation": "Заголовки несут метаданные: тип содержимого, авторизацию, язык, правила кеширования. Тело содержит сами данные, например JSON нового заказа. Query parameters — часть URL после знака «?», пары ключ=значение для фильтров и настроек выборки. В FastAPI каждое место объявляется явно, и фреймворк проверяет типы.",
+              "example": {
+                "language": "python",
+                "code": "from typing import Annotated\n\nfrom fastapi import FastAPI, Header\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\n\n\nclass Item(BaseModel):\n    title: str\n\n\napp = FastAPI()\n\n\n@app.post(\"/items\")\ndef create(\n    item: Item,\n    notify: bool = False,\n    x_request_id: Annotated[str | None, Header()] = None,\n) -> dict[str, object]:\n    return {\"body\": item.title, \"query\": notify, \"header\": x_request_id}\n\n\nclient = TestClient(app)\nresponse = client.post(\n    \"/items?notify=true\",\n    json={\"title\": \"Книга\"},\n    headers={\"X-Request-ID\": \"abc\"},\n)\nprint(response.json())",
+                "output": "{'body': 'Книга', 'query': True, 'header': 'abc'}",
+                "walkthrough": "Модель Pydantic читается из тела, простой параметр notify — из query, а Header() — из заголовка X-Request-ID. FastAPI сам превращает подчёркивания в дефисы и строку true в bool."
+              },
+              "table": {
+                "columns": [
+                  "Место",
+                  "Что передают",
+                  "Пример"
+                ],
+                "rows": [
+                  [
+                    "Headers",
+                    "Метаданные запроса",
+                    "Authorization, Content-Type, Accept"
+                  ],
+                  [
+                    "Query",
+                    "Фильтры, сортировка, пагинация",
+                    "?status=paid&page=2"
+                  ],
+                  [
+                    "Body",
+                    "Данные для создания или изменения",
+                    "{\"title\": \"Книга\"}"
+                  ]
+                ]
+              },
+              "details": "Имена заголовков нечувствительны к регистру, их значения — строки. Query всегда строковый, типы появляются только после разбора сервером. Тело может быть JSON, формой или файлом, его формат описывает Content-Type. URL с query оседает в логах прокси и истории браузера, поэтому секреты передают в заголовках или теле. У серверов есть лимиты на длину URL и размер заголовков.",
+              "common_mistake": "Передавать токен доступа в query, например ?token=… Он попадёт в журналы доступа и заголовок Referer. Для токена есть заголовок Authorization.",
+              "interview": {
+                "sample_answer": "Headers — метаданные: авторизация, тип содержимого, кеширование, трассировка. Query — параметры в URL для фильтрации, сортировки и пагинации, они видны в логах и строковые по природе. Body — полезная нагрузка, обычно JSON для POST, PUT и PATCH. Секреты я не кладу в URL, а для данных на создание использую тело с валидацией через Pydantic.",
+                "follow_up": "Почему для фильтров списка обычно выбирают query, а не тело?",
+                "follow_up_answer": "Фильтры относятся к GET-запросу. Query делает URL самодостаточным: его можно кешировать, сохранить и повторить, а тело GET не имеет определённой семантики."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://fastapi.tiangolo.com/tutorial/header-params/",
+                "https://fastapi.tiangolo.com/tutorial/query-params/"
+              ]
+            },
+            {
+              "id": "concept-143",
+              "source_question_ids": [
+                143
+              ],
+              "title": "Path parameters и query parameters",
+              "explanation": "Path parameters — часть пути, которая указывает конкретный ресурс: /users/42. Без них URL указывает на другой ресурс или вовсе не существует. Query parameters уточняют, как получить данные: фильтр, сортировку, номер страницы. Обычно они необязательны и имеют значения по умолчанию.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n\n@app.get(\"/users/{user_id}/orders\")\ndef orders(user_id: int, status: str | None = None, limit: int = 20) -> dict[str, object]:\n    return {\"user_id\": user_id, \"status\": status, \"limit\": limit}\n\n\nclient = TestClient(app)\nprint(client.get(\"/users/42/orders?status=paid&limit=5\").json())\nprint(client.get(\"/users/42/orders\").json())\nprint(client.get(\"/users/abc/orders\").status_code)",
+                "output": "{'user_id': 42, 'status': 'paid', 'limit': 5}\n{'user_id': 42, 'status': None, 'limit': 20}\n422",
+                "walkthrough": "user_id указан в шаблоне пути, поэтому FastAPI берёт его из path. Остальные простые параметры читаются из query и получают значения по умолчанию. Строка abc не приводится к int, и FastAPI возвращает 422."
+              },
+              "details": "Path отвечает на вопрос «какой ресурс», query — «какое представление или подмножество». Значения в обоих местах кодируются по RFC 3986: пробел и кириллица превращаются в %-последовательности. Параметр пути не может содержать «/» без кодирования. Порядок query-параметров не важен для приложения, но может влиять на ключ кеша у прокси.",
+              "common_mistake": "Класть фильтры в путь, например /orders/status/paid/page/2. Такие URL трудно расширять, а комбинации фильтров плодят маршруты.",
+              "interview": {
+                "sample_answer": "Path parameter идентифицирует ресурс, например /users/42/orders/7. Query parameters уточняют выборку: ?status=paid&limit=20&offset=40. Path-параметры обязательны и определяют маршрут, query обычно необязательны и имеют значения по умолчанию. В FastAPI параметр из шаблона пути читается из path, а простые параметры функции — из query.",
+                "follow_up": "Что вернёт FastAPI, если в path пришло значение неверного типа?",
+                "follow_up_answer": "422 с описанием ошибки валидации. Маршрут найден, но значение не прошло проверку типа."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/path-params/",
+                "https://fastapi.tiangolo.com/tutorial/query-params/",
+                "https://www.rfc-editor.org/rfc/rfc3986"
+              ]
+            },
+            {
+              "id": "concept-144",
+              "source_question_ids": [
+                144,
+                145
+              ],
+              "title": "Данные GET в URL и тело в GET",
+              "explanation": "GET запрашивает представление ресурса, и URL должен полностью его описывать. Тогда ответ можно закешировать по URL, а ссылку — сохранить, отправить и повторить. Тело GET-запроса по RFC 9110 не имеет общепринятого смысла. Отправить его технически можно, но прокси, кеши и серверы вправе его проигнорировать или отклонить запрос.",
+              "example": {
+                "language": "python",
+                "code": "from urllib.parse import parse_qs, urlencode, urlsplit\n\nparams = {\"q\": \"чай с лимоном\", \"page\": 2, \"tag\": [\"new\", \"sale\"]}\nquery = urlencode(params, doseq=True)\nprint(query)\nurl = f\"https://shop.example.com/search?{query}\"\nprint(parse_qs(urlsplit(url).query))",
+                "output": "q=%D1%87%D0%B0%D0%B9+%D1%81+%D0%BB%D0%B8%D0%BC%D0%BE%D0%BD%D0%BE%D0%BC&page=2&tag=new&tag=sale\n{'q': ['чай с лимоном'], 'page': ['2'], 'tag': ['new', 'sale']}",
+                "walkthrough": "urlencode кодирует кириллицу в UTF-8 с процентами, а пробелы — плюсами. Список превращается в повторяющийся ключ tag. После разбора все значения снова строки: тип восстанавливает сервер."
+              },
+              "details": "RFC 9110 прямо говорит, что тело GET не может менять смысл или цель запроса и клиенту не следует его отправлять. Кеши строят ключ по методу и URL, тело в него не входит. Некоторые системы, например Elasticsearch, принимают тело в GET, но это их собственное соглашение. Если параметров поиска слишком много для URL, обычно используют POST на отдельный ресурс поиска.",
+              "common_mistake": "Думать, что тело в GET запрещено и сервер обязан вернуть ошибку. Стандарт не запрещает его, а говорит, что смысла у него нет и поддержка не гарантирована.",
+              "interview": {
+                "sample_answer": "GET — безопасный метод получения данных, и URL должен однозначно описывать результат. Поэтому параметры идут в query: такой запрос кешируется, сохраняется в закладки и повторяется. Тело в GET отправить можно, но по RFC 9110 у него нет определённой семантики, его могут отбросить прокси или отклонить сервер. Для сложного поиска я использую POST на ресурс поиска.",
+                "follow_up": "Чем плохо передавать в GET чувствительные данные через query?",
+                "follow_up_answer": "URL сохраняется в истории браузера, журналах прокси и сервера, может уйти в Referer. HTTPS шифрует его в пути, но не защищает от этих мест хранения."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://docs.python.org/3/library/urllib.parse.html"
+              ]
+            },
+            {
+              "id": "concept-146",
+              "source_question_ids": [
+                146,
+                147
+              ],
+              "title": "JSON и его отличие от словаря Python",
+              "explanation": "JSON — текстовый формат обмена данными (RFC 8259). В нём есть объекты, массивы, строки, числа, true, false и null. Словарь Python — объект в памяти программы, а JSON — строка, которую можно передать по сети. Модуль json превращает одно в другое, но соответствие типов неполное.",
+              "example": {
+                "language": "python",
+                "code": "import json\n\ndata = {1: (1, 2), \"active\": True, \"note\": None}\ntext = json.dumps(data, ensure_ascii=False)\nprint(text)\nprint(json.loads(text))\ntry:\n    json.dumps({\"tags\": {\"a\"}})\nexcept TypeError as exc:\n    print(type(exc).__name__)",
+                "output": "{\"1\": [1, 2], \"active\": true, \"note\": null}\n{'1': [1, 2], 'active': True, 'note': None}\nTypeError",
+                "walkthrough": "Числовой ключ стал строкой, кортеж — массивом, True — true, None — null. После обратного разбора ключ остался строкой, а кортеж стал списком. Множество в JSON не записывается."
+              },
+              "table": {
+                "columns": [
+                  "Python",
+                  "JSON"
+                ],
+                "rows": [
+                  [
+                    "dict",
+                    "object, ключи только строки"
+                  ],
+                  [
+                    "list, tuple",
+                    "array"
+                  ],
+                  [
+                    "str",
+                    "string в двойных кавычках"
+                  ],
+                  [
+                    "int, float",
+                    "number"
+                  ],
+                  [
+                    "True / False / None",
+                    "true / false / null"
+                  ],
+                  [
+                    "set, datetime, Decimal",
+                    "нет прямого типа"
+                  ]
+                ]
+              },
+              "details": "JSON не поддерживает комментарии, висячие запятые и одинарные кавычки. Для обмена между системами текст должен быть в UTF-8. Python по умолчанию пишет NaN и Infinity, которых нет в стандарте; allow_nan=False превращает это в ошибку. Дату обычно передают строкой ISO 8601, деньги — строкой или целым числом в минимальных единицах. Pydantic v2 делает это через model_dump_json.",
+              "common_mistake": "Ожидать, что json.loads(json.dumps(d)) вернёт тот же словарь. Целые ключи станут строками, кортежи — списками, а set и datetime без настройки вызовут TypeError.",
+              "interview": {
+                "sample_answer": "JSON — текстовый формат с шестью видами значений: объект, массив, строка, число, логическое значение и null. Словарь Python — структура в памяти, которая может хранить ключи любых хешируемых типов и любые объекты. При сериализации ключи становятся строками, кортежи — массивами, а set и datetime требуют явного преобразования. В API я описываю формат схемами Pydantic, чтобы преобразование было явным.",
+                "follow_up": "Как безопасно передать денежную сумму в JSON?",
+                "follow_up_answer": "Строкой с десятичным числом или целым числом в копейках. Число JSON у многих клиентов читается как float и теряет точность."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc8259",
+                "https://docs.python.org/3/library/json.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "http-06-methods",
+          "version": 1,
+          "title": "HTTP-методы и их гарантии",
+          "overview": "Метод говорит серверу и всей инфраструктуре между клиентом и сервером, чего ожидать от запроса. От этого зависят повторы при сбоях, кеширование и безопасность. Разберись, какой метод выбрать и какие обещания он даёт.",
+          "practice": "Для API заметок выбери метод для действий: получить список, создать заметку, заменить заметку, переименовать её, удалить, узнать размер вложения без скачивания. Отметь, какие из них можно безопасно повторить при таймауте.",
+          "concepts": [
+            {
+              "id": "concept-135",
+              "source_question_ids": [
+                135
+              ],
+              "title": "Набор HTTP-методов",
+              "explanation": "Метод описывает, что клиент хочет сделать с ресурсом. RFC 9110 определяет GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS и TRACE, а PATCH добавлен RFC 5789. В REST API чаще всего используют GET, POST, PUT, PATCH и DELETE. HEAD и OPTIONS нужны инфраструктуре: проверкам, кешам и CORS.",
+              "example": {
+                "language": "python",
+                "code": "from http import HTTPMethod\n\nprint([method.value for method in HTTPMethod])\nprint(HTTPMethod.PATCH.description)",
+                "output": "['CONNECT', 'DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT', 'TRACE']\nApply partial modifications to a target.",
+                "walkthrough": "Перечисление http.HTTPMethod появилось в Python 3.11 и содержит стандартные методы с описаниями. Им удобно пользоваться вместо строковых литералов."
+              },
+              "table": {
+                "columns": [
+                  "Метод",
+                  "Назначение"
+                ],
+                "rows": [
+                  [
+                    "GET",
+                    "Получить представление ресурса"
+                  ],
+                  [
+                    "HEAD",
+                    "То же, что GET, но без тела ответа"
+                  ],
+                  [
+                    "POST",
+                    "Передать данные на обработку, часто создать ресурс"
+                  ],
+                  [
+                    "PUT",
+                    "Создать или полностью заменить ресурс"
+                  ],
+                  [
+                    "PATCH",
+                    "Частично изменить ресурс"
+                  ],
+                  [
+                    "DELETE",
+                    "Удалить ресурс"
+                  ],
+                  [
+                    "OPTIONS",
+                    "Узнать возможности ресурса, CORS preflight"
+                  ],
+                  [
+                    "CONNECT, TRACE",
+                    "Туннель через прокси и диагностика, в API почти не нужны"
+                  ]
+                ]
+              },
+              "details": "Имена методов чувствительны к регистру и по соглашению пишутся заглавными. Набор расширяемый: например, WebDAV добавляет PROPFIND. Каждый метод несёт свойства безопасности, идемпотентности и кешируемости, на которые опираются клиенты и прокси. TRACE обычно отключают в production, а CONNECT используют прокси для HTTPS-туннелей.",
+              "common_mistake": "Делать всё через POST, например POST /getUser или POST /deleteOrder. Тогда клиенты и прокси не могут опираться на гарантии методов, а повтор запроса становится рискованным.",
+              "interview": {
+                "sample_answer": "Основные методы: GET для чтения, POST для создания или запуска обработки, PUT для полной замены, PATCH для частичного изменения и DELETE для удаления. HEAD возвращает только заголовки, OPTIONS сообщает возможности ресурса и используется в CORS preflight. Есть ещё CONNECT и TRACE, но в обычных API они не нужны. Выбор метода важен, потому что от него зависят безопасность повтора и кеширование.",
+                "follow_up": "Откуда взялся PATCH, если его нет в списке RFC 9110?",
+                "follow_up_answer": "Он определён отдельно в RFC 5789. RFC 9110 его упоминает, но описывает только методы из своего списка."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://www.rfc-editor.org/rfc/rfc5789",
+                "https://docs.python.org/3/library/http.html"
+              ]
+            },
+            {
+              "id": "concept-136",
+              "source_question_ids": [
+                136
+              ],
+              "title": "GET и POST",
+              "explanation": "GET запрашивает представление ресурса и не должен ничего менять. Его можно повторять и кешировать. POST передаёт данные на обработку, и сервер решает, что с ними сделать: создать запись, запустить задачу, отправить письмо. Повтор POST может выполнить действие ещё раз.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\norders: list[dict[str, str]] = []\n\n\n@app.get(\"/orders\")\ndef list_orders() -> list[dict[str, str]]:\n    return orders\n\n\n@app.post(\"/orders\", status_code=201)\ndef create_order(order: dict[str, str]) -> dict[str, int]:\n    orders.append(order)\n    return {\"id\": len(orders)}\n\n\nclient = TestClient(app)\nclient.get(\"/orders\")\nclient.get(\"/orders\")\nprint(len(orders))\nprint(client.post(\"/orders\", json={\"item\": \"book\"}).json())\nprint(client.post(\"/orders\", json={\"item\": \"book\"}).json())\nprint(len(client.get(\"/orders\").json()))",
+                "output": "0\n{'id': 1}\n{'id': 2}\n2",
+                "walkthrough": "Два GET ничего не изменили. Два одинаковых POST создали два заказа. Именно поэтому браузер переспрашивает перед повторной отправкой формы."
+              },
+              "table": {
+                "columns": [
+                  "Свойство",
+                  "GET",
+                  "POST"
+                ],
+                "rows": [
+                  [
+                    "Меняет состояние",
+                    "Нет",
+                    "Может"
+                  ],
+                  [
+                    "Идемпотентен",
+                    "Да",
+                    "Нет"
+                  ],
+                  [
+                    "Кешируется",
+                    "Да",
+                    "Только при явных заголовках, на практике редко"
+                  ],
+                  [
+                    "Где данные",
+                    "Путь и query",
+                    "Обычно тело"
+                  ]
+                ]
+              },
+              "details": "Кешируемость POST формально возможна при явной свежести и Content-Location, но кеши почти никогда этим не пользуются. Ограничение длины GET задаёт не стандарт, а серверы и прокси: обычно несколько килобайт на URL. POST не безопаснее GET: при HTTP оба передаются открыто, при HTTPS оба шифруются. Разница в том, что URL GET сохраняется в истории и логах.",
+              "common_mistake": "Выполнять изменение по GET, например GET /orders/7/cancel. Поисковый робот, предзагрузка ссылок или повтор прокси могут отменить заказ без участия пользователя.",
+              "interview": {
+                "sample_answer": "GET безопасен и идемпотентен: он только читает, его можно повторять и кешировать, а параметры идут в URL. POST передаёт данные в теле на обработку и может менять состояние, поэтому он не идемпотентен и повтор может создать дубликат. Для защиты от дублей POST я использую ключ идемпотентности. POST не делает данные секретными: секретность даёт только HTTPS.",
+                "follow_up": "Почему форма входа отправляется POST, а не GET?",
+                "follow_up_answer": "С GET пароль оказался бы в URL, а значит в истории браузера и журналах. Кроме того, вход создаёт сессию, то есть меняет состояние."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110"
+              ]
+            },
+            {
+              "id": "concept-137",
+              "source_question_ids": [
+                137
+              ],
+              "title": "PUT и PATCH",
+              "explanation": "PUT передаёт полное новое представление ресурса и заменяет им текущее. Поле, которое не передали, после PUT пропадает или получает значение по умолчанию. PATCH описывает частичное изменение: меняются только переданные поля. PUT идемпотентен, а PATCH в общем случае нет.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\n\napp = FastAPI()\nuser = {\"name\": \"Анна\", \"email\": \"anna@example.com\", \"city\": \"Минск\"}\n\n\nclass UserPut(BaseModel):\n    name: str\n    email: str\n    city: str | None = None\n\n\nclass UserPatch(BaseModel):\n    name: str | None = None\n    email: str | None = None\n    city: str | None = None\n\n\n@app.put(\"/me\")\ndef replace(data: UserPut) -> dict[str, str | None]:\n    user.clear()\n    user.update(data.model_dump())\n    return user\n\n\n@app.patch(\"/me\")\ndef update(data: UserPatch) -> dict[str, str | None]:\n    user.update(data.model_dump(exclude_unset=True))\n    return user\n\n\nclient = TestClient(app)\nprint(client.patch(\"/me\", json={\"city\": \"Гродно\"}).json())\nprint(client.put(\"/me\", json={\"name\": \"Анна\", \"email\": \"a@example.com\"}).json())\nprint(client.put(\"/me\", json={\"city\": \"Гродно\"}).status_code)",
+                "output": "{'name': 'Анна', 'email': 'anna@example.com', 'city': 'Гродно'}\n{'name': 'Анна', 'email': 'a@example.com', 'city': None}\n422",
+                "walkthrough": "PATCH изменил только город благодаря exclude_unset=True. PUT заменил ресурс целиком, и не переданный city стал None. PUT без обязательных полей отклонён с 422."
+              },
+              "details": "PUT по стандарту может и создать ресурс по известному клиенту URL, тогда ответ 201. Формат PATCH определяет Content-Type: JSON Merge Patch (RFC 7396) передаёт изменённые поля, JSON Patch (RFC 6902) — список операций. Операция вроде «добавить элемент в массив» или «увеличить счётчик» делает PATCH неидемпотентным. Для защиты от потерянных обновлений используют ETag и If-Match.",
+              "common_mistake": "Реализовать PATCH через model_dump() без exclude_unset. Тогда все непереданные поля перезапишутся значениями по умолчанию, и PATCH превратится в PUT.",
+              "interview": {
+                "sample_answer": "PUT заменяет ресурс целиком переданным представлением и идемпотентен: повтор даёт тот же итог. PATCH применяет частичные изменения, меняя только указанные поля. Формат PATCH задаётся типом содержимого, например JSON Merge Patch. В FastAPI для PATCH я беру отдельную схему с необязательными полями и model_dump(exclude_unset=True), чтобы отличать «не передано» от «передано null».",
+                "follow_up": "Может ли PATCH быть идемпотентным?",
+                "follow_up_answer": "Да, если он только устанавливает значения полей. Операции вроде инкремента или добавления в список делают его неидемпотентным, поэтому стандарт гарантий не даёт."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc5789",
+                "https://www.rfc-editor.org/rfc/rfc7396",
+                "https://fastapi.tiangolo.com/tutorial/body-updates/"
+              ]
+            },
+            {
+              "id": "concept-138",
+              "source_question_ids": [
+                138
+              ],
+              "title": "DELETE",
+              "explanation": "DELETE просит сервер удалить ресурс по указанному URL. Метод идемпотентен: после одного или трёх одинаковых запросов ресурса нет. Повторный запрос может вернуть 404, и это не нарушает идемпотентность. Типичный успешный ответ — 204 без тела.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nsessions = {\"s1\", \"s2\"}\n\n\n@app.delete(\"/sessions/{session_id}\", status_code=204)\ndef logout(session_id: str) -> None:\n    if session_id not in sessions:\n        raise HTTPException(status_code=404, detail=\"Session not found\")\n    sessions.remove(session_id)\n\n\nclient = TestClient(app)\nfirst = client.delete(\"/sessions/s1\")\nsecond = client.delete(\"/sessions/s1\")\nprint(first.status_code, repr(first.text))\nprint(second.status_code, second.json())\nprint(sorted(sessions))",
+                "output": "204 ''\n404 {'detail': 'Session not found'}\n['s2']",
+                "walkthrough": "Первый DELETE удалил сессию и вернул 204 без тела. Второй вернул 404, но состояние сервера то же: сессии s1 нет. Идемпотентность касается состояния, а не кода ответа."
+              },
+              "details": "Успешный DELETE обычно отвечает 204, 200 с телом о результате или 202, если удаление выполнится позже. У тела DELETE-запроса нет определённой семантики, поэтому массовое удаление делают иначе, например POST на ресурс операции. На практике часто применяют мягкое удаление: запись помечается deleted_at, но для клиента ресурс исчезает. Право на удаление проверяется для каждого объекта.",
+              "common_mistake": "Удалять по идентификатору без проверки владельца: DELETE /orders/7 от любого пользователя. Это уязвимость IDOR, а не просто ошибка логики.",
+              "interview": {
+                "sample_answer": "DELETE удаляет ресурс, на который указывает URL. Он идемпотентен: повтор не меняет итоговое состояние, хотя второй ответ может быть 404. Успех я обычно возвращаю как 204 без тела, а если удаление асинхронное — 202. Перед удалением обязательно проверяю, что объект принадлежит текущему пользователю.",
+                "follow_up": "Что вернуть на повторный DELETE: 404 или 204?",
+                "follow_up_answer": "Оба варианта допустимы. 404 честно сообщает, что ресурса нет, а 204 упрощает повторы клиента. Главное — выбрать одно правило и описать его в документации API."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110"
+              ]
+            },
+            {
+              "id": "concept-139",
+              "source_question_ids": [
+                139
+              ],
+              "title": "HEAD и OPTIONS",
+              "explanation": "HEAD работает как GET, но сервер возвращает только статус и заголовки без тела. Так можно проверить, существует ли ресурс, узнать размер или ETag без скачивания. OPTIONS спрашивает, какие возможности есть у ресурса, например какие методы разрешены. Браузер отправляет OPTIONS перед кросс-доменными запросами в рамках CORS preflight.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n\n@app.api_route(\"/reports/{name}\", methods=[\"GET\", \"HEAD\"])\ndef report(name: str) -> dict[str, str]:\n    return {\"name\": name, \"rows\": \"1000\"}\n\n\nclient = TestClient(app)\nget = client.get(\"/reports/q1\")\nhead = client.head(\"/reports/q1\")\nprint(get.status_code, get.headers[\"content-length\"], len(get.content))\nprint(head.status_code, head.headers[\"content-length\"], len(head.content))\noptions = client.options(\"/reports/q1\")\nprint(options.status_code, sorted(options.headers[\"allow\"].split(\", \")))",
+                "output": "200 27 27\n200 27 0\n405 ['GET', 'HEAD']",
+                "walkthrough": "HEAD вернул тот же Content-Length, что и GET, но без тела. OPTIONS здесь не объявлен, поэтому FastAPI ответил 405 и перечислил разрешённые методы в заголовке Allow."
+              },
+              "details": "В FastAPI декоратор @app.get не обрабатывает HEAD автоматически, его нужно объявить через api_route. Ответы на OPTIONS для CORS обычно формирует CORSMiddleware, а не обработчик. Preflight отправляется для запросов с нестандартными заголовками, например Authorization, или методами вроде PUT и DELETE. HEAD и OPTIONS безопасны и идемпотентны.",
+              "common_mistake": "Требовать аутентификацию для preflight OPTIONS. Браузер не прикладывает к preflight учётные данные, и такой запрос получит 401, а основной запрос так и не уйдёт.",
+              "interview": {
+                "sample_answer": "HEAD — это GET без тела ответа: статус и заголовки те же. Он полезен, чтобы проверить существование ресурса, размер или ETag без скачивания. OPTIONS возвращает возможности ресурса, например заголовок Allow со списком методов. В вебе его главная роль — CORS preflight: браузер спрашивает, разрешён ли кросс-доменный запрос с такими методом и заголовками.",
+                "follow_up": "Кто в FastAPI отвечает на preflight-запросы?",
+                "follow_up_answer": "CORSMiddleware. Он перехватывает OPTIONS с заголовками Origin и Access-Control-Request-Method и отвечает разрешёнными источниками, методами и заголовками."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://fastapi.tiangolo.com/tutorial/cors/",
+                "https://fetch.spec.whatwg.org/"
+              ]
+            },
+            {
+              "id": "concept-162",
+              "source_question_ids": [
+                162,
+                163
+              ],
+              "title": "Безопасные и идемпотентные методы",
+              "explanation": "Безопасный метод не предполагает изменения состояния сервера по запросу клиента. Это GET, HEAD, OPTIONS и TRACE. Идемпотентный метод даёт тот же итог на сервере, сколько бы раз ни повторили одинаковый запрос. Это все безопасные методы, а также PUT и DELETE. POST и PATCH идемпотентности не гарантируют.",
+              "example": {
+                "language": "python",
+                "code": "balances = {\"acc-1\": 100}\npayments: list[int] = []\n\n\ndef put_balance(value: int) -> None:\n    balances[\"acc-1\"] = value\n\n\ndef post_payment(amount: int) -> None:\n    payments.append(amount)\n\n\nfor _ in range(3):\n    put_balance(500)\n    post_payment(500)\n\nprint(balances)\nprint(payments)\n\nprocessed: dict[str, int] = {}\n\n\ndef post_payment_once(key: str, amount: int) -> int:\n    if key not in processed:\n        payments.append(amount)\n        processed[key] = len(payments)\n    return processed[key]\n\n\npayments.clear()\nprint([post_payment_once(\"pay-7f3a\", 500) for _ in range(3)], payments)",
+                "output": "{'acc-1': 500}\n[500, 500, 500]\n[1, 1, 1] [500]",
+                "walkthrough": "Установка значения, как в PUT, даёт один итог при любом числе повторов. Добавление, как в POST, создаёт три платежа. Ключ идемпотентности позволяет серверу распознать повтор и вернуть прежний результат."
+              },
+              "table": {
+                "columns": [
+                  "Метод",
+                  "Безопасный",
+                  "Идемпотентный"
+                ],
+                "rows": [
+                  [
+                    "GET, HEAD, OPTIONS, TRACE",
+                    "Да",
+                    "Да"
+                  ],
+                  [
+                    "PUT, DELETE",
+                    "Нет",
+                    "Да"
+                  ],
+                  [
+                    "POST",
+                    "Нет",
+                    "Нет"
+                  ],
+                  [
+                    "PATCH",
+                    "Нет",
+                    "Не гарантируется"
+                  ]
+                ]
+              },
+              "details": "Каждый безопасный метод идемпотентен, но не наоборот. Идемпотентность касается состояния, а не ответа: второй DELETE может вернуть 404. Побочные эффекты вроде логов и метрик не нарушают безопасность, ведь клиент их не запрашивал. Клиенты и прокси вправе автоматически повторять идемпотентные запросы после обрыва соединения. Для POST в платежах применяют ключ идемпотентности с уникальным ограничением в базе.",
+              "common_mistake": "Считать, что идемпотентный метод обязан возвращать одинаковый ответ. Важен итог на сервере: повторный DELETE может вернуть 404, а GET — уже обновлённые данные.",
+              "interview": {
+                "sample_answer": "Безопасные методы — GET, HEAD, OPTIONS и TRACE: клиент не просит ими менять состояние. Идемпотентные — это безопасные плюс PUT и DELETE: повтор одинакового запроса оставляет сервер в том же состоянии. POST не идемпотентен, PATCH не гарантирует этого. Это важно для повторов при таймаутах: GET или PUT можно повторить, а для POST нужен ключ идемпотентности.",
+                "follow_up": "Как сделать создание платежа через POST устойчивым к повторам?",
+                "follow_up_answer": "Клиент генерирует уникальный ключ и шлёт его в заголовке. Сервер сохраняет ключ с результатом под уникальным ограничением и на повтор возвращает сохранённый результат."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "http-06-status-codes",
+          "version": 1,
+          "title": "Коды ответа HTTP",
+          "overview": "Код статуса — первое, что читает клиент, балансировщик и система мониторинга. Точный код помогает клиенту понять, повторять ли запрос, исправлять ли данные или идти на вход. Разберись в успешных ответах, перенаправлениях, ошибках клиента и сервера.",
+          "practice": "Для API заказов подбери коды: заказ создан, список получен, заказ удалён, нет токена, чужой заказ, заказа нет, неверный формат JSON, количество меньше нуля, заказ уже оплачен, упала база данных.",
+          "concepts": [
+            {
+              "id": "concept-148",
+              "source_question_ids": [
+                148,
+                149,
+                150
+              ],
+              "title": "Успешные ответы: 200, 201 и 204",
+              "explanation": "Коды 2xx означают, что запрос успешно получен, понят и принят. 200 OK — общий успех, а смысл тела зависит от метода: для GET это ресурс, для POST — результат действия. 201 Created сообщает, что создан новый ресурс, и обычно содержит заголовок Location с его адресом. 204 No Content — успех без тела ответа.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, Response\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\ntasks: dict[int, str] = {}\n\n\n@app.get(\"/tasks\")\ndef list_tasks() -> dict[int, str]:\n    return tasks\n\n\n@app.post(\"/tasks\", status_code=201)\ndef create_task(task: dict[str, str], response: Response) -> dict[str, int]:\n    task_id = len(tasks) + 1\n    tasks[task_id] = task[\"title\"]\n    response.headers[\"Location\"] = f\"/tasks/{task_id}\"\n    return {\"id\": task_id}\n\n\n@app.delete(\"/tasks/{task_id}\", status_code=204)\ndef delete_task(task_id: int) -> None:\n    tasks.pop(task_id, None)\n\n\nclient = TestClient(app)\ncreated = client.post(\"/tasks\", json={\"title\": \"report\"})\nprint(created.status_code, created.headers[\"location\"], created.json())\nlisted = client.get(\"/tasks\")\nprint(listed.status_code, listed.json())\ndeleted = client.delete(\"/tasks/1\")\nprint(deleted.status_code, deleted.content)",
+                "output": "201 /tasks/1 {'id': 1}\n200 {'1': 'report'}\n204 b''",
+                "walkthrough": "POST вернул 201 и адрес нового ресурса в Location. GET вернул 200 с телом, где ключ стал строкой по правилам JSON. DELETE вернул 204 с пустым телом."
+              },
+              "table": {
+                "columns": [
+                  "Код",
+                  "Когда использовать",
+                  "Тело"
+                ],
+                "rows": [
+                  [
+                    "200 OK",
+                    "Успешный GET, PUT, PATCH или действие с результатом",
+                    "Есть"
+                  ],
+                  [
+                    "201 Created",
+                    "Создан новый ресурс, адрес в Location",
+                    "Обычно созданный ресурс"
+                  ],
+                  [
+                    "202 Accepted",
+                    "Запрос принят, обработка будет позже",
+                    "Обычно ссылка на статус задачи"
+                  ],
+                  [
+                    "204 No Content",
+                    "Успех, возвращать нечего: DELETE, PUT",
+                    "Запрещено"
+                  ]
+                ]
+              },
+              "details": "Ответ 204 по стандарту не может содержать тело, а клиент должен считать его завершённым после заголовков. В FastAPI достаточно указать status_code=204 и вернуть None. 204 на PUT может сопровождаться ETag новой версии. 201 уместен и для PUT, если он создал ресурс. Если создание займёт время и выполняется в фоне, правильнее 202, а не 201.",
+              "common_mistake": "Возвращать 200 с {\"error\": \"...\"} в теле. Клиент, прокси и мониторинг увидят успех, а ошибку придётся искать в теле каждого ответа.",
+              "interview": {
+                "sample_answer": "200 — общий успех, тело зависит от метода. 201 — создан новый ресурс, обычно после POST, и в Location я отдаю его URL. 204 — успех без тела, типичен для DELETE или PUT без возврата данных. Если работа уходит в очередь, отвечаю 202 со ссылкой на статус задачи. В FastAPI код задаю параметром status_code в декораторе.",
+                "follow_up": "Можно ли вернуть тело вместе с 204?",
+                "follow_up_answer": "Нет. Стандарт запрещает тело у 204, и клиенты его проигнорируют или собьются при чтении следующего ответа. Если данные нужны, используют 200."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://fastapi.tiangolo.com/tutorial/response-status-code/"
+              ]
+            },
+            {
+              "id": "concept-151",
+              "source_question_ids": [
+                151,
+                152
+              ],
+              "title": "Перенаправления 3xx",
+              "explanation": "Коды 3xx сообщают, что для завершения запроса клиенту нужно ещё одно действие. Обычно это переход по адресу из заголовка Location. 301 Moved Permanently говорит, что ресурс переехал навсегда и ссылки стоит обновить. 302 Found — временное перенаправление, старый URL продолжает действовать. 304 Not Modified особый: это ответ на условный запрос, кешированная копия ещё актуальна.",
+              "example": {
+                "language": "python",
+                "code": "from http import HTTPStatus\n\nfrom fastapi import FastAPI\nfrom fastapi.responses import RedirectResponse\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n\n@app.get(\"/old-docs\")\ndef old_docs() -> RedirectResponse:\n    return RedirectResponse(\"/docs\", status_code=301)\n\n\n@app.get(\"/login-required\")\ndef login_required() -> RedirectResponse:\n    return RedirectResponse(\"/login\", status_code=302)\n\n\nclient = TestClient(app, follow_redirects=False)\nfor path in (\"/old-docs\", \"/login-required\"):\n    response = client.get(path)\n    code = response.status_code\n    print(code, HTTPStatus(code).phrase, \"->\", response.headers[\"location\"])\nfor code in (304, 307, 308):\n    print(code, HTTPStatus(code).phrase)",
+                "output": "301 Moved Permanently -> /docs\n302 Found -> /login\n304 Not Modified\n307 Temporary Redirect\n308 Permanent Redirect",
+                "walkthrough": "follow_redirects=False позволяет увидеть сам ответ 3xx и заголовок Location. Браузер выполнил бы переход автоматически."
+              },
+              "table": {
+                "columns": [
+                  "Код",
+                  "Срок",
+                  "Метод при переходе"
+                ],
+                "rows": [
+                  [
+                    "301",
+                    "Постоянно",
+                    "POST исторически может стать GET"
+                  ],
+                  [
+                    "302",
+                    "Временно",
+                    "POST исторически может стать GET"
+                  ],
+                  [
+                    "303",
+                    "Ответ лежит по другому адресу",
+                    "Всегда GET"
+                  ],
+                  [
+                    "307",
+                    "Временно",
+                    "Метод и тело сохраняются"
+                  ],
+                  [
+                    "308",
+                    "Постоянно",
+                    "Метод и тело сохраняются"
+                  ]
+                ]
+              },
+              "details": "По RFC 9110 клиент может сменить POST на GET при 301 и 302 по историческим причинам. Чтобы метод и тело гарантированно сохранились, используют 307 и 308. 303 See Other применяют после обработки формы: клиент получает результат через GET, и обновление страницы не повторит POST. 301 кешируется по умолчанию, поэтому ошибочный постоянный редирект трудно отменить у клиентов.",
+              "common_mistake": "Ставить 301 на временный переезд или для API с POST. Браузеры закешируют перенаправление, а POST может превратиться в GET без тела.",
+              "interview": {
+                "sample_answer": "3xx — перенаправления: клиенту нужно выполнить ещё действие, обычно перейти по Location. 301 означает постоянный переезд, его кешируют, а поисковики переносят ссылки. 302 — временный переход, старый URL остаётся основным. Для обоих клиент исторически может сменить POST на GET, поэтому для API со сохранением метода беру 307 или 308. 304 Not Modified отвечает на условный запрос и позволяет не передавать тело повторно.",
+                "follow_up": "Какой код вернуть после успешной отправки HTML-формы, чтобы обновление страницы не повторило POST?",
+                "follow_up_answer": "303 See Other с адресом страницы результата. Браузер перейдёт туда через GET, и это называют шаблоном Post/Redirect/Get."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://docs.python.org/3/library/http.html"
+              ]
+            },
+            {
+              "id": "concept-153",
+              "source_question_ids": [
+                153,
+                158
+              ],
+              "title": "400 Bad Request и 422 Unprocessable Content",
+              "explanation": "Коды 4xx означают ошибку на стороне клиента: повтор того же запроса не поможет, его нужно исправить. 400 Bad Request — общий ответ, когда сервер не может обработать запрос из-за ошибки клиента, например сломанного синтаксиса. 422 Unprocessable Content уточняет случай, когда формат и синтаксис верны, но данные не проходят смысловую проверку. Пример: JSON корректен, но количество товара отрицательное.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\n\nclass OrderIn(BaseModel):\n    quantity: int = Field(gt=0)\n\n\n@app.post(\"/orders\")\ndef create_order(order: OrderIn) -> dict[str, int]:\n    return {\"quantity\": order.quantity}\n\n\n@app.get(\"/orders\")\ndef list_orders(cursor: str | None = None) -> list[int]:\n    if cursor is not None and not cursor.startswith(\"c_\"):\n        raise HTTPException(status_code=400, detail=\"Malformed cursor\")\n    return []\n\n\nclient = TestClient(app)\nbroken = client.post(\n    \"/orders\", content=b'{\"quantity\": ', headers={\"Content-Type\": \"application/json\"}\n)\nprint(broken.status_code, broken.json()[\"detail\"][0][\"type\"])\ninvalid = client.post(\"/orders\", json={\"quantity\": -1})\nprint(invalid.status_code, invalid.json()[\"detail\"][0][\"type\"])\nprint(client.get(\"/orders?cursor=xyz\").status_code)",
+                "output": "422 json_invalid\n422 greater_than\n400",
+                "walkthrough": "FastAPI отвечает 422 на любую ошибку валидации запроса, даже на сломанный JSON. Нарушение правила gt=0 тоже даёт 422. Код 400 здесь возвращает сам обработчик, когда курсор пагинации имеет неверный формат."
+              },
+              "details": "В RFC 9110 код 422 называется Unprocessable Content, раньше он был определён в WebDAV как Unprocessable Entity. Фреймворки выбирают по-разному: FastAPI отвечает 422 на любые ошибки валидации, включая синтаксически неверный JSON, а Django REST Framework — 400. Для клиента важнее единый формат тела ошибки с полем и причиной. Сообщение об ошибке не должно раскрывать внутренние детали: SQL, пути, трассировку.",
+              "common_mistake": "Отвечать 500 на некорректный ввод, потому что исключение валидации не обработано. Ошибка клиента выглядит как сбой сервера и портит мониторинг.",
+              "interview": {
+                "sample_answer": "400 Bad Request — общий код ошибки клиента: запрос неверно сформирован, например сломан синтаксис или параметр в недопустимом формате. 422 Unprocessable Content уточняет, что синтаксис и тип содержимого верны, но данные не проходят проверку, например отрицательное количество. FastAPI возвращает 422 на все ошибки валидации Pydantic, DRF — 400. Главное — стабильный формат ошибки с указанием поля.",
+                "follow_up": "Что вернёт FastAPI на синтаксически сломанный JSON?",
+                "follow_up_answer": "422 с типом ошибки json_invalid. По строгой семантике RFC это ближе к 400, поэтому при необходимости обработчик RequestValidationError можно переопределить."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://fastapi.tiangolo.com/tutorial/handling-errors/"
+              ]
+            },
+            {
+              "id": "concept-154",
+              "source_question_ids": [
+                154
+              ],
+              "title": "401 Unauthorized и 403 Forbidden",
+              "explanation": "401 означает, что запрос не аутентифицирован: учётных данных нет или они недействительны. Клиенту стоит войти заново или обновить токен. 403 означает, что сервер понял запрос и знает, кто вы, но действие запрещено. Повторный вход с теми же правами не поможет.",
+              "example": {
+                "language": "python",
+                "code": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Header, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nTOKENS = {\"t-admin\": \"admin\", \"t-user\": \"user\"}\n\n\ndef current_role(authorization: Annotated[str | None, Header()] = None) -> str:\n    token = (authorization or \"\").removeprefix(\"Bearer \")\n    if token not in TOKENS:\n        raise HTTPException(401, \"Not authenticated\", headers={\"WWW-Authenticate\": \"Bearer\"})\n    return TOKENS[token]\n\n\n@app.delete(\"/users/{user_id}\", status_code=204)\ndef delete_user(user_id: int, role: Annotated[str, Depends(current_role)]) -> None:\n    if role != \"admin\":\n        raise HTTPException(403, \"Forbidden\")\n\n\nclient = TestClient(app)\nanonymous = client.delete(\"/users/5\")\nprint(anonymous.status_code, anonymous.headers[\"www-authenticate\"])\nprint(client.delete(\"/users/5\", headers={\"Authorization\": \"Bearer t-user\"}).status_code)\nprint(client.delete(\"/users/5\", headers={\"Authorization\": \"Bearer t-admin\"}).status_code)",
+                "output": "401 Bearer\n403\n204",
+                "walkthrough": "Без токена зависимость отвечает 401 и заголовком WWW-Authenticate. Обычный пользователь аутентифицирован, но не имеет прав, поэтому получает 403. Администратор выполняет удаление."
+              },
+              "table": {
+                "columns": [
+                  "Ситуация",
+                  "Код"
+                ],
+                "rows": [
+                  [
+                    "Нет токена или cookie",
+                    "401"
+                  ],
+                  [
+                    "Токен истёк или подпись неверна",
+                    "401"
+                  ],
+                  [
+                    "Пользователь известен, но роль не позволяет",
+                    "403"
+                  ],
+                  [
+                    "Чужой объект, существование которого нужно скрыть",
+                    "404"
+                  ]
+                ]
+              },
+              "details": "Название Unauthorized историческое: по смыслу это «не аутентифицирован». RFC 9110 требует отправлять с 401 заголовок WWW-Authenticate со схемой, например Bearer. Если нужно скрыть само существование чужого ресурса, вместо 403 возвращают 404. Проверка прав выполняется на сервере для каждого объекта, а не только на уровне маршрута.",
+              "common_mistake": "Возвращать 403 при отсутствии токена. Клиент решит, что вход не поможет, и не предложит пользователю авторизоваться.",
+              "interview": {
+                "sample_answer": "401 — запрос не аутентифицирован: нет учётных данных или они недействительны, например токен истёк. Вместе с ним отправляется WWW-Authenticate. 403 — личность установлена, но прав на операцию нет, и повторный вход не поможет. Для чужих объектов, существование которых нельзя раскрывать, я возвращаю 404.",
+                "follow_up": "Что вернуть, если пользователь запрашивает чужой заказ по ID?",
+                "follow_up_answer": "Часто 404: так злоумышленник не узнает, существует ли заказ с таким номером. 403 уместен, если существование объекта не секрет."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://fastapi.tiangolo.com/tutorial/security/"
+              ]
+            },
+            {
+              "id": "concept-155",
+              "source_question_ids": [
+                155,
+                156,
+                157
+              ],
+              "title": "404, 405 и 409: ресурс, метод и состояние",
+              "explanation": "404 Not Found — сервер не нашёл представление ресурса или не хочет раскрывать, что он существует. 405 Method Not Allowed — ресурс есть, но не поддерживает этот метод; список разрешённых методов сервер отдаёт в заголовке Allow. 409 Conflict — запрос корректен, но конфликтует с текущим состоянием ресурса. Пример: регистрация с уже занятым email.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nemails = {\"anna@example.com\"}\n\n\n@app.get(\"/users/{email}\")\ndef get_user(email: str) -> dict[str, str]:\n    if email not in emails:\n        raise HTTPException(404, \"User not found\")\n    return {\"email\": email}\n\n\n@app.post(\"/users\", status_code=201)\ndef register(user: dict[str, str]) -> dict[str, str]:\n    if user[\"email\"] in emails:\n        raise HTTPException(409, \"Email already registered\")\n    emails.add(user[\"email\"])\n    return user\n\n\nclient = TestClient(app)\nprint(client.get(\"/users/bob@example.com\").status_code)\nmissing_route = client.get(\"/no-such-path\")\nprint(missing_route.status_code, missing_route.json())\nwrong_method = client.put(\"/users\")\nprint(wrong_method.status_code, wrong_method.headers[\"allow\"])\nduplicate = client.post(\"/users\", json={\"email\": \"anna@example.com\"})\nprint(duplicate.status_code, duplicate.json())",
+                "output": "404\n404 {'detail': 'Not Found'}\n405 POST\n409 {'detail': 'Email already registered'}",
+                "walkthrough": "404 возвращает и обработчик, когда записи нет, и сам FastAPI для неизвестного пути. PUT на /users не объявлен, поэтому FastAPI отвечает 405 с Allow: POST. Занятый email даёт 409."
+              },
+              "details": "Для навсегда удалённого ресурса есть 410 Gone, но в API его используют редко. Если сервер вообще не знает метода, правильнее 501 Not Implemented, а не 405. 409 подходит для нарушений уникальности и переходов состояния: нельзя оплатить отменённый заказ. Проверку уникальности делают ограничением в базе и превращают IntegrityError в 409, иначе гонка двух запросов пропустит дубликат. Для конфликта версий при условных запросах с If-Match есть 412 Precondition Failed.",
+              "common_mistake": "Проверять занятость email через SELECT перед INSERT без уникального индекса. Два одновременных запроса пройдут проверку и создадут дубликат вместо 409.",
+              "interview": {
+                "sample_answer": "404 — ресурс по URL не найден, либо сервер скрывает его существование. 405 — ресурс существует, но метод не поддерживается, и в ответе обязателен заголовок Allow. 409 — запрос конфликтует с текущим состоянием, например email уже занят или заказ уже оплачен. Уникальность я обеспечиваю ограничением в базе, а IntegrityError превращаю в 409.",
+                "follow_up": "Чем 405 отличается от 501 Not Implemented?",
+                "follow_up_answer": "405 — метод известен, но не разрешён для этого ресурса. 501 — сервер вообще не поддерживает такой метод ни для какого ресурса."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://fastapi.tiangolo.com/tutorial/handling-errors/"
+              ]
+            },
+            {
+              "id": "concept-159",
+              "source_question_ids": [
+                159,
+                160
+              ],
+              "title": "Ошибки сервера: 500, 502, 503 и 504",
+              "explanation": "Коды 5xx означают, что запрос мог быть верным, но сервер не справился. 500 Internal Server Error — непредвиденная ошибка, чаще всего необработанное исключение в коде. 502 Bad Gateway — прокси или шлюз получил от вышестоящего сервиса некорректный ответ или не смог к нему подключиться. 503 Service Unavailable — сервис временно не может обрабатывать запросы, а 504 Gateway Timeout — шлюз не дождался ответа вовремя.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nmaintenance = True\n\n\n@app.get(\"/divide\")\ndef divide(a: int, b: int) -> dict[str, float]:\n    return {\"result\": a / b}\n\n\n@app.get(\"/reports\")\ndef reports() -> list[str]:\n    if maintenance:\n        raise HTTPException(503, \"Maintenance\", headers={\"Retry-After\": \"120\"})\n    return []\n\n\nclient = TestClient(app, raise_server_exceptions=False)\ncrash = client.get(\"/divide?a=1&b=0\")\nprint(crash.status_code, crash.text)\nbusy = client.get(\"/reports\")\nprint(busy.status_code, busy.headers[\"retry-after\"])",
+                "output": "500 Internal Server Error\n503 120",
+                "walkthrough": "ZeroDivisionError не обработан, и сервер отвечает 500 без подробностей. Трассировка остаётся в логах, а не уходит клиенту. 503 сообщает о временной недоступности и через Retry-After подсказывает, когда повторить."
+              },
+              "table": {
+                "columns": [
+                  "Код",
+                  "Кто обычно отвечает",
+                  "Типичная причина"
+                ],
+                "rows": [
+                  [
+                    "500",
+                    "Само приложение",
+                    "Необработанное исключение, баг"
+                  ],
+                  [
+                    "502",
+                    "Прокси, например nginx",
+                    "Приложение упало или порвало соединение"
+                  ],
+                  [
+                    "503",
+                    "Приложение или балансировщик",
+                    "Перегрузка, обслуживание, нет живых экземпляров"
+                  ],
+                  [
+                    "504",
+                    "Прокси или шлюз",
+                    "Приложение не ответило за таймаут"
+                  ]
+                ]
+              },
+              "details": "Если uvicorn за nginx не запущен и соединение отклоняется, nginx отвечает 502. Если приложение держит запрос дольше proxy_read_timeout, nginx отвечает 504, хотя приложение может продолжать работу. 503 и 504 обычно временные, и клиенту разумно повторить запрос с паузой, особенно идемпотентный. Ответ 500 не должен раскрывать трассировку и детали окружения: клиенту отдают идентификатор запроса, а подробности пишут в лог.",
+              "common_mistake": "Показывать клиенту текст исключения или включать debug-режим в production. Это раскрывает пути, версии библиотек и иногда фрагменты SQL.",
+              "interview": {
+                "sample_answer": "500 — непредвиденная ошибка в самом приложении, например необработанное исключение. 502 возвращает прокси, когда получил от upstream неверный ответ или не смог подключиться: приложение упало или не запущено. 503 — сервис временно недоступен из-за перегрузки или обслуживания, можно указать Retry-After. 504 — прокси не дождался ответа за таймаут. По коду я сразу понимаю, где искать: в логах приложения или в связке прокси и upstream.",
+                "follow_up": "Запрос дал 504, но операция в базе выполнилась. Как такое возможно?",
+                "follow_up_answer": "Таймаут сработал на прокси, а приложение продолжило работу и завершило транзакцию. Поэтому повторы POST после 504 опасны без ключа идемпотентности."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc9110",
+                "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "http-06-rest",
+          "version": 1,
+          "title": "REST и проектирование API",
+          "overview": "REST задаёт общий язык для API: ресурсы, методы и коды ответов. Понимая его ограничения, ты проектируешь предсказуемые URL и не путаешь архитектурный стиль с форматом JSON.",
+          "practice": "Спроектируй маршруты API магазина для пользователей, заказов и позиций заказа: список, создание, чтение, частичное изменение и удаление. Покажи, где нужен path, где query и как получить заказы текущего пользователя.",
+          "concepts": [
+            {
+              "id": "concept-133",
+              "source_question_ids": [
+                133,
+                165
+              ],
+              "title": "REST и его ограничения",
+              "explanation": "REST — архитектурный стиль, который описал Рой Филдинг в диссертации 2000 года. Это не протокол и не библиотека, а набор ограничений. Система строится вокруг ресурсов с адресами, клиент работает с их представлениями через единый интерфейс, а каждый запрос самодостаточен. REST API — это HTTP API, которое следует этим ограничениям. JSON при этом не обязателен: формат представления выбирается через Content-Type и Accept.",
+              "example": {
+                "language": "python",
+                "code": "import csv\nimport io\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, Header\nfrom fastapi.responses import JSONResponse, PlainTextResponse, Response\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nPRODUCTS = [{\"id\": 1, \"title\": \"Чайник\"}, {\"id\": 2, \"title\": \"Кружка\"}]\n\n\n@app.get(\"/products\")\ndef products(accept: Annotated[str, Header()] = \"application/json\") -> Response:\n    if \"text/csv\" in accept:\n        buffer = io.StringIO()\n        writer = csv.DictWriter(buffer, fieldnames=[\"id\", \"title\"], lineterminator=\"\\n\")\n        writer.writeheader()\n        writer.writerows(PRODUCTS)\n        return PlainTextResponse(buffer.getvalue(), media_type=\"text/csv\")\n    return JSONResponse(PRODUCTS)\n\n\nclient = TestClient(app)\nas_json = client.get(\"/products\")\nprint(as_json.headers[\"content-type\"], as_json.json()[0])\nas_csv = client.get(\"/products\", headers={\"Accept\": \"text/csv\"})\nprint(as_csv.headers[\"content-type\"])\nprint(as_csv.text, end=\"\")",
+                "output": "application/json {'id': 1, 'title': 'Чайник'}\ntext/csv; charset=utf-8\nid,title\n1,Чайник\n2,Кружка",
+                "walkthrough": "Один ресурс /products отдаёт два представления. Клиент выбирает формат заголовком Accept, а сервер сообщает фактический формат в Content-Type. Это и есть согласование содержимого."
+              },
+              "table": {
+                "columns": [
+                  "Ограничение",
+                  "Что означает"
+                ],
+                "rows": [
+                  [
+                    "Клиент-сервер",
+                    "Интерфейс и хранение данных разделены"
+                  ],
+                  [
+                    "Stateless",
+                    "Каждый запрос несёт всё нужное, сессия у клиента"
+                  ],
+                  [
+                    "Кеширование",
+                    "Ответ помечается как кешируемый или нет"
+                  ],
+                  [
+                    "Единый интерфейс",
+                    "Ресурсы по URI, работа через представления и стандартные методы"
+                  ],
+                  [
+                    "Многослойность",
+                    "Клиент не знает, общается ли он с сервером или с прокси"
+                  ],
+                  [
+                    "Код по запросу",
+                    "Необязательно: сервер может передать исполняемый код"
+                  ]
+                ]
+              },
+              "details": "Единый интерфейс включает идентификацию ресурсов, работу через представления, самоописываемые сообщения и HATEOAS — ссылки на следующие действия в ответе. Большинство реальных «REST API» не реализуют HATEOAS, поэтому строго их называют HTTP API в стиле REST. JSON популярен, но REST допускает XML, CSV, HTML, protobuf. REST не равен CRUD: ресурсом может быть и операция, например /payments/{id}/refunds.",
+              "common_mistake": "Называть REST любой API поверх HTTP с JSON, даже если все действия идут через POST /api с полем action. Это RPC-стиль, и он теряет гарантии методов и кеширования.",
+              "interview": {
+                "sample_answer": "REST — архитектурный стиль Роя Филдинга, а не протокол. Его ограничения: клиент-сервер, stateless, кешируемость, единый интерфейс, многослойность и необязательный код по запросу. На практике это ресурсы с понятными URL, стандартные методы и коды ответов. JSON не обязателен: формат определяется через Accept и Content-Type, просто JSON стал стандартом де-факто.",
+                "follow_up": "Что такое HATEOAS и используют ли его на практике?",
+                "follow_up_answer": "Это требование включать в ответ ссылки на связанные ресурсы и доступные действия, чтобы клиент переходил по ним. В публичных API его применяют редко, обычно ограничиваются документацией OpenAPI."
+              },
+              "references": [
+                "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm",
+                "https://www.rfc-editor.org/rfc/rfc9110"
+              ]
+            },
+            {
+              "id": "concept-134",
+              "source_question_ids": [
+                134
+              ],
+              "title": "API endpoint",
+              "explanation": "Endpoint — конкретная точка входа в API: сочетание HTTP-метода и пути, которое обрабатывает одну операцию. GET /orders/{order_id} и PATCH /orders/{order_id} — разные endpoint на одном URL. В FastAPI это называется path operation: функция с декоратором вроде @router.get. Документация OpenAPI описывает API как список таких endpoint.",
+              "example": {
+                "language": "python",
+                "code": "from fastapi import APIRouter\n\nrouter = APIRouter(prefix=\"/api/v1\")\n\n\n@router.get(\"/orders\")\ndef list_orders(status: str | None = None) -> list[dict[str, int]]:\n    return []\n\n\n@router.get(\"/orders/{order_id}\")\ndef get_order(order_id: int) -> dict[str, int]:\n    return {\"id\": order_id}\n\n\n@router.patch(\"/orders/{order_id}\")\ndef update_order(order_id: int) -> dict[str, int]:\n    return {\"id\": order_id}\n\n\nfor route in router.routes:\n    print(*sorted(route.methods), route.path, \"->\", route.name)",
+                "output": "GET /api/v1/orders -> list_orders\nGET /api/v1/orders/{order_id} -> get_order\nPATCH /api/v1/orders/{order_id} -> update_order",
+                "walkthrough": "Каждая строка — отдельный endpoint: метод, путь и функция-обработчик. Два последних используют один шаблон пути, но различаются методом."
+              },
+              "details": "Endpoint определяется методом и шаблоном пути, а query-параметры его не меняют: /orders?status=paid — тот же endpoint, что и /orders. Порядок объявления важен: /users/me нужно объявить раньше /users/{user_id}, иначе первым совпадёт шаблон. Каждый endpoint — отдельная поверхность атаки, поэтому у него явно задаются аутентификация, права и лимиты.",
+              "common_mistake": "Считать URL и endpoint одним и тем же. Один URL с разными методами — несколько endpoint с разными правами и схемами.",
+              "interview": {
+                "sample_answer": "Endpoint — это пара из HTTP-метода и пути, которая выполняет одну операцию API, например POST /api/v1/orders для создания заказа. На одном URL может быть несколько endpoint с разными методами. В FastAPI каждый endpoint — path operation с декоратором, и по ним строится схема OpenAPI. Для каждого endpoint я отдельно определяю схему входа, ответ, коды и права доступа.",
+                "follow_up": "Почему порядок объявления маршрутов в FastAPI может иметь значение?",
+                "follow_up_answer": "Маршруты проверяются по порядку. Если /users/{user_id} объявлен раньше /users/me, запрос /users/me попадёт в первый маршрут."
+              },
+              "references": [
+                "https://fastapi.tiangolo.com/tutorial/first-steps/",
+                "https://fastapi.tiangolo.com/tutorial/path-params/"
+              ]
+            },
+            {
+              "id": "concept-164",
+              "source_question_ids": [
+                164
+              ],
+              "title": "Проектирование REST URL",
+              "explanation": "URL называет ресурс, а действие задаёт метод. Поэтому в пути используют существительные во множественном числе: /users, /orders. Конкретный объект адресуют идентификатором: /orders/{order_id}. Вложенность показывает принадлежность: /users/{user_id}/orders — заказы пользователя. Фильтры, сортировку и пагинацию передают в query.",
+              "example": {
+                "language": "http",
+                "code": "GET    /api/v1/users/{user_id}\nGET    /api/v1/users/{user_id}/orders?status=paid&limit=20\nGET    /api/v1/users/me/orders\nPOST   /api/v1/orders\nGET    /api/v1/orders/{order_id}\nPATCH  /api/v1/orders/{order_id}\nDELETE /api/v1/orders/{order_id}\nPOST   /api/v1/orders/{order_id}/cancellation",
+                "output": "Ресурсы во множественном числе, метод задаёт действие, фильтры в query, действие отмены оформлено как ресурс.",
+                "walkthrough": "Заказ доступен и как вложенный ресурс пользователя, и по своему ID напрямую, чтобы не строить глубокие пути. /users/me опирается на аутентификацию, а не на ID из запроса. Отмена заказа оформлена как создание ресурса cancellation вместо глагола в пути."
+              },
+              "table": {
+                "columns": [
+                  "Плохо",
+                  "Лучше"
+                ],
+                "rows": [
+                  [
+                    "GET /getUser?id=42",
+                    "GET /users/42"
+                  ],
+                  [
+                    "POST /createOrder",
+                    "POST /orders"
+                  ],
+                  [
+                    "GET /users/42/orders/7/items/3",
+                    "GET /order-items/3 или GET /orders/7/items"
+                  ],
+                  [
+                    "POST /orders/7/cancel",
+                    "POST /orders/7/cancellation или PATCH /orders/7 со статусом"
+                  ],
+                  [
+                    "GET /orders/status/paid",
+                    "GET /orders?status=paid"
+                  ]
+                ]
+              },
+              "details": "Обычно хватает одного уровня вложенности, дальше пути становятся хрупкими. Регистр в пути значим, поэтому используют нижний регистр и дефисы. Версию API выносят в префикс /api/v1 или заголовок. Вложенный путь не заменяет проверку прав: /users/42/orders всё равно должен убедиться, что текущий пользователь вправе видеть заказы 42. Для коллекций нужна пагинация, иначе ответ растёт вместе с базой.",
+              "common_mistake": "Доверять user_id из пути или тела как идентичности. Пользователь подставит чужой ID и получит чужие заказы, если сервер не сверит его с токеном.",
+              "interview": {
+                "sample_answer": "Ресурсы называю существительными во множественном числе: /users, /orders, а действие задаю методом. Заказы пользователя — /users/{user_id}/orders, конкретный заказ — /orders/{order_id}, без глубокой вложенности. Фильтры и пагинацию передаю в query. Для текущего пользователя использую /users/me, а идентичность беру из токена. Версию выношу в префикс /api/v1.",
+                "follow_up": "Как оформить в REST действие, которое не укладывается в CRUD, например отмену заказа?",
+                "follow_up_answer": "Либо PATCH с изменением статуса, либо отдельный ресурс-операция: POST /orders/{id}/cancellation. Глагол в пути вроде /cancelOrder ломает единообразие API."
+              },
+              "references": [
+                "https://www.rfc-editor.org/rfc/rfc3986",
+                "https://fastapi.tiangolo.com/tutorial/bigger-applications/"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

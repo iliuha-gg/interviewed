@@ -1,0 +1,627 @@
+{
+  "subject_id": "ci-cd",
+  "questions": [
+    {
+      "id": "bank-466",
+      "version": 1,
+      "source_question_id": 466,
+      "lesson_id": "ci-cd-17-basics",
+      "concept_id": "concept-466",
+      "type": "single_choice",
+      "prompt": "Что такое CI/CD?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Практика автоматической проверки, сборки и доставки изменений кода",
+          "explanation": "Верно. CI отвечает за интеграцию и проверки, CD — за доставку и развёртывание."
+        },
+        {
+          "id": "b",
+          "text": "Сервис хостинга Git-репозиториев с функцией code review и задачами",
+          "explanation": "Это описание GitHub или GitLab как платформы, а не практики CI/CD."
+        },
+        {
+          "id": "c",
+          "text": "Формат контейнера, в который упаковывают приложение перед запуском на сервере",
+          "explanation": "Это Docker image. CI/CD может собирать образы, но им не является."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-467",
+      "version": 1,
+      "source_question_id": 467,
+      "lesson_id": "ci-cd-17-basics",
+      "concept_id": "concept-467",
+      "type": "single_choice",
+      "prompt": "Что означает Continuous Integration?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Автоматическую выкладку каждого коммита сразу в production без участия человека",
+          "explanation": "Это Continuous Deployment. CI касается интеграции и проверок, а не выпуска."
+        },
+        {
+          "id": "b",
+          "text": "Частое слияние небольших изменений в общую ветку с автоматической проверкой",
+          "explanation": "Верно. Цель — держать основную ветку рабочей и находить ошибки сразу."
+        },
+        {
+          "id": "c",
+          "text": "Объединение всех feature-веток в main один раз перед большим релизом",
+          "explanation": "Редкая большая интеграция — ровно то, от чего CI избавляет."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-468",
+      "version": 1,
+      "source_question_id": 468,
+      "lesson_id": "ci-cd-17-basics",
+      "concept_id": "concept-468",
+      "type": "single_choice",
+      "prompt": "Что означает Continuous Delivery?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Каждое изменение автоматически попадает в production сразу после прохождения тестов",
+          "explanation": "Это Continuous Deployment: в нём нет ручного шага перед production."
+        },
+        {
+          "id": "b",
+          "text": "Разработчики отправляют код в репозиторий несколько раз в день",
+          "explanation": "Частые коммиты относятся к практике интеграции, а не к доставке."
+        },
+        {
+          "id": "c",
+          "text": "Каждое изменение автоматически доводится до готового к выпуску состояния",
+          "explanation": "Верно. Артефакт проверен и может быть выпущен в любой момент, решение о выпуске принимает человек."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-469",
+      "version": 1,
+      "source_question_id": 469,
+      "lesson_id": "ci-cd-17-basics",
+      "concept_id": "concept-468",
+      "type": "single_choice",
+      "prompt": "Чем Continuous Delivery отличается от Continuous Deployment?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "В Delivery выпуск в production подтверждает человек, в Deployment он автоматический",
+          "explanation": "Верно. Всё до production автоматизировано в обоих случаях, разница в ручном шаге."
+        },
+        {
+          "id": "b",
+          "text": "Delivery работает только с Docker, а Deployment только с виртуальными машинами",
+          "explanation": "Практики не привязаны к способу запуска приложения."
+        },
+        {
+          "id": "c",
+          "text": "В Delivery тесты не запускаются, а в Deployment запускаются перед выпуском",
+          "explanation": "Обе практики опираются на автоматические проверки."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-470",
+      "version": 1,
+      "source_question_id": 470,
+      "lesson_id": "ci-cd-17-basics",
+      "concept_id": "concept-466",
+      "type": "single_choice",
+      "prompt": "Для чего вообще нужен CI/CD pipeline?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы заменить code review автоматической проверкой и не читать чужой код",
+          "explanation": "Pipeline дополняет review: он не оценивает дизайн решения и читаемость."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы ускорить работу приложения в production за счёт кеширования",
+          "explanation": "Pipeline меняет процесс выпуска, а не производительность самого приложения."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы повторяемо проверять и выпускать изменения, находя ошибки до production",
+          "explanation": "Верно. Pipeline убирает ручные шаги и даёт быструю обратную связь."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-471",
+      "version": 1,
+      "source_question_id": 471,
+      "lesson_id": "ci-cd-17-basics",
+      "concept_id": "concept-471",
+      "type": "single_choice",
+      "prompt": "Какие этапы обычно включает pipeline backend-приложения?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Деплой в production, затем тесты на production-базе, затем линтер",
+          "explanation": "Проверки должны идти до выпуска, а тесты не запускают на production-данных."
+        },
+        {
+          "id": "b",
+          "text": "Линтер, тесты, сборка образа, публикация в registry, деплой",
+          "explanation": "Верно. Порядок идёт от быстрых проверок к дорогим и заканчивается выкладкой."
+        },
+        {
+          "id": "c",
+          "text": "Сборка образа, деплой, затем запуск линтера на собранном образе",
+          "explanation": "Линтер проверяет исходный код и должен идти первым, до деплоя."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-472",
+      "version": 1,
+      "source_question_id": 472,
+      "lesson_id": "ci-cd-17-quality",
+      "concept_id": "concept-472",
+      "type": "single_choice",
+      "prompt": "Что такое линтер?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Инструмент, который запускает тесты и считает покрытие кода",
+          "explanation": "Это pytest и coverage. Линтер код не запускает."
+        },
+        {
+          "id": "b",
+          "text": "Инструмент, который анализирует код без запуска и находит ошибки",
+          "explanation": "Верно. Это статический анализ: неиспользуемые импорты, неопределённые имена, нарушения стиля."
+        },
+        {
+          "id": "c",
+          "text": "Инструмент, который компилирует Python-код в машинный код",
+          "explanation": "Линтер не компилирует код и не влияет на его выполнение."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-473",
+      "version": 1,
+      "source_question_id": 473,
+      "lesson_id": "ci-cd-17-quality",
+      "concept_id": "concept-472",
+      "type": "single_choice",
+      "prompt": "Для чего используют Ruff, Flake8 или Pylint?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для управления зависимостями и виртуальными окружениями проекта",
+          "explanation": "Это задачи pip, uv или Poetry, а не линтеров."
+        },
+        {
+          "id": "b",
+          "text": "Для проверки типов во время выполнения программы в production",
+          "explanation": "Эти инструменты работают до запуска кода, а не в production."
+        },
+        {
+          "id": "c",
+          "text": "Для статической проверки кода на ошибки и нарушения стиля",
+          "explanation": "Верно. Это линтеры, Ruff ещё и заменяет многие плагины Flake8."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-474",
+      "version": 1,
+      "source_question_id": 474,
+      "lesson_id": "ci-cd-17-quality",
+      "concept_id": "concept-474",
+      "type": "single_choice",
+      "prompt": "Что такое форматтер кода?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Инструмент, который автоматически приводит код к единому стилю",
+          "explanation": "Верно. Он меняет отступы, переносы и кавычки, но не поведение программы."
+        },
+        {
+          "id": "b",
+          "text": "Инструмент, который находит логические ошибки и сообщает о них",
+          "explanation": "Поиск проблем — задача линтера и тестов. Форматтер работает только с оформлением."
+        },
+        {
+          "id": "c",
+          "text": "Инструмент, который переименовывает переменные в более понятные",
+          "explanation": "Форматтер не меняет имена и смысл кода."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-475",
+      "version": 1,
+      "source_question_id": 475,
+      "lesson_id": "ci-cd-17-quality",
+      "concept_id": "concept-474",
+      "type": "single_choice",
+      "prompt": "Для чего используют Black?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для поиска уязвимостей в зависимостях проекта",
+          "explanation": "Это задача сканеров вроде pip-audit, а не форматтера."
+        },
+        {
+          "id": "b",
+          "text": "Для проверки соответствия кода аннотациям типов",
+          "explanation": "Проверку типов делает mypy или pyright."
+        },
+        {
+          "id": "c",
+          "text": "Для автоматического форматирования Python-кода",
+          "explanation": "Верно. В CI его запускают с --check, чтобы проверить оформление."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-476",
+      "version": 1,
+      "source_question_id": 476,
+      "lesson_id": "ci-cd-17-quality",
+      "concept_id": "concept-476",
+      "type": "single_choice",
+      "prompt": "Зачем запускать автоматические тесты перед деплоем?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы ускорить сборку Docker image за счёт кеша тестов",
+          "explanation": "Тесты не влияют на кеш слоёв образа."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы найти регрессии до того, как их увидят пользователи",
+          "explanation": "Верно. Красный тест останавливает pipeline, и сломанный код не выходит в production."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы заполнить production-базу тестовыми данными",
+          "explanation": "Тесты используют отдельную базу и не должны трогать production."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-477",
+      "version": 1,
+      "source_question_id": 477,
+      "lesson_id": "ci-cd-17-quality",
+      "concept_id": "concept-476",
+      "type": "single_choice",
+      "prompt": "Что делать, если один из тестов не прошёл?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Остановить выпуск, разобрать лог, воспроизвести падение и исправить причину",
+          "explanation": "Верно. Причиной может быть код, устаревший тест, flaky-тест или окружение."
+        },
+        {
+          "id": "b",
+          "text": "Перезапускать pipeline, пока тест случайно не пройдёт, и затем деплоить",
+          "explanation": "Так прячут настоящую ошибку или нестабильность, и она уходит в production."
+        },
+        {
+          "id": "c",
+          "text": "Пометить тест как skip и выпустить релиз, а разобраться потом",
+          "explanation": "Отключение теста снимает защиту именно там, где найдена проблема."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-478",
+      "version": 1,
+      "source_question_id": 478,
+      "lesson_id": "ci-cd-17-delivery",
+      "concept_id": "concept-478",
+      "type": "single_choice",
+      "prompt": "Зачем собирать Docker image в CI/CD?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы тесты внутри CI выполнялись быстрее, чем без контейнера",
+          "explanation": "Контейнер не ускоряет тесты. Цель сборки — артефакт для выпуска."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы на сервере не требовалось подключение к registry",
+          "explanation": "Наоборот, сервер скачивает собранный образ из registry."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы получить один проверенный артефакт и выкатывать его везде",
+          "explanation": "Верно. Образ собран из конкретного коммита в чистом окружении и одинаков во всех окружениях."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-479",
+      "version": 1,
+      "source_question_id": 479,
+      "lesson_id": "ci-cd-17-delivery",
+      "concept_id": "concept-479",
+      "type": "single_choice",
+      "prompt": "Что такое Docker Registry?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Сервис для хранения и раздачи Docker images по имени и тегу",
+          "explanation": "Верно. CI делает docker push в registry, сервер делает docker pull."
+        },
+        {
+          "id": "b",
+          "text": "Локальный список запущенных контейнеров на конкретном хосте",
+          "explanation": "Этот список показывает docker ps, registry с ним не связан."
+        },
+        {
+          "id": "c",
+          "text": "Файл с описанием сервисов, сетей и томов приложения",
+          "explanation": "Это compose.yaml для Docker Compose."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-480",
+      "version": 1,
+      "source_question_id": 480,
+      "lesson_id": "ci-cd-17-delivery",
+      "concept_id": "concept-479",
+      "type": "single_choice",
+      "prompt": "Куда можно загрузить готовый Docker image?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "В Git-репозиторий проекта как бинарный файл рядом с кодом",
+          "explanation": "Git не предназначен для хранения образов, и docker pull оттуда не работает."
+        },
+        {
+          "id": "b",
+          "text": "В registry: Docker Hub, GHCR, GitLab Registry, Amazon ECR",
+          "explanation": "Верно. Это сервисы, поддерживающие docker push и docker pull."
+        },
+        {
+          "id": "c",
+          "text": "В PyPI, чтобы сервер установил его командой pip install",
+          "explanation": "PyPI хранит Python-пакеты, а не Docker images."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-481",
+      "version": 1,
+      "source_question_id": 481,
+      "lesson_id": "ci-cd-17-delivery",
+      "concept_id": "concept-481",
+      "type": "single_choice",
+      "prompt": "Как обновить приложение на сервере после успешного pipeline?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Сделать git pull на сервере и собрать образ прямо там из актуальной ветки main",
+          "explanation": "В production попадает не тот артефакт, который прошёл тесты, а сборка нагружает сервер."
+        },
+        {
+          "id": "b",
+          "text": "Скопировать изменённые .py-файлы по scp в работающий контейнер",
+          "explanation": "Изменения не попадут в образ и исчезнут при пересоздании контейнера."
+        },
+        {
+          "id": "c",
+          "text": "Удалить базу данных и контейнеры, затем поднять всё с нуля",
+          "explanation": "Так теряются данные. Обновление кода не требует пересоздания базы."
+        },
+        {
+          "id": "d",
+          "text": "Скачать образ с новым тегом, применить миграции и перезапустить сервис",
+          "explanation": "Верно. После перезапуска нужно проверить health check."
+        }
+      ],
+      "correct_option_id": "d"
+    },
+    {
+      "id": "bank-482",
+      "version": 1,
+      "source_question_id": 482,
+      "lesson_id": "ci-cd-17-github-actions",
+      "concept_id": "concept-482",
+      "type": "single_choice",
+      "prompt": "Что такое GitHub Actions?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Журнал действий пользователей в репозитории для аудита",
+          "explanation": "Аудит событий — отдельная функция, она не запускает код."
+        },
+        {
+          "id": "b",
+          "text": "Встроенная в GitHub платформа CI/CD и автоматизации",
+          "explanation": "Верно. Она запускает workflow по событиям репозитория на runners."
+        },
+        {
+          "id": "c",
+          "text": "Хостинг Docker-контейнеров для production-приложений",
+          "explanation": "GitHub Actions выполняет задачи CI/CD, а не хостит приложения."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-483",
+      "version": 1,
+      "source_question_id": 483,
+      "lesson_id": "ci-cd-17-github-actions",
+      "concept_id": "concept-482",
+      "type": "single_choice",
+      "prompt": "Что такое GitHub Actions workflow?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Одна shell-команда, которую GitHub выполняет после каждого коммита",
+          "explanation": "Команда — это step. Workflow объединяет jobs со многими шагами."
+        },
+        {
+          "id": "b",
+          "text": "Готовый переиспользуемый шаг, например actions/checkout",
+          "explanation": "Это action, который вызывают через uses внутри workflow."
+        },
+        {
+          "id": "c",
+          "text": "Автоматический процесс в YAML из jobs, запускаемый событием",
+          "explanation": "Верно. Например, workflow CI запускается на pull request."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-484",
+      "version": 1,
+      "source_question_id": 484,
+      "lesson_id": "ci-cd-17-github-actions",
+      "concept_id": "concept-484",
+      "type": "single_choice",
+      "prompt": "Для чего используется файл .github/workflows/*.yml?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Для описания workflow: событий запуска, прав и jobs со шагами",
+          "explanation": "Верно. GitHub автоматически находит такие файлы в этом каталоге."
+        },
+        {
+          "id": "b",
+          "text": "Для хранения секретов репозитория в зашифрованном виде",
+          "explanation": "Секреты хранятся в настройках GitHub, а не в файлах репозитория."
+        },
+        {
+          "id": "c",
+          "text": "Для настройки сервисов Docker Compose, которые запускаются на production-сервере",
+          "explanation": "Это compose.yaml. Workflow может его использовать, но им не является."
+        }
+      ],
+      "correct_option_id": "a"
+    },
+    {
+      "id": "bank-485",
+      "version": 1,
+      "source_question_id": 485,
+      "lesson_id": "ci-cd-17-github-actions",
+      "concept_id": "concept-485",
+      "type": "single_choice",
+      "prompt": "Что такое Secrets в GitHub Actions?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Скрытые от посторонних workflow-файлы, лежащие в отдельной приватной ветке репозитория",
+          "explanation": "Файлы в Git — не секреты: их видит любой с доступом к репозиторию."
+        },
+        {
+          "id": "b",
+          "text": "Зашифрованные значения в настройках, доступные workflow и скрытые в логах",
+          "explanation": "Верно. К ним обращаются через secrets.ИМЯ, а в логах они заменены на ***."
+        },
+        {
+          "id": "c",
+          "text": "Стандартные переменные окружения вроде GITHUB_SHA и GITHUB_REF, которые GitHub задаёт для каждого запуска",
+          "explanation": "Автоматически создаётся только GITHUB_TOKEN. Секреты задаёт владелец репозитория."
+        }
+      ],
+      "correct_option_id": "b"
+    },
+    {
+      "id": "bank-486",
+      "version": 1,
+      "source_question_id": 486,
+      "lesson_id": "ci-cd-17-delivery",
+      "concept_id": "concept-486",
+      "type": "single_choice",
+      "prompt": "Что делать, если после деплоя приложение перестало работать?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Зайти на сервер и исправить код прямо в работающем контейнере",
+          "explanation": "Правка не проходит тесты, её нет в Git, и следующий деплой её сотрёт."
+        },
+        {
+          "id": "b",
+          "text": "Отладить проблему на production, не меняя версию, пока не найдётся ошибка",
+          "explanation": "Всё это время пользователи получают ошибки. Сначала нужно восстановить сервис."
+        },
+        {
+          "id": "c",
+          "text": "Восстановить сервис откатом, затем разобрать причину по логам и метрикам",
+          "explanation": "Верно. Исправление потом выпускают через обычный pipeline с тестом."
+        }
+      ],
+      "correct_option_id": "c"
+    },
+    {
+      "id": "bank-487",
+      "version": 1,
+      "source_question_id": 487,
+      "lesson_id": "ci-cd-17-delivery",
+      "concept_id": "concept-487",
+      "type": "single_choice",
+      "prompt": "Как реализовать rollback на предыдущую рабочую версию приложения?",
+      "code": null,
+      "options": [
+        {
+          "id": "a",
+          "text": "Выкатить предыдущий неизменяемый образ при обратно совместимой схеме БД",
+          "explanation": "Верно. В Kubernetes это kubectl rollout undo, в Compose — деплой прошлого тега."
+        },
+        {
+          "id": "b",
+          "text": "Восстановить базу из последнего ночного бэкапа и перезапустить текущую версию приложения",
+          "explanation": "Так теряются данные за день, а сломанный код остаётся."
+        },
+        {
+          "id": "c",
+          "text": "Пересобрать тег latest из старого коммита и надеяться на совпадение",
+          "explanation": "Пересборка даёт другой артефакт, а latest не указывает на конкретную версию."
+        }
+      ],
+      "correct_option_id": "a"
+    }
+  ],
+  "extra_practice": []
+}

@@ -1,0 +1,71 @@
+# --- Секреты и приватная конфигурация (никогда не коммитить) ---
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.jks
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+
+# --- Базы данных, дампы и резервные копии ---
+backups/
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+pgdata/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- Frontend ---
+node_modules/
+frontend/dist/
+frontend/.tools/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/.vite/
+
+# --- Логи и временные файлы ---
+*.log
+*.tmp
+*.swp
+tmp/
+
+# --- IDE и ОС ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Конвейер контента: временные файлы ---
+content/manifest.lock
+content/batches/
+content/drafts/.*.tmp
