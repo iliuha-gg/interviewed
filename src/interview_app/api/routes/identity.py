@@ -12,6 +12,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from interview_app.core.config import get_settings
+from interview_app.core.security import client_ip
 from interview_app.db.session import get_session
 from interview_app.modules.control.access import is_owner
 from interview_app.modules.control.models import AdminAssignment
@@ -76,7 +77,7 @@ async def limit_login(request: Request) -> None:
     if getattr(state, "login_window", None) != window:
         state.login_window = window
         state.login_counts = {}
-    ip = request.client.host if request.client else "unknown"
+    ip = client_ip(request.scope)
     counts = state.login_counts
     limit = get_settings().login_rate_limit
     if counts.get(ip, 0) >= limit or (ip not in counts and len(counts) >= 10000):

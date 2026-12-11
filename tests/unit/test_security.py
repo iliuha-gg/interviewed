@@ -147,3 +147,21 @@ def test_audit_redacts_secrets() -> None:
     assert value["initData"] == value["nested"]["bot_token"] == "***"
     assert value["nested"]["code"] == "***" and value["nested"]["keep"] == "ok"
     assert value["perms"] == ["a", "b"] and len(value["long"]) == 501
+
+
+def test_client_ip_uses_configured_proxy_header(env: pytest.MonkeyPatch) -> None:
+    """Fly.io: адрес из Fly-Client-IP; без настройки заголовок игнорируется."""
+    from interview_app.core.security import client_ip
+
+    scope = {
+        "type": "http",
+        "client": ("10.0.0.1", 1234),
+        "headers": [(b"fly-client-ip", b"203.0.113.7")],
+    }
+    get_settings.cache_clear()
+    assert client_ip(scope) == "10.0.0.1"  # по умолчанию — только TCP-адрес
+    env.setenv("APP_CLIENT_IP_HEADER", "Fly-Client-IP")
+    get_settings.cache_clear()
+    assert client_ip(scope) == "203.0.113.7"
+    assert client_ip({**scope, "headers": []}) == "10.0.0.1"
+    get_settings.cache_clear()

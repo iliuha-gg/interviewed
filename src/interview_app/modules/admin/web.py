@@ -21,6 +21,7 @@ from starlette.types import Scope
 
 from interview_app.api.routes.identity import DB
 from interview_app.core.config import get_settings
+from interview_app.core.security import client_ip
 from interview_app.modules.admin import content, reports, security, transfer
 from interview_app.modules.admin.models import BrowserSession, EditorialRecord, Staff
 from interview_app.modules.identity.models import User, UserSession
@@ -222,9 +223,7 @@ async def login(request: Request, db: DB) -> Response:
     password = f.get("password", "")
     if len(name) > 64 or len(password) > 256:
         raise PanelError("Некорректные реквизиты", 401)
-    token, status = await security.login(
-        db, name, password, request.client.host if request.client else "local"
-    )
+    token, status = await security.login(db, name, password, client_ip(request.scope))
     if not token:
         return render(
             request,

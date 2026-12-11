@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     broadcast_worker: bool = False
     broadcast_rate: int = Field(20, ge=1, le=30)
     broadcast_idle_seconds: int = Field(3600, ge=10, le=86400)
+    # Заголовок с адресом клиента, который выставляет прокси хостинга
+    # (Fly.io: Fly-Client-IP). Только если прокси перезаписывает его всегда.
+    client_ip_header: str | None = Field(None, pattern=r"^[A-Za-z0-9-]{1,64}$")
     # Production: собранный frontend (frontend/dist) раздаётся этим же процессом.
     static_dir: Path | None = None
     # Версия сборки (git SHA или тег), задаётся при сборке образа.
@@ -89,7 +92,13 @@ class Settings(BaseSettings):
         token = self.bot_token.get_secret_value().encode()
         return hmac.new(token, b"interview-webhook", "sha256").hexdigest()
 
-    @field_validator("owner_telegram_id", "bot_username", "static_dir", mode="before")
+    @field_validator(
+        "owner_telegram_id",
+        "bot_username",
+        "static_dir",
+        "client_ip_header",
+        mode="before",
+    )
     @classmethod
     def empty_owner(cls, value: object) -> object:
         """Пустая строка в окружении означает «владелец не задан»."""

@@ -11,6 +11,8 @@ from fastapi.responses import JSONResponse
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from interview_app.core.config import get_settings
+
 API_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
@@ -102,6 +104,17 @@ async def _empty() -> Message:
     return {"type": "http.request", "body": b""}
 
 
+def client_ip(scope: Scope) -> str:
+    """Адрес клиента: заголовок прокси хостинга (если настроен) или TCP-адрес."""
+    name = get_settings().client_ip_header
+    if name:
+        value = Headers(scope=scope).get(name, "").strip()
+        if value and len(value) <= 64:
+            return value
+    client = scope.get("client")
+    return client[0] if client else "unknown"
+
+
 class WriteLimit:
     """Скользящее окно для POST/PUT/DELETE API на сессию (или адрес) в процессе.
 
@@ -124,8 +137,7 @@ class WriteLimit:
         auth = Headers(scope=scope).get("authorization", "")
         if auth:
             return hashlib.sha256(auth.encode()).hexdigest()
-        client = scope.get("client")
-        return "ip:" + (client[0] if client else "unknown")
+        return "ip:" + client_ip(scope)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Пропускает чтение и служебные пути, считает изменяющие запросы."""

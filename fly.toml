@@ -1,0 +1,41 @@
+# Fly.io: одна постоянно работающая машина (отправитель рассылок живёт в процессе).
+# Секреты (APP_DATABASE_URL, APP_BOT_TOKEN, APP_OWNER_TELEGRAM_ID, ...) задаются
+# через `fly secrets`, не здесь. Руководство: docs/DEPLOYMENT.md.
+app = "interviewed"
+primary_region = "fra"
+kill_signal = "SIGTERM"
+kill_timeout = 30
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  release_command = "migrate"   # миграции до переключения на новую версию
+
+[env]
+  APP_BROADCAST_WORKER = "true"
+  APP_CLIENT_IP_HEADER = "Fly-Client-IP"
+  APP_DATABASE_POOL_SIZE = "3"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 150
+    hard_limit = 200
+
+  # Частая проверка не обращается к БД, иначе Neon Free никогда не уснёт.
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health/live"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
