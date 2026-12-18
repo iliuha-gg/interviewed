@@ -18,8 +18,15 @@ production-oriented FastAPI + PostgreSQL + React application.
 
 </div>
 
-> **Status:** pre-release. A link to the live bot will be added after the first
-> production deployment. The learning content and interface are in Russian.
+## Live Demo
+
+Try the application directly in Telegram:
+
+[🚀 Launch interviewed](https://t.me/interviewed_app?startapp)
+
+Telegram bot: [@interviewed_app](https://t.me/interviewed_app)
+
+> **Status:** pre-release. The learning content and interface are in Russian.
 
 <p align="center">
   <img src="frontend/screenshots/light/home.png" width="200" alt="Home screen">
