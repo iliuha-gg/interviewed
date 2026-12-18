@@ -50,8 +50,8 @@ def origin(url: str) -> str:
     return parts.scheme + "://" + parts.netloc
 
 
-def plan(webapp: str, secret: str, prefix: str) -> list[tuple[str, dict]]:
-    """Вызовы Bot API, которые приводят бота к нужному состоянию."""
+def plan(webapp: str, prefix: str) -> list[tuple[str, dict]]:
+    """Формирует открытый план настройки без токенов и ключей."""
     return [
         (
             "setMyCommands",
@@ -76,7 +76,7 @@ def plan(webapp: str, secret: str, prefix: str) -> list[tuple[str, dict]]:
             "setWebhook",
             {
                 "url": origin(webapp) + prefix + "/telegram/webhook",
-                "secret_token": secret,
+                "secret_token": "***",
                 "allowed_updates": ["message"],
                 "drop_pending_updates": True,
             },
@@ -109,14 +109,18 @@ def main() -> None:
         return
     if not webapp.startswith("https://"):
         sys.exit("Задайте APP_WEBAPP_URL c https:// — Telegram не открывает HTTP")
-    # Совпадает с Settings.webhook_secret: backend сверяет этот заголовок.
-    if args.dry_run:
-        for method, payload in plan(webapp, "***", prefix):
+    for method, payload in plan(webapp, prefix):
+        if args.dry_run:
             print(method, json.dumps(payload, ensure_ascii=False))
-        return
-    secret = hmac.new(token.encode(), b"interview-webhook", "sha256").hexdigest()
-    for method, payload in plan(webapp, secret, prefix):
-        call(token, method, payload)
+            continue
+        if method == "setWebhook":
+            # Совпадает с Settings.webhook_secret. Секрет нужен только при отправке.
+            secret = hmac.new(
+                token.encode(), b"interview-webhook", "sha256"
+            ).hexdigest()
+            call(token, method, {**payload, "secret_token": secret})
+        else:
+            call(token, method, payload)
         print(method, "— готово")
 
 

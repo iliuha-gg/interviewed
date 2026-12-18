@@ -107,3 +107,33 @@ def test_setup_preview_never_prints_credentials(
     assert secret and secret not in output.out + output.err
     assert token not in output.out + output.err
     assert '"secret_token": "***"' in output.out
+
+
+def test_setup_sends_secret_only_to_webhook(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Секрет отправляется только при установке webhook и совпадает с серверным."""
+    import runpy
+    from pathlib import Path
+
+    token = "123456:setup-only"
+    monkeypatch.setenv("APP_BOT_TOKEN", token)
+    monkeypatch.setenv("APP_WEBAPP_URL", WEBAPP)
+    monkeypatch.setattr("sys.argv", ["telegram_setup.py"])
+    script = Path(__file__).resolve().parents[2] / "scripts/telegram_setup.py"
+    main = runpy.run_path(str(script))["main"]
+    sent: list[tuple[str, dict[str, object]]] = []
+
+    def record(_: str, method: str, payload: dict[str, object]) -> None:
+        sent.append((method, payload))
+
+    monkeypatch.setitem(main.__globals__, "call", record)
+    main()
+    secret = Settings(_env_file=None).webhook_secret
+    assert secret
+    assert [(m, p["secret_token"]) for m, p in sent if "secret_token" in p] == [
+        ("setWebhook", secret)
+    ]
+    output = capsys.readouterr()
+    assert secret not in output.out + output.err
+    assert token not in output.out + output.err
