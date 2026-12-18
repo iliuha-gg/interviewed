@@ -4,6 +4,7 @@
 !.env.example
 *.env
 secrets/
+.neon
 *.pem
 *.key
 *.p12
