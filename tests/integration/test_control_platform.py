@@ -179,7 +179,8 @@ async def test_access_request_notifies_owner_once(ops: Stand) -> None:
     await stand.client.put(
         "control/access/policy", headers=owner, json={"access_mode": "approval"}
     )
-    user = await stand.login(new_id())
+    applicant = new_id()
+    user = await stand.login(applicant)
     for _ in range(2):
         res = await stand.client.post(
             "access/request", headers=user, json={"note": "Хочу готовиться"}
@@ -191,11 +192,13 @@ async def test_access_request_notifies_owner_once(ops: Stand) -> None:
                 text(
                     "SELECT b.status, d.telegram_id FROM control_broadcasts b"
                     " JOIN control_deliveries d ON d.broadcast_id = b.id"
-                    " WHERE b.request_key LIKE 'access-%' AND b.created_by = 0"
-                )
+                    " JOIN users u ON b.request_key = 'access-' || u.id::text"
+                    " WHERE u.telegram_id = :applicant AND b.created_by = 0"
+                ),
+                {"applicant": applicant},
             )
         ).all()
-    assert [(r.status, r.telegram_id) for r in rows][-1:] == [("sending", stand.owner)]
+    assert rows == [("sending", stand.owner)]
 
 
 async def test_feature_flags(ops: Stand) -> None:

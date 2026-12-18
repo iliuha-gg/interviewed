@@ -94,7 +94,17 @@ async def test_write_rate_limit_per_session(env: pytest.MonkeyPatch) -> None:
         assert read.status_code == 404  # чтение не ограничивается
 
 
-def test_production_requires_explicit_hosts_and_bot() -> None:
+def test_production_requires_explicit_hosts_and_bot(env: pytest.MonkeyPatch) -> None:
+    # _env_file=None отключает файл, но не переменные процесса CI.
+    for key in (
+        "DATABASE_URL",
+        "BOT_TOKEN",
+        "WEBAPP_URL",
+        "ALLOWED_HOSTS",
+        "DEV_AUTH",
+        "DEBUG",
+    ):
+        env.delenv(f"APP_{key}", raising=False)
     with pytest.raises(ValidationError):
         Settings(_env_file=None, env="production")
     base = {
@@ -165,3 +175,12 @@ def test_client_ip_uses_configured_proxy_header(env: pytest.MonkeyPatch) -> None
     assert client_ip(scope) == "203.0.113.7"
     assert client_ip({**scope, "headers": []}) == "10.0.0.1"
     get_settings.cache_clear()
+
+
+def test_editor_only_exposes_public_errors() -> None:
+    """Редактор видит подсказки, но не внутренние ошибки обработки документа."""
+    from interview_app.modules.admin.content import ContentError, error_message
+
+    assert error_message(ContentError("Проверьте ID")) == "Проверьте ID"
+    assert "private" not in error_message(ValueError("private"))
+    assert len(error_message(ContentError("a" * 601))) == 600

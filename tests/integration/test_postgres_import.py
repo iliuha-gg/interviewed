@@ -20,8 +20,10 @@ from interview_app.modules.catalog.models import (
     Lesson,
     SourceQuestion,
     Subject,
-    TestQuestion,
     TheoryConcept,
+)
+from interview_app.modules.catalog.models import (
+    TestQuestion as CatalogQuestion,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -71,7 +73,7 @@ async def test_repeatable_import_and_public_api(
                     select(func.count()).select_from(TheoryConcept)
                 ),
                 "test_questions": await session.scalar(
-                    select(func.count()).select_from(TestQuestion)
+                    select(func.count()).select_from(CatalogQuestion)
                 ),
             }
             assert counts == {
