@@ -15,9 +15,9 @@
 
 ```bash
 source .venv/bin/activate
-python -m pip install '.[dev]'
+python -m pip install -c constraints.txt '.[dev]'
 cp -n .env.example .env
-docker compose up -d postgres
+docker compose up -d --wait postgres
 alembic upgrade head
 interview-import-content
 uvicorn interview_app.main:app --reload
@@ -341,7 +341,7 @@ source .venv/bin/activate
 if [[ ! -f .env && -z "${APP_DATABASE_URL:-}" ]]; then
   export APP_DATABASE_URL='postgresql+asyncpg://interview_app@127.0.0.1:5432/interview_app'
 fi
-python -m pip install '.[dev]'
+python -m pip install -c constraints.txt '.[dev]'
 alembic upgrade head
 interview-admin owner
 uvicorn interview_app.main:app --app-dir src --host 127.0.0.1 --port 8000

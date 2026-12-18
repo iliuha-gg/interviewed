@@ -5,7 +5,10 @@
 !alembic.ini
 !alembic/
 !src/
-!source_materials/source_materials/
+!source_materials/source_materials/course.json
+!source_materials/source_materials/questions.json
+!source_materials/source_materials/theory/*.json
+!source_materials/source_materials/tests/*.json
 !scripts/telegram_setup.py
 !scripts/audit_retention.py
 !docker/entrypoint.sh

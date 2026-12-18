@@ -156,8 +156,9 @@ independently penetration-tested.
 | End-to-end | Playwright on Chromium and WebKit, against an isolated test server with a fake Telegram SDK |
 | Container | Image build, migrations, import, health and header smoke tests, graceful shutdown, Trivy |
 
-The [CI workflow](../.github/workflows/interviewed-ci.yml) runs all of the above on every pull
-request, with read-only permissions and no secrets. Deployment is a separate
+The [CI workflow](../.github/workflows/interviewed-ci.yml) runs these checks on
+pushes to main and pull requests that touch this project or its workflow,
+with read-only permissions and no secrets. Deployment is a separate
 workflow: it is started manually, needs an approval and only deploys commits that
 passed CI. Details are in [`docs/CI_CD.md`](docs/CI_CD.md).
 
@@ -183,33 +184,42 @@ users with no pauses. Methodology and limitations are in
 
 ## Getting started
 
-You need Python 3.14, Node.js 24, and either PostgreSQL 16+ or Docker.
+Use Python 3.14, Node.js 24 and Docker Compose. For a native PostgreSQL 17+
+installation, see [local development](docs/DEVELOPMENT.md).
 
 ```bash
 git clone https://github.com/iliuha-gg/Illia_Hryb_Projects.git && cd Illia_Hryb_Projects/telegram_interview_app
-cp .env.example .env                       # local settings, never committed
-docker compose up -d                       # local PostgreSQL
+cp -n .env.example .env                    # local settings, never committed
+docker compose up -d --wait postgres       # local PostgreSQL
 
 python3.14 -m venv .venv
-.venv/bin/pip install -c constraints.txt -e ".[dev]"
+.venv/bin/pip install -c constraints.txt ".[dev]"
 .venv/bin/alembic upgrade head
 .venv/bin/interview-import-content         # imports the course; safe to rerun
-.venv/bin/uvicorn interview_app.main:app --app-dir src --reload
-
-cd frontend && npm ci && npm run dev       # Mini App on http://127.0.0.1:5173
+.venv/bin/uvicorn interview_app.main:app --app-dir src --port 8178 --reload
 ```
 
-To run the checks:
+For local browser sign-in, set `APP_DEV_AUTH=true` in your development
+`.env` only. Start the frontend in a second terminal from
+`telegram_interview_app`. Vite proxies API requests to port 8178.
+
+```bash
+cd frontend && npm ci && npm run dev       # http://127.0.0.1:5173
+```
+
+Run the checks from `telegram_interview_app`. The integration suite resets
+the schema in the disposable test database.
 
 ```bash
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
-TEST_DATABASE_URL=postgresql+asyncpg://interview_test:change_me_test@127.0.0.1:5432/interview_app_test \
+docker compose --profile test up -d --wait postgres-test
+APP_DEV_AUTH=false TEST_DATABASE_URL=postgresql+asyncpg://interview_test:change_me_test@127.0.0.1:54330/interview_app_test \
   .venv/bin/pytest
 (cd source_materials/source_materials && ../../.venv/bin/python validate.py --release)
 cd frontend && npm run lint && npm run typecheck && npm test
 ```
 
-All settings use the `APP_` prefix and are documented in
+Backend settings use the `APP_` prefix and are documented in
 [`.env.example`](.env.example). The local development guide is
 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (in Russian); it also explains how
 to start the isolated test server that the Playwright tests (`npm run test:e2e`)
@@ -218,7 +228,8 @@ need.
 ### Run the production image locally
 
 ```bash
-cp deploy/prod.env.example .env.production   # fill in; never committed
+cp -n deploy/prod.env.example .env.production   # fill in locally
+docker compose -f compose.prod.yml --env-file .env.production build app
 docker compose -f compose.prod.yml --env-file .env.production up -d db
 docker compose -f compose.prod.yml --env-file .env.production run --rm migrate
 docker compose -f compose.prod.yml --env-file .env.production run --rm import

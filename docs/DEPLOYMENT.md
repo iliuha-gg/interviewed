@@ -16,10 +16,10 @@ PostgreSQL. Отправитель рассылок — фоновая зада�
 согласованных доменов и CSP; выигрыша по стоимости нет — бандл маленький
 (≈ 131 КБ gzip), а файлы с хешем кэшируются год.
 
-Образ: многоступенчатая сборка (node → venv → `python:3.14-slim`), без
+Образ: многоступенчатая сборка (node → venv → `python:3.14-alpine`), без
 компиляторов, pip и исходников frontend; пользователь `app` (uid 10001);
 файловая система приложения только для чтения; `HEALTHCHECK` на `/health/live`;
-`SIGTERM` → корректная остановка (до 20 с на текущие запросы). Размер ≈ 391 МБ.
+`SIGTERM` → корректная остановка (до 20 с на текущие запросы).
 
 Команды контейнера (`docker/entrypoint.sh`): `serve` (по умолчанию),
 `migrate` (`alembic upgrade head`), `import-content` (идемпотентный импорт курса).
@@ -28,10 +28,10 @@ PostgreSQL. Отправитель рассылок — фоновая зада�
 
 ## 2. Локальная разработка (без изменений)
 
-README.md, разделы «Локальный PostgreSQL» и «React Mini App». Кратко:
+См. «Getting started» в README.md и docs/DEVELOPMENT.md. Для Vite:
 
 ```bash
-.venv/bin/uvicorn interview_app.main:app --app-dir src --reload   # API :8000
+.venv/bin/uvicorn interview_app.main:app --app-dir src --port 8178 --reload
 cd frontend && export PATH="$PWD/.tools/node/bin:$PATH" && npm run dev
 ```
 
