@@ -3,7 +3,7 @@
 # Секретов в образе нет: всё через переменные окружения при запуске.
 
 # --- 1. Сборка frontend ---
-FROM node:24-alpine AS frontend
+FROM node:25-alpine AS frontend
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
