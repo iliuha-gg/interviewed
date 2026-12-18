@@ -1,4 +1,4 @@
-name: telegram-interview-app
+name: interviewed-dev
 
 services:
   postgres:
@@ -39,4 +39,4 @@ services:
 
 volumes:
   interview_postgres_data:
-    name: telegram_interview_app_postgres_data
+    driver: local

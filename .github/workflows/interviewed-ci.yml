@@ -1,6 +1,4 @@
 # CI interviewed.: backend, frontend, E2E, Docker, аудит зависимостей.
-# Проект лежит в каталоге telegram_interview_app монорепозитория; workflow запускается
-# только при его изменении, команды выполняются в этом каталоге.
 # Секреты не используются: только тестовые пароли сервисов и тестовый токен стенда.
 # Действия закреплены на SHA коммитов (тег — в комментарии); обновляет Dependabot.
 name: interviewed-ci
@@ -9,9 +7,7 @@ on:
   push:
     branches: [main]
     tags: ["interviewed-v*"]
-    paths: ["telegram_interview_app/**", ".github/workflows/interviewed-ci.yml"]
   pull_request:
-    paths: ["telegram_interview_app/**", ".github/workflows/interviewed-ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -20,10 +16,6 @@ permissions:
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-defaults:
-  run:
-    working-directory: telegram_interview_app
 
 env:
   PYTHON_VERSION: "3.14"
@@ -56,14 +48,14 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: |
-            telegram_interview_app/pyproject.toml
-            telegram_interview_app/constraints.txt
+            pyproject.toml
+            constraints.txt
       - run: python -m pip install -c constraints.txt ".[dev]"
       - name: Ruff
         run: ruff check . && ruff format --check .
       - name: Контент 800/800
         run: python validate.py --release
-        working-directory: telegram_interview_app/source_materials/source_materials
+        working-directory: source_materials/source_materials
       - name: Миграции на чистой БД и согласованность моделей
         run: alembic upgrade head && alembic check
       - name: pytest (включая тесты контента)
@@ -74,14 +66,14 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: telegram_interview_app/frontend
+        working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: telegram_interview_app/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
@@ -101,22 +93,22 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: |
-            telegram_interview_app/pyproject.toml
-            telegram_interview_app/constraints.txt
+            pyproject.toml
+            constraints.txt
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: telegram_interview_app/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       # Стенд preview.py поднимает одноразовый кластер PostgreSQL: нужны initdb и pg_ctl.
       - run: find /usr/lib/postgresql -maxdepth 2 -name bin -type d | sort -V | tail -1 >> "$GITHUB_PATH"
       - run: python -m pip install -c constraints.txt ".[dev]"
       - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium webkit
-        working-directory: telegram_interview_app/frontend
+        working-directory: frontend
       - name: Стенд (тестовый токен, поддельный SDK Telegram, Bot API не вызывается)
         run: python frontend/dev/preview.py > stand.log 2>&1 &
       - run: npm run dev -- --host 127.0.0.1 > vite.log 2>&1 &
-        working-directory: telegram_interview_app/frontend
+        working-directory: frontend
       - run: |
           for _ in $(seq 90); do
             curl -sf http://127.0.0.1:5173 > /dev/null \
@@ -125,14 +117,14 @@ jobs:
           done
           tail -50 stand.log; exit 1
       - run: npm run build && npm run test:e2e
-        working-directory: telegram_interview_app/frontend
+        working-directory: frontend
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
           path: |
-            telegram_interview_app/frontend/playwright-report/
-            telegram_interview_app/frontend/test-results/
+            frontend/playwright-report/
+            frontend/test-results/
           retention-days: 7
           if-no-files-found: ignore
 
@@ -185,11 +177,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Gitleaks (вся история каталога проекта)
+      - name: Gitleaks (вся история репозитория)
         run: >-
           docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:v8.30.1
-          git /repo --config /repo/telegram_interview_app/.gitleaks.toml
-          --log-opts="--all -- telegram_interview_app"
+          git /repo --config /repo/.gitleaks.toml
+          --log-opts="--all"
           --redact --no-banner --exit-code 1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -201,4 +193,4 @@ jobs:
         run: python -m pip install pip-audit && pip-audit -r constraints.txt --strict
       - name: npm audit (runtime-зависимости, high и выше)
         run: npm audit --omit=dev --audit-level=high
-        working-directory: telegram_interview_app/frontend
+        working-directory: frontend

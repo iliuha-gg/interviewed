@@ -2,18 +2,16 @@
 
 ## 1. Репозиторий
 
-Проект — каталог `telegram_interview_app` публичного репозитория
-`github.com/iliuha-gg/Illia_Hryb_Projects` (ветка `main`). GitHub читает workflow
-только из корня репозитория, поэтому они лежат в `../.github/workflows/interviewed-*.yml`
-и `../.github/dependabot.yml`, запускаются только при изменениях
-`telegram_interview_app/**` и выполняют команды в этом каталоге. Стандартные
-GitHub-hosted runners для публичных репозиториев бесплатны.
+Репозиторий [iliuha-gg/interviewed](https://github.com/iliuha-gg/interviewed).
+Основная ветка `main`. Команды выполняются из корня, для интерфейса используется
+`frontend/`. Конфигурация GitHub Actions находится в `.github/workflows/`,
+правила обновления зависимостей в `.github/dependabot.yml`.
 
 Перед каждым коммитом:
 
 ```bash
 git status --short                      # только намеренные файлы
-pre-commit run -c telegram_interview_app/.pre-commit-config.yaml --all-files   # из корня
+pre-commit run --all-files   # из корня
 ```
 
 ## 2. Работа с ветками
@@ -49,7 +47,7 @@ PR сливается в `main` после зелёного CI (squash merge). �
 | `docker` | сборка образа (не публикуется), миграции, импорт, `/health/ready`, `/health/live`, заголовки, uid, корректная остановка, Trivy (исправимые HIGH/CRITICAL) | ≈ 5 мин |
 | `audit` | `pip-audit` по `constraints.txt`, `npm audit --omit=dev` | ≈ 1 мин |
 
-Запуск: push в `main`, теги `interviewed-v*`, pull request (при изменениях проекта), вручную. Права — `contents: read`;
+Запуск: push в `main`, теги `interviewed-v*`, pull request, вручную. Права — `contents: read`;
 секреты не используются, поэтому PR из форков безопасны (`pull_request`, не
 `pull_request_target`). Устаревшие прогоны PR отменяются. Действия закреплены
 на SHA. `interviewed-codeql.yml` работает только в публичном репозитории (для приватного
@@ -74,7 +72,7 @@ Actions → прогон → задание → шаг с ошибкой. Для
 
 ## 5. Релизы
 
-Семантическое версионирование с префиксом проекта (репозиторий общий):
+Семантическое версионирование с префиксом проекта:
 `interviewed-vMAJOR.MINOR.PATCH`.
 
 ```bash
@@ -99,7 +97,7 @@ gh release create interviewed-v1.0.0 --generate-notes
 `flyctl deploy` и токеном с ограниченными правами (OIDC Fly не поддерживает —
 проверить на этапе 14).
 
-На этапе 14: выбрать хостинг, создать секрет `DEPLOY_HOOK_URL` (или токен
+Для подключения ручного развёртывания необходимо отдельно настроить секрет `DEPLOY_HOOK_URL` (или токен
 провайдера), `PRODUCTION_URL`, затем `DEPLOY_ENABLED=true`.
 
 Откат релиза: запустить `deploy` с предыдущим тегом (или Rollback у хостинга);
@@ -118,5 +116,5 @@ gh release create interviewed-v1.0.0 --generate-notes
   приватные ключи, файлы > 1 МБ, ruff, gitleaks. Секунды, без тестов.
   ```bash
   pip install pre-commit
-  pre-commit install -c telegram_interview_app/.pre-commit-config.yaml   # из корня репозитория
+  pre-commit install   # из корня репозитория
   ```

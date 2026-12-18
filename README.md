@@ -8,7 +8,7 @@ A Telegram Mini App for Python Backend interview preparation: lessons, practice
 tests and exams with progress stored on the server. Built as a
 production-oriented FastAPI + PostgreSQL + React application.
 
-[![CI](https://github.com/iliuha-gg/Illia_Hryb_Projects/actions/workflows/interviewed-ci.yml/badge.svg?branch=main)](https://github.com/iliuha-gg/Illia_Hryb_Projects/actions/workflows/interviewed-ci.yml)
+[![CI](https://github.com/iliuha-gg/interviewed/actions/workflows/interviewed-ci.yml/badge.svg?branch=main)](https://github.com/iliuha-gg/interviewed/actions/workflows/interviewed-ci.yml)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
@@ -156,11 +156,10 @@ independently penetration-tested.
 | End-to-end | Playwright on Chromium and WebKit, against an isolated test server with a fake Telegram SDK |
 | Container | Image build, migrations, import, health and header smoke tests, graceful shutdown, Trivy |
 
-The [CI workflow](../.github/workflows/interviewed-ci.yml) runs these checks on
-pushes to main and pull requests that touch this project or its workflow,
-with read-only permissions and no secrets. Deployment is a separate
-workflow: it is started manually, needs an approval and only deploys commits that
-passed CI. Details are in [`docs/CI_CD.md`](docs/CI_CD.md).
+The [CI workflow](.github/workflows/interviewed-ci.yml) runs on pushes to
+main, release tags and pull requests. It uses disposable databases and requires
+no production credentials. Deployment is disabled by default. See
+[`docs/CI_CD.md`](docs/CI_CD.md) for the manual workflow and its prerequisites.
 
 ## Performance
 
@@ -188,7 +187,7 @@ Use Python 3.14, Node.js 24 and Docker Compose. For a native PostgreSQL 17+
 installation, see [local development](docs/DEVELOPMENT.md).
 
 ```bash
-git clone https://github.com/iliuha-gg/Illia_Hryb_Projects.git && cd Illia_Hryb_Projects/telegram_interview_app
+git clone https://github.com/iliuha-gg/interviewed.git && cd interviewed
 cp -n .env.example .env                    # local settings, never committed
 docker compose up -d --wait postgres       # local PostgreSQL
 
@@ -200,14 +199,14 @@ python3.14 -m venv .venv
 ```
 
 For local browser sign-in, set `APP_DEV_AUTH=true` in your development
-`.env` only. Start the frontend in a second terminal from
-`telegram_interview_app`. Vite proxies API requests to port 8178.
+`.env` only. Start the frontend in a second terminal from the repository root.
+Vite proxies API requests to port 8178.
 
 ```bash
 cd frontend && npm ci && npm run dev       # http://127.0.0.1:5173
 ```
 
-Run the checks from `telegram_interview_app`. The integration suite resets
+Run the checks from the repository root. The integration suite resets
 the schema in the disposable test database.
 
 ```bash
@@ -273,7 +272,7 @@ docs/                security, performance, deployment, Telegram and admin guide
 - [x] Telegram authentication, progress, quizzes, statistics and mistake review
 - [x] Owner control centre and delegated administration
 - [x] Production container, CI and backups
-- [ ] First production deployment and testing on real devices
+- [ ] Complete acceptance testing on real devices
 - [ ] v1.0.0 release
 - [ ] English interface
 

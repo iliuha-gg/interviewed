@@ -3,9 +3,10 @@
 name: interviewed-codeql
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
-    paths: ["telegram_interview_app/**", ".github/workflows/interviewed-codeql.yml"]
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:
@@ -33,8 +34,8 @@ jobs:
           build-mode: none
           config: |
             paths:
-              - telegram_interview_app/src
-              - telegram_interview_app/scripts
-              - telegram_interview_app/frontend/src
-              - telegram_interview_app/frontend/dev
+              - src
+              - scripts
+              - frontend/src
+              - frontend/dev
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6

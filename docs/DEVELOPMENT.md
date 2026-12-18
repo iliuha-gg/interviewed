@@ -535,7 +535,7 @@ env APP_DEV_AUTH=false .venv/bin/pytest
   `APP_MAX_BODY_BYTES`, `APP_WRITE_RATE_LIMIT`, `APP_LOGIN_RATE_LIMIT`.
 - Нагрузка, только локально и на тестовой базе:
   `python scripts/load_test.py --users 50 --token <APP_BOT_TOKEN стенда>`.
-- CI: `../.github/workflows/interviewed-ci.yml` в корне репозитория (`docs/CI_CD.md`).
+- CI: `.github/workflows/interviewed-ci.yml` в корне репозитория (`docs/CI_CD.md`).
 - Пакет в `.venv` установлен обычной установкой: после изменений в `src`
   выполните `.venv/bin/python -m pip install --no-deps .`, иначе консольные
   команды (`interview-import-content`, `interview-admin`) возьмут старую копию.

@@ -1,9 +1,7 @@
-# Быстрые проверки перед коммитом (секунды). Тесты — в CI, не здесь.
-# Конфигурация лежит в каталоге проекта монорепозитория; пути — от корня репозитория.
-# Установка (из корня): pre-commit install -c telegram_interview_app/.pre-commit-config.yaml
-# Ручной прогон: pre-commit run -c telegram_interview_app/.pre-commit-config.yaml --all-files
-files: ^telegram_interview_app/
-exclude: ^telegram_interview_app/(source_materials/|design/prototype/|frontend/screenshots/|design/screenshots/)
+# Установка из корня репозитория
+# pre-commit install
+# pre-commit run --all-files
+exclude: ^(source_materials/|design/prototype/|frontend/screenshots/|design/screenshots/)
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -26,4 +24,4 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
-        args: ["--config", "telegram_interview_app/.gitleaks.toml"]
+        args: ["--config", ".gitleaks.toml"]

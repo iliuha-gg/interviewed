@@ -1,7 +1,7 @@
 # Security policy
 
 Please report vulnerabilities privately using
-[GitHub private vulnerability reporting](https://github.com/iliuha-gg/Illia_Hryb_Projects/security/advisories/new),
+[GitHub private vulnerability reporting](https://github.com/iliuha-gg/interviewed/security/advisories/new),
 not in public issues. Include the steps to reproduce the problem and its impact.
 You will get a reply within 7 days.
 
