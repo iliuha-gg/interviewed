@@ -39,6 +39,22 @@ ID_PATTERN = r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
 type Doc = dict[str, Any]
 
 
+class ContentError(ValueError):
+    """Ошибка редактирования с сообщением, предназначенным для пользователя."""
+
+    def __init__(self, message: str) -> None:
+        """Ограничивает длину ответа и сохраняет текст для редактора."""
+        super().__init__(message)
+        self.message = message[:600]
+
+
+def error_message(error: Exception) -> str:
+    """Не раскрывает внутренние ошибки парсера, драйвера и базы данных."""
+    if isinstance(error, ContentError):
+        return error.message
+    return "Проверьте структуру документа, ID и привязки"
+
+
 class Document(BaseModel):
     """Общие поля редакционной записи."""
 
@@ -186,14 +202,14 @@ def validate_code(block: Doc | None) -> None:
     if not isinstance(block, dict) or not all(
         isinstance(block.get(k), str) and block[k].strip() for k in ("language", "code")
     ):
-        raise ValueError("Для примера нужны язык и код")
+        raise ContentError("Для примера нужны язык и код")
     if block["language"].lower() == "python":
         if len(block["code"]) > 16000:
-            raise ValueError("Максимальный размер примера Python — 16 000 символов")
+            raise ContentError("Максимальный размер примера Python — 16 000 символов")
         try:
             ast.parse(block["code"])
         except (SyntaxError, ValueError, RecursionError) as exc:
-            raise ValueError("Проверьте синтаксис примера Python") from exc
+            raise ContentError("Проверьте синтаксис примера Python") from exc
 
 
 def clean(kind: str, doc: Doc) -> Doc:
@@ -204,54 +220,54 @@ def clean(kind: str, doc: Doc) -> Doc:
         issues = [
             ".".join(map(str, e["loc"])) + " — " + e["msg"] for e in exc.errors()[:6]
         ]
-        raise ValueError("Проверьте поля: " + ", ".join(issues)) from exc
+        raise ContentError("Проверьте поля: " + ", ".join(issues)) from exc
     if kind in {"subject", "chapter"} and len(data["id"]) > 64:
-        raise ValueError("ID слишком длинный")
+        raise ContentError("ID слишком длинный")
     if kind == "quiz":
         opts = data["options"]
         ids = {o["id"] for o in opts}
         if len(ids) != len(opts) or len({o["text"].casefold() for o in opts}) != len(
             opts
         ):
-            raise ValueError("ID и тексты вариантов должны быть уникальны")
+            raise ContentError("ID и тексты вариантов должны быть уникальны")
         if data["correct_option_id"] not in ids:
-            raise ValueError("Выберите один правильный вариант")
+            raise ContentError("Выберите один правильный вариант")
         if (
             not data["is_extra_practice"]
             and data["id"] != f"bank-{data['source_question_id']:03}"
         ):
-            raise ValueError("Основное задание использует ID bank-NNN")
+            raise ContentError("Основное задание использует ID bank-NNN")
         validate_code(data["code"])
     if kind == "lesson":
         concepts = data["concepts"]
         if len({c["id"] for c in concepts}) != len(concepts) or all(
             c["archived"] for c in concepts
         ):
-            raise ValueError("Нужен активный концепт и уникальные ID концептов")
+            raise ContentError("Нужен активный концепт и уникальные ID концептов")
         for c in concepts:
             ex = c["example"]
             if (
                 not isinstance(ex.get("walkthrough"), str)
                 or not ex["walkthrough"].strip()
             ):
-                raise ValueError("Заполните пошаговое объяснение")
+                raise ContentError("Заполните пошаговое объяснение")
             validate_code(ex.get("snippet"))
             if "code" in ex:
                 validate_code(ex)
                 if not all(
                     isinstance(ex.get(k), str) for k in ("code", "language", "output")
                 ):
-                    raise ValueError("Заполните язык, код и ожидаемый вывод")
+                    raise ContentError("Заполните язык, код и ожидаемый вывод")
             elif not all(
                 isinstance(ex.get(k), str) and ex[k].strip()
                 for k in ("scenario", "outcome")
             ):
-                raise ValueError("Укажите код или сценарий с результатом")
+                raise ContentError("Укажите код или сценарий с результатом")
             if not all(
                 c["interview"].get(k, "").strip()
                 for k in ("sample_answer", "follow_up", "follow_up_answer")
             ):
-                raise ValueError("Заполните блок собеседования")
+                raise ContentError("Заполните блок собеседования")
             urls = list(c["references"])
             if ex.get("illustration"):
                 urls.append(ex["illustration"])
@@ -261,7 +277,7 @@ def clean(kind: str, doc: Doc) -> Doc:
                 or not urlsplit(u).hostname
                 for u in urls
             ):
-                raise ValueError("Ссылки должны содержать адрес HTTP(S)")
+                raise ContentError("Ссылки должны содержать адрес HTTP(S)")
             t = c["table"]
             if t and (
                 not isinstance(t.get("columns"), list)
@@ -273,9 +289,9 @@ def clean(kind: str, doc: Doc) -> Doc:
                     for r in t["rows"]
                 )
             ):
-                raise ValueError("Проверьте число столбцов таблицы")
+                raise ContentError("Проверьте число столбцов таблицы")
             if len(set(c["source_question_ids"])) != len(c["source_question_ids"]):
-                raise ValueError("Дубли исходных вопросов")
+                raise ContentError("Дубли исходных вопросов")
     return data
 
 
@@ -323,7 +339,7 @@ async def publish(db: AsyncSession, kind: str, data: Doc, old: Doc | None) -> No
             d[k] != old[k]
             for k in ("is_extra_practice", "subject_id", "source_question_id")
         ):
-            raise ValueError("Стабильный ID привязан к банку и исходному вопросу")
+            raise ContentError("Стабильный ID привязан к банку и исходному вопросу")
         linked = await db.scalar(
             text("""SELECT count(*) FROM theory_concepts t
           JOIN lessons l ON t.lesson_id=l.id JOIN chapters c ON l.chapter_id=c.id
@@ -333,20 +349,22 @@ async def publish(db: AsyncSession, kind: str, data: Doc, old: Doc | None) -> No
             d,
         )
         if not linked:
-            raise ValueError("Исходный вопрос не связан с выбранным концептом и уроком")
+            raise ContentError(
+                "Исходный вопрос не связан с выбранным концептом и уроком"
+            )
         source = await db.get(SourceQuestion, d["source_question_id"])
         if (
             not d["is_extra_practice"]
             and source.source_code
             and d["code"] != source.source_code
         ):
-            raise ValueError("Сохраните код исходного вопроса")
+            raise ContentError("Сохраните код исходного вопроса")
         if (
             not d["is_extra_practice"]
             and d["prompt"] != source.question
             and not d.get("adaptation_reason")
         ):
-            raise ValueError("Укажите причину адаптации формулировки")
+            raise ContentError("Укажите причину адаптации формулировки")
         sid, extra, pos = (
             d.pop("subject_id"),
             d.pop("is_extra_practice"),
@@ -366,15 +384,15 @@ async def publish(db: AsyncSession, kind: str, data: Doc, old: Doc | None) -> No
         kind
     ]
     if old and old[parent] != d[parent]:
-        raise ValueError("Стабильная запись уже принадлежит другому родителю")
+        raise ContentError("Стабильная запись уже принадлежит другому родителю")
     if kind == "chapter":
         if old and old["source_section_id"] != d["source_section_id"]:
-            raise ValueError("Исходная секция существующей главы закреплена")
+            raise ContentError("Исходная секция существующей главы закреплена")
         if not await db.get(Subject, d["subject_id"]):
-            raise ValueError("Сначала создайте предмет")
+            raise ContentError("Сначала создайте предмет")
         section = await db.get(SourceSection, d["source_section_id"])
         if section and section.subject_id != d["subject_id"]:
-            raise ValueError("Исходная секция принадлежит другому предмету")
+            raise ContentError("Исходная секция принадлежит другому предмету")
         if not section:
             db.add(
                 SourceSection(
@@ -390,7 +408,7 @@ async def publish(db: AsyncSession, kind: str, data: Doc, old: Doc | None) -> No
     if kind == "lesson":
         chapter = await db.get(Chapter, d["chapter_id"])
         if not chapter:
-            raise ValueError("Глава не найдена")
+            raise ContentError("Глава не найдена")
         allowed = set(
             await db.scalars(
                 select(SourceQuestion.id).where(
@@ -399,7 +417,7 @@ async def publish(db: AsyncSession, kind: str, data: Doc, old: Doc | None) -> No
             )
         )
         if any(not set(c["source_question_ids"]) <= allowed for c in concepts):
-            raise ValueError("Исходный вопрос принадлежит другой главе")
+            raise ContentError("Исходный вопрос принадлежит другой главе")
         if old:
             d["version"] = max(old["version"] + 1, d["version"])
     await upsert(db, model, dict(d, is_listed=True), ["id"])
@@ -413,12 +431,12 @@ async def publish(db: AsyncSession, kind: str, data: Doc, old: Doc | None) -> No
         )
     ).all()
     if any(owner != key for _, owner in existing):
-        raise ValueError("ID концепта занят другим уроком")
+        raise ContentError("ID концепта занят другим уроком")
     prior = set(
         await db.scalars(select(TheoryConcept.id).where(TheoryConcept.lesson_id == key))
     )
     if prior - {c["id"] for c in concepts}:
-        raise ValueError("Чтобы убрать концепт, отметьте его архивным")
+        raise ContentError("Чтобы убрать концепт, отметьте его архивным")
     if prior:
         offset = 1 + max(
             len(concepts),
@@ -468,10 +486,10 @@ async def save(
         or not re.fullmatch(ID_PATTERN, key)
         or doc.get("id") != key
     ):
-        raise ValueError("Некорректный тип или стабильный ID")
+        raise ContentError("Некорректный тип или стабильный ID")
     await lock(db)
     if expected != await revision(db, kind, key):
-        raise ValueError("Конфликт версий. Перечитайте карточку")
+        raise ContentError("Конфликт версий. Перечитайте карточку")
     rec = await db.get(EditorialRecord, (kind, key))
     if rec is None:
         rec = EditorialRecord(kind=kind, key=key, revision=0, state="draft", label=key)
@@ -490,7 +508,7 @@ async def save(
         rec.state = "archived" if action == "archive" else "draft"
         rec.draft = doc
     else:
-        raise ValueError("Неизвестная операция")
+        raise ContentError("Неизвестная операция")
     rec.label = str(doc.get("title") or doc.get("prompt") or key)[:255]
     rec.revision += 1
     audit(db, actor, action, f"{kind}/{key}", f"{rec.label} · ревизия {rec.revision}")
@@ -524,6 +542,6 @@ async def validate_publication(db: AsyncSession) -> None:
     """)
     )
     if missing is not None:
-        raise ValueError(
+        raise ContentError(
             f"Вопрос {missing}: проверьте основное задание и связь с теорией"
         )

@@ -156,7 +156,7 @@ async def check(
     try:
         core.clean(kind, body.doc)
     except ValueError as exc:
-        return {"ok": False, "error": str(exc)[:600]}
+        return {"ok": False, "error": core.error_message(exc)}
     return {"ok": True, "error": None}
 
 
@@ -187,10 +187,7 @@ async def save(
             await core.validate_publication(db)
     except (ValueError, DataError, IntegrityError) as exc:
         await db.rollback()
-        message = (
-            str(exc) if isinstance(exc, ValueError) else "Конфликт ID или привязки"
-        )
-        raise HTTPException(409, message[:600]) from exc
+        raise HTTPException(409, core.error_message(exc)) from exc
     changed = sorted(
         k for k in body.doc if live is None or body.doc.get(k) != live.get(k)
     )
@@ -282,10 +279,7 @@ async def import_bundle(
         )
     except (ValueError, DataError, IntegrityError) as exc:
         await db.rollback()
-        message = (
-            str(exc) if isinstance(exc, ValueError) else "Конфликт ID или привязки"
-        )
-        raise HTTPException(409, message[:600]) from exc
+        raise HTTPException(409, core.error_message(exc)) from exc
     if body.apply:
         record(
             db,

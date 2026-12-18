@@ -87,3 +87,23 @@ def test_webapp_url_must_be_https() -> None:
     with pytest.raises(ValueError):
         Settings(_env_file=None, webapp_url="http://mini.example.org")
     assert Settings(_env_file=None, bot_token=None).webhook_secret is None
+
+
+def test_setup_preview_never_prints_credentials(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """План настройки не содержит токена и производного секрета webhook."""
+    import runpy
+    from pathlib import Path
+
+    token = "123456:preview-only"
+    monkeypatch.setenv("APP_BOT_TOKEN", token)
+    monkeypatch.setenv("APP_WEBAPP_URL", WEBAPP)
+    monkeypatch.setattr("sys.argv", ["telegram_setup.py", "--dry-run"])
+    script = Path(__file__).resolve().parents[2] / "scripts/telegram_setup.py"
+    runpy.run_path(str(script), run_name="__main__")
+    output = capsys.readouterr()
+    secret = Settings(_env_file=None).webhook_secret
+    assert secret and secret not in output.out + output.err
+    assert token not in output.out + output.err
+    assert '"secret_token": "***"' in output.out

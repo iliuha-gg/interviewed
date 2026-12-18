@@ -230,6 +230,14 @@ function editor(form) {
     parent.append(pre);
   }
 
+  function webUrl(value, allowHttp = false) {
+    if (typeof value !== "string" || !URL.canParse(value)) return null;
+    const url = new URL(value);
+    if (url.username || url.password) return null;
+    if (url.protocol === "https:" || (allowHttp && url.protocol === "http:")) return url.href;
+    return null;
+  }
+
   function preview() {
     const p = $("#preview");
     if (!p) return;
@@ -249,9 +257,10 @@ function editor(form) {
       for (const v of [ex.scenario, ex.outcome, ex.walkthrough, c.details, c.common_mistake])
         if (v) p.append(node("p", v));
       if (ex.diagram) p.append(node("pre", ex.diagram));
-      if (typeof ex.illustration === "string" && /^https:\/\//i.test(ex.illustration)) {
+      const illustration = webUrl(ex.illustration);
+      if (illustration) {
         const im = node("img");
-        im.src = ex.illustration;
+        im.src = illustration;
         im.alt = c.title || "Иллюстрация";
         im.loading = "lazy";
         p.append(im);
@@ -266,13 +275,14 @@ function editor(form) {
         p.append(t);
       }
       for (const v of Object.values(c.interview || {})) p.append(node("p", v));
-      for (const url of c.references || [])
-        if (/^https?:\/\//i.test(url)) {
-          const a = node("a", url);
-          a.href = url;
-          a.rel = "noreferrer";
-          p.append(a, node("br"));
-        }
+      for (const url of c.references || []) {
+        const href = webUrl(url, true);
+        if (!href) continue;
+        const a = node("a", url);
+        a.href = href;
+        a.rel = "noreferrer";
+        p.append(a, node("br"));
+      }
     }
     p.append(node("h3", "Практика"), node("p", doc.practice || ""));
   }

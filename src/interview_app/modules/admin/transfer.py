@@ -161,7 +161,7 @@ def unpack(bundle: dict, subject: str, chapter: str) -> tuple[list, list, list]:
         state = d.pop("_state", "published")
         ident = (kind, d["id"])
         if ident in seen or state not in {"published", "draft", "archived"}:
-            raise ValueError(f"Повтор или неверный статус {ident}")
+            raise ed.ContentError(f"Повтор или неверный статус {ident}")
         seen.add(ident)
         plan.append((kind, ed.clean(kind, d), state))
 
@@ -172,7 +172,7 @@ def unpack(bundle: dict, subject: str, chapter: str) -> tuple[list, list, list]:
         theory = files[sub["theory_file"]]
         quiz = files[sub["test_file"]]
         if theory["subject_id"] != sid or quiz["subject_id"] != sid:
-            raise ValueError("Предмет файла не совпадает с каталогом")
+            raise ed.ContentError("Предмет файла не совпадает с каталогом")
         children = [c for c in theory["chapters"] if not chapter or c["id"] == chapter]
         if chapter and not children:
             continue
@@ -224,20 +224,20 @@ def unpack(bundle: dict, subject: str, chapter: str) -> tuple[list, list, list]:
         ):
             continue
         if s["id"] in {x["id"] for x in sections}:
-            raise ValueError("Дублирующийся ID исходной секции")
+            raise ed.ContentError("Дублирующийся ID исходной секции")
         for q in s["questions"]:
             if (
                 q["id"] in all_sources
                 or not isinstance(q["question"], str)
                 or not q["question"].strip()
             ):
-                raise ValueError("Дублирующийся или пустой исходный вопрос")
+                raise ed.ContentError("Дублирующийся или пустой исходный вопрос")
             if (
                 type(q["id"]) is not int
                 or q["id"] < 1
                 or not isinstance(q.get("is_priority"), bool)
             ):
-                raise ValueError("Проверьте исходный номер и признак приоритета")
+                raise ed.ContentError("Проверьте исходный номер и признак приоритета")
             ed.validate_code(q.get("source_code"))
             all_sources.add(q["id"])
         sections.append(s)
@@ -254,7 +254,7 @@ def unpack(bundle: dict, subject: str, chapter: str) -> tuple[list, list, list]:
             or r["doc"].get("lesson_id") in lesson_ids
         ]
     if not plan and not drafts:
-        raise ValueError("Выбранная область пуста")
+        raise ed.ContentError("Выбранная область пуста")
     return plan, sections, drafts
 
 
@@ -272,7 +272,9 @@ async def apply_bundle(
     try:
         plan, sections, drafts = unpack(bundle, subject, chapter)
     except (KeyError, TypeError, AttributeError, IndexError) as exc:
-        raise ValueError("Неверная структура JSON курса или отсутствует файл") from exc
+        raise ed.ContentError(
+            "Неверная структура JSON курса или отсутствует файл"
+        ) from exc
     docs, states, records = await snapshot(db)
     bases = bundle.get("bases", {})
     revisions = {k: tag(docs.get(k), records.get(k)) for k in set(docs) | set(records)}
@@ -285,7 +287,7 @@ async def apply_bundle(
         }
     )
     if run and proof != receipt:
-        raise ValueError("Изменились файл или данные. Повторите пробный импорт")
+        raise ed.ContentError("Изменились файл или данные. Повторите пробный импорт")
     counts = Counter()
     changes = []
     transaction = await db.begin_nested()
@@ -302,7 +304,7 @@ async def apply_bundle(
                 for idx, s in enumerate(sections):
                     current = section_rows.get(s["id"])
                     if current and current.subject_id != s["subject_id"]:
-                        raise ValueError("Конфликт владельца исходной секции")
+                        raise ed.ContentError("Конфликт владельца исходной секции")
                     if not current:
                         db.add(
                             SourceSection(
@@ -329,7 +331,7 @@ async def apply_bundle(
                             if old.section_id != s["id"] or any(
                                 getattr(old, k) != v for k, v in values.items()
                             ):
-                                raise ValueError(
+                                raise ed.ContentError(
                                     f"Конфликт исходного вопроса {q['id']}"
                                 )
                         else:
@@ -360,16 +362,16 @@ async def apply_bundle(
                     and (old or record)
                     and original != revisions.get(pair)
                 ):
-                    raise ValueError(f"Конфликт редакции {k}/{key}")
+                    raise ed.ContentError(f"Конфликт редакции {k}/{key}")
                 if record and record.draft is not None:
-                    raise ValueError(f"Есть редакционный черновик {k}/{key}")
+                    raise ed.ContentError(f"Есть редакционный черновик {k}/{key}")
                 if (
                     old
                     and "version" in d
                     and old != d
                     and d["version"] <= old["version"]
                 ):
-                    raise ValueError(f"Нужна более новая версия {key}")
+                    raise ed.ContentError(f"Нужна более новая версия {key}")
                 await ed.save(
                     db, actor, k, key, d, "publish", await ed.revision(db, k, key)
                 )
@@ -390,16 +392,16 @@ async def apply_bundle(
         for r in drafts:
             k, key, d = r["kind"], r["id"], r["doc"]
             if (k, key) in draft_keys or k not in ed.MODELS or d.get("id") != key:
-                raise ValueError("Неверный или повторный черновик")
+                raise ed.ContentError("Неверный или повторный черновик")
             draft_keys.add((k, key))
             old = records.get((k, key))
             draft_state = r.get("state", "draft")
             if draft_state not in {"draft", "archived", "published"}:
-                raise ValueError(f"Неизвестное состояние черновика {key}")
+                raise ed.ContentError(f"Неизвестное состояние черновика {key}")
             if old and old.draft == d and old.state == draft_state:
                 continue
             if old and bases.get(k + "/" + key) != revisions[k, key]:
-                raise ValueError(f"Конфликт черновика {key}")
+                raise ed.ContentError(f"Конфликт черновика {key}")
             action = "archive" if draft_state == "archived" else "draft"
             await ed.save(db, actor, k, key, d, action, await ed.revision(db, k, key))
             counts["changed"] += 1

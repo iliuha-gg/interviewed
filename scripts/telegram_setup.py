@@ -110,16 +110,14 @@ def main() -> None:
     if not webapp.startswith("https://"):
         sys.exit("Задайте APP_WEBAPP_URL c https:// — Telegram не открывает HTTP")
     # Совпадает с Settings.webhook_secret: backend сверяет этот заголовок.
+    if args.dry_run:
+        for method, payload in plan(webapp, "***", prefix):
+            print(method, json.dumps(payload, ensure_ascii=False))
+        return
     secret = hmac.new(token.encode(), b"interview-webhook", "sha256").hexdigest()
     for method, payload in plan(webapp, secret, prefix):
-        shown = (
-            {**payload, "secret_token": "***"} if "secret_token" in payload else payload
-        )
-        if args.dry_run:
-            print(method, json.dumps(shown, ensure_ascii=False))
-        else:
-            call(token, method, payload)
-            print(method, "— готово")
+        call(token, method, payload)
+        print(method, "— готово")
 
 
 if __name__ == "__main__":

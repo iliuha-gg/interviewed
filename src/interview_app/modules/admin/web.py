@@ -139,19 +139,19 @@ def parse(value: str) -> dict:
         result = {}
         for k, v in pairs:
             if k in result:
-                raise ValueError("Повтор ключа JSON")
+                raise content.ContentError("Повтор ключа JSON")
             result[k] = v
         return result
 
     if len(value.encode()) > MAX_BYTES:
-        raise ValueError("Максимальный размер JSON — 8 МиБ")
+        raise content.ContentError("Максимальный размер JSON — 8 МиБ")
 
     def reject_number(_: str) -> None:
-        raise ValueError("Число выходит за пределы формата JSON")
+        raise content.ContentError("Число выходит за пределы формата JSON")
 
     obj = json.loads(value, object_pairs_hook=unique, parse_constant=reject_number)
     if not isinstance(obj, dict):
-        raise ValueError("Ожидается объект JSON")
+        raise content.ContentError("Ожидается объект JSON")
     return obj
 
 
@@ -338,7 +338,7 @@ async def edit(
         doc = parse(f.get("document", ""))
         ident = doc.get("id", "") if key == "new" else key
         if ident == "new":
-            raise ValueError("Выберите другой ID")
+            raise content.ContentError("Выберите другой ID")
         await content.save(
             db,
             staff.login,
@@ -353,9 +353,7 @@ async def edit(
         await db.commit()
     except (ValueError, DataError, IntegrityError) as exc:
         await db.rollback()
-        raise PanelError(
-            str(exc) if isinstance(exc, ValueError) else "Конфликт ID или привязки", 409
-        ) from exc
+        raise PanelError(content.error_message(exc), 409) from exc
     return goto(f"/content/{kind}/{ident}?saved=1")
 
 
@@ -516,11 +514,7 @@ async def upload(request: Request, db: DB, staff: Editor) -> Response:
     ) as exc:
         await db.rollback()
         return JSONResponse(
-            {
-                "error": str(exc)
-                if isinstance(exc, ValueError)
-                else "Некорректная структура или конфликт связей"
-            },
+            {"error": content.error_message(exc)},
             status_code=409,
         )
 
