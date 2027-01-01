@@ -11,7 +11,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- 2. Python-зависимости в отдельном окружении ---
-FROM python:3.14-alpine AS backend
+FROM python:3.15-alpine AS backend
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /src
 RUN python -m venv /opt/venv
@@ -21,7 +21,7 @@ RUN /opt/venv/bin/pip install -c constraints.txt . \
     && /opt/venv/bin/pip uninstall -y pip
 
 # --- 3. Минимальный runtime без компиляторов и исходников frontend ---
-FROM python:3.14-alpine AS runtime
+FROM python:3.15-alpine AS runtime
 ARG APP_VERSION=dev
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
